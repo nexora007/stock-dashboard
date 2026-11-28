@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXORA — Equity Research & News Calendar</title>
+  <title>NEXORA — Equity Research & Auto News Calendar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
         <a href="#gate" class="flex items-center gap-2 shrink-0 group">
           <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
           <span class="font-bold text-base tracking-tight text-white group-hover:text-sky-400 transition">NEXORA</span>
-          <span class="text-[11px] text-slate-400 hidden sm:inline">หวานเจี๊ยบ</span>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">กุว่างเลยทำเล่นๆ</span>
         </a>
 
         <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs md:text-sm font-medium">
@@ -40,7 +40,7 @@
             วิเคราะห์หุ้น
           </a>
           <a href="#watchlist" data-route="watchlist" class="top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 whitespace-nowrap transition">
-            Watchlist & ปฏิทินข่าว
+            Watchlist & ปฏิทินข่าวออโต้
           </a>
           <a href="#gate" data-route="gate" class="top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 whitespace-nowrap transition">
             เปลี่ยนหุ้น
@@ -81,7 +81,7 @@
               <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
               </svg>
-              <input id="gate-ticker-input" type="text" placeholder="พิมพ์ชื่อหรือตัวย่อหุ้น เช่น NVDA, MU, AAPL, MSFT..." autocomplete="off"
+              <input id="gate-ticker-input" type="text" placeholder="พิมพ์ชื่อหรือตัวย่อหุ้นอเมริกาเหนือ เช่น NVDA, MU, AAPL, KO..." autocomplete="off"
                 class="bg-transparent text-sm w-full text-white placeholder-slate-500 focus:outline-none uppercase" />
               <button id="gate-go-btn" type="button"
                 class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs md:text-sm px-4 py-1.5 rounded-lg transition shrink-0">
@@ -97,13 +97,13 @@
 
         <!-- Quick Pick Chips -->
         <div class="space-y-2.5 pt-1">
-          <div class="text-xs font-medium text-slate-400">เลือกด่วนจาก Watchlist & หุ้นยอดนิยม</div>
+          <div class="text-xs font-medium text-slate-400">เลือกด่วนจาก Watchlist & หุ้นอเมริกาเหนือ</div>
           <div id="gate-quick-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Secondary Link to Watchlist & News Calendar -->
+        <!-- Secondary Link to Watchlist & Auto News Calendar -->
         <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-          <span class="text-slate-500">หรือดูภาพรวม Watchlist และปฏิทินข่าว</span>
+          <span class="text-slate-500">ดู Watchlist และปฏิทินข่าวอัตโนมัติ</span>
           <a href="#watchlist" class="text-sky-400 hover:text-sky-300 font-medium transition">
             ไปที่ Watchlist & ปฏิทินข่าว →
           </a>
@@ -201,11 +201,9 @@
 
       <!-- ESSENTIAL STOCK ANALYSIS CALCULATORS -->
       <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-base font-bold text-white">ตารางคำนวณที่จำเป็นในการวิเคราะห์หุ้น</h3>
-            <p class="text-xs text-slate-400">ปรับตัวเลขได้ตามสมมติฐานของคุณ ระบบคำนวณผลให้อัตโนมัติ</p>
-          </div>
+        <div>
+          <h3 class="text-base font-bold text-white">ตารางคำนวณที่จำเป็นในการวิเคราะห์หุ้น</h3>
+          <p class="text-xs text-slate-400">ปรับตัวเลขได้ตามสมมติฐานของคุณ ระบบคำนวณผลให้อัตโนมัติ</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -394,14 +392,14 @@
       </div>
     </section>
 
-    <!-- VIEW 3: WATCHLIST & MONTHLY NEWS CALENDAR -->
+    <!-- VIEW 3: WATCHLIST & AUTO MONTHLY NEWS CALENDAR -->
     <section id="view-watchlist" class="view-section hidden space-y-6">
       <!-- Watchlist Header & Cards -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
             <h2 class="text-lg font-bold text-white">Watchlist ของเรา</h2>
-            <p class="text-xs text-slate-400">กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ หรือดูปฏิทินข่าวรายเดือนด้านล่าง</p>
+            <p class="text-xs text-slate-400">กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ หรือดูปฏิทินข่าวอัตโนมัติรายเดือนด้านล่าง</p>
           </div>
           <span id="wl-live-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-sky-400">กำลังอัปเดตราคา...</span>
         </div>
@@ -409,19 +407,28 @@
         <div id="wl-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- Monthly News Calendar with 3 Priority Colors -->
+      <!-- Auto Monthly News Calendar with 3 Priority Colors -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
-            <h2 class="text-lg font-bold text-white">ปฏิทินข่าวรายเดือน (News Impact Calendar)</h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-bold text-white">ปฏิทินข่าวรายเดือน (Auto News Impact Calendar)</h2>
+              <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                ดึงข่าวอัตโนมัติจาก Finnhub
+              </span>
+            </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              กดที่วันที่เพื่อเปิดหน้าข่าวของวันนั้นและแปะลิงก์อ่านเองได้ทันที (ไม่ใช้ AI)
+              ระบบดึงข่าวและลิงก์ลงวันที่ให้อัตโนมัติ พร้อมจัดระดับสีตามคีย์เวิร์ด • กดที่วันที่เพื่ออ่านข่าวและปรับสีหรือเพิ่มลิงก์เองได้
             </p>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="sync-auto-news-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-semibold transition">
+              ↻ อัปเดตข่าวออโต้ใหม่
+            </button>
             <button id="prev-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-xs font-medium">
-              ← เดือนก่อนหน้า
+              ← เดือนก่อน
             </button>
             <div id="cal-month-title" class="font-num text-sm font-bold text-white min-w-[140px] text-center">
               NOVEMBER 2026
@@ -454,7 +461,7 @@
 
           <div class="flex items-center gap-2">
             <button id="export-cal-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-              Export ปฏิทิน (.json)
+              Export (.json)
             </button>
             <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition">
               Import (.json)
@@ -483,20 +490,20 @@
             </a>
             <div>
               <h2 id="day-news-heading" class="text-lg md:text-xl font-bold text-white">ข่าวประจำวันที่ -</h2>
-              <p class="text-xs text-slate-400">อ่านข่าวที่บันทึกไว้ กดลิงก์ไปอ่านต้นฉบับ หรือเพิ่มรายการข่าว+ลิงก์ของวันนี้</p>
+              <p class="text-xs text-slate-400">กดลิงก์ออกไปอ่านต้นฉบับ ปรับระดับสี 1–3 หรือเพิ่มข่าว/ลิงก์ของวันนี้</p>
             </div>
           </div>
           <span id="day-highest-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
-            ยังไม่มีระดับความสำคัญ
+            ยังไม่มีข่าวในวันนี้
           </span>
         </div>
 
-        <!-- Existing News Items for This Date -->
+        <!-- News Items for This Date -->
         <div id="day-news-items" class="space-y-3"></div>
 
         <!-- Add News + Link Form -->
         <form id="add-day-news-form" class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 md:p-5 space-y-4">
-          <div class="text-sm font-bold text-sky-400">เพิ่มข่าวและลิงก์ของวันนี้</div>
+          <div class="text-sm font-bold text-sky-400">เพิ่มข่าวและลิงก์ของวันนี้ด้วยตนเอง</div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div>
@@ -508,12 +515,12 @@
               </select>
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">หุ้นที่เกี่ยวข้อง (ถ้ามี)</label>
-              <input id="news-ticker-input" type="text" placeholder="เช่น NVDA, MU, ALL"
+              <label class="text-slate-400 block mb-1">หุ้นที่เกี่ยวข้อง</label>
+              <input id="news-ticker-input" type="text" placeholder="เช่น NVDA, MU, MKT"
                 class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400 uppercase" />
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">ลิงก์ข่าวสำหรับกดไปอ่านเอง</label>
+              <label class="text-slate-400 block mb-1">ลิงก์ข่าวสำหรับกดไปอ่าน</label>
               <input id="news-url-input" type="url" placeholder="https://..."
                 class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
             </div>
@@ -521,7 +528,7 @@
 
           <div class="text-xs">
             <label class="text-slate-400 block mb-1">หัวข้อข่าว / โน้ตสั้นๆ</label>
-            <input id="news-title-input" type="text" required placeholder="เช่น ประกาศงบไตรมาส / ข่าวชิป / ตัวเลขเศรษฐกิจ..."
+            <input id="news-title-input" type="text" required placeholder="หัวข้อข่าวหรือประเด็นที่ต้องการจดจำ..."
               class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
           </div>
 
@@ -545,76 +552,28 @@
     const WORKER_URL = "https://stock-proxy.d2pkn724gr.workers.dev";
     const NOTES_KEY = "nexora_research_notes_v1";
     const CALENDAR_KEY = "nexora_news_calendar_v1";
+    const AUTO_NEWS_SYNC_KEY = "nexora_auto_news_last_sync_v1";
 
+    // North American Equity Catalog
     const catalog = [
-      {
-        symbol: "NVDA",
-        name: "NVIDIA Corporation",
-        domain: "nvidia.com",
-        sector: "Semiconductors",
-        founded: "1993",
-        founders: "Jensen Huang, Chris Malachowsky, Curtis Priem",
-        leaders: "Jensen Huang (CEO)",
-        history: "เริ่มต้นจากชิปกราฟิก (GPU) และพัฒนาสถาปัตยกรรม CUDA จนกลายเป็นแกนหลักของการประมวลผล AI และศูนย์ข้อมูล",
-        driver: "อุปสงค์ชิป AI / Data Center และระบบนิเวศซอฟต์แวร์-เครือข่าย",
-        watchlist: true,
-        price: 138.50, changePct: 2.45, pe: 46.2, eps: 3.00, roe: "88.5%", de: "0.41",
-        series: [105, 112, 118, 115, 126, 133, 138.5]
-      },
-      {
-        symbol: "MU",
-        name: "Micron Technology, Inc.",
-        domain: "micron.com",
-        sector: "Memory & Storage",
-        founded: "1978",
-        founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman",
-        leaders: "Sanjay Mehrotra (CEO)",
-        history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM",
-        driver: "วัฏจักรราคา DRAM/NAND และการขยายตัวของหน่วยความจำ HBM สำหรับ AI",
-        watchlist: true,
-        price: 104.20, changePct: 1.82, pe: 14.8, eps: 7.04, roe: "19.4%", de: "0.28",
-        series: [82, 88, 85, 94, 99, 101, 104.2]
-      },
-      {
-        symbol: "AAPL",
-        name: "Apple Inc.",
-        domain: "apple.com",
-        sector: "Consumer Tech",
-        founded: "1976",
-        founders: "Steve Jobs, Steve Wozniak, Ronald Wayne",
-        leaders: "Tim Cook (CEO)",
-        history: "ผู้พัฒนาฮาร์ดแวร์ ซอฟต์แวร์ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก",
-        driver: "ฐานผู้ใช้งานอุปกรณ์ (Installed Base), รายได้ Services และฟีเจอร์ AI บนอุปกรณ์",
-        watchlist: true,
-        price: 229.00, changePct: 0.74, pe: 33.5, eps: 6.84, roe: "147.0%", de: "1.45",
-        series: [195, 202, 210, 208, 218, 224, 229.0]
-      },
-      {
-        symbol: "MSFT",
-        name: "Microsoft Corporation",
-        domain: "microsoft.com",
-        sector: "Cloud & AI",
-        founded: "1975",
-        founders: "Bill Gates, Paul Allen",
-        leaders: "Satya Nadella (CEO)",
-        history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก",
-        driver: "การเติบโตของ Azure Cloud และการใช้งานซอฟต์แวร์องค์กรแบบต่อเนื่อง",
-        watchlist: true,
-        price: 424.50, changePct: 1.15, pe: 35.1, eps: 12.09, roe: "36.2%", de: "0.33",
-        series: [390, 401, 398, 410, 416, 420, 424.5]
-      },
-      { symbol: "GOOGL", name: "Alphabet Inc.", domain: "abc.xyz", sector: "Search & Cloud", founded: "1998", founders: "Larry Page, Sergey Brin", leaders: "Sundar Pichai (CEO)", history: "บริษัทแม่ของ Google, YouTube, Android และ Google Cloud", driver: "โฆษณา Search/YouTube และการเติบโตของ Google Cloud", watchlist: false, price: 176.80, changePct: -0.45, pe: 22.8, eps: 7.75, roe: "31.5%", de: "0.09", series: [160, 165, 170, 168, 174, 178, 176.8] },
-      { symbol: "AMZN", name: "Amazon.com, Inc.", domain: "amazon.com", sector: "E-Commerce & AWS", founded: "1994", founders: "Jeff Bezos", leaders: "Andy Jassy (CEO)", history: "ผู้นำด้านอีคอมเมิร์ซ โลจิสติกส์ และบริการคลาวด์ AWS", driver: "กำไรจาก AWS, ประสิทธิภาพโลจิสติกส์ และโฆษณาบนแพลตฟอร์ม", watchlist: false, price: 196.40, changePct: 1.52, pe: 41.0, eps: 4.79, roe: "24.8%", de: "0.56", series: [172, 178, 181, 185, 189, 193, 196.4] },
-      { symbol: "META", name: "Meta Platforms, Inc.", domain: "meta.com", sector: "Social & AI", founded: "2004", founders: "Mark Zuckerberg และผู้ร่วมก่อตั้ง", leaders: "Mark Zuckerberg (CEO)", history: "ผู้ให้บริการแพลตฟอร์มโซเชียล Instagram, Facebook, WhatsApp และระบบโฆษณาขับเคลื่อนด้วย AI", driver: "ประสิทธิภาพการยิงโฆษณาด้วย AI และการขยายฐานผู้ใช้งาน", watchlist: false, price: 582.10, changePct: 0.92, pe: 26.4, eps: 22.05, roe: "35.7%", de: "0.24", series: [510, 528, 540, 552, 565, 575, 582.1] },
-      { symbol: "TSLA", name: "Tesla, Inc.", domain: "tesla.com", sector: "EV & Robotics", founded: "2003", founders: "Martin Eberhard, Marc Tarpenning", leaders: "Elon Musk (CEO)", history: "ผู้ผลิตรถยนต์ไฟฟ้า ระบบกักเก็บพลังงาน และเทคโนโลยีระบบอัตโนมัติ/AI", driver: "ปริมาณส่งมอบรถ อัตรากำไร และธุรกิจกักเก็บพลังงาน", watchlist: false, price: 254.30, changePct: -1.18, pe: 68.5, eps: 3.71, roe: "17.9%", de: "0.18", series: [215, 228, 240, 235, 248, 260, 254.3] }
+      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "อุปสงค์ชิป AI / Data Center และระบบนิเวศซอฟต์แวร์-เครือข่าย", watchlist: true, price: 138.50, changePct: 2.45, pe: 46.2, eps: 3.00, roe: "88.5%", de: "0.41", series: [105, 112, 118, 115, 126, 133, 138.5] },
+      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "วัฏจักรราคา DRAM/NAND และการขยายตัวของหน่วยความจำ HBM สำหรับ AI", watchlist: true, price: 104.20, changePct: 1.82, pe: 14.8, eps: 7.04, roe: "19.4%", de: "0.28", series: [82, 88, 85, 94, 99, 101, 104.2] },
+      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ผู้พัฒนาฮาร์ดแวร์ ระบบปฏิบัติการ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก", driver: "ฐานผู้ใช้งานอุปกรณ์ (Installed Base), รายได้ Services และฟีเจอร์ AI บนอุปกรณ์", watchlist: true, price: 229.00, changePct: 0.74, pe: 33.5, eps: 6.84, roe: "147.0%", de: "1.45", series: [195, 202, 210, 208, 218, 224, 229.0] },
+      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "การเติบโตของ Azure Cloud และการใช้งานซอฟต์แวร์องค์กรแบบต่อเนื่อง", watchlist: true, price: 424.50, changePct: 1.15, pe: 35.1, eps: 12.09, roe: "36.2%", de: "0.33", series: [390, 401, 398, 410, 416, 420, 424.5] },
+      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ส่วนแบ่งตลาดชิปเซิร์ฟเวอร์ EPYC และชิปเร่งความเร็วสำหรับ Data Center", watchlist: false, price: 152.60, changePct: 2.10, pe: 82.0, eps: 1.86, roe: "5.4%", de: "0.04", series: [135, 140, 138, 144, 147, 150, 152.6] },
+      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ชิปเครือข่ายศูนย์ข้อมูล ชิป Custom AI และรายได้ซอฟต์แวร์องค์กร", watchlist: false, price: 174.90, changePct: 1.34, pe: 38.2, eps: 4.58, roe: "28.1%", de: "1.12", series: [145, 152, 156, 160, 166, 171, 174.9] },
+      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler (ต่อยอดสูตรของ John Stith Pemberton)", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "อำนาจการตั้งราคา ความแข็งแกร่งของแบรนด์ และกระแสเงินสดสม่ำเสมอ", watchlist: false, price: 63.40, changePct: 0.48, pe: 24.1, eps: 2.63, roe: "41.2%", de: "1.62", series: [59, 60, 61, 61.5, 62.2, 62.8, 63.4] },
+      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000 (Merger)", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ส่วนต่างดอกเบี้ยสุทธิ (NII) คุณภาพสินเชื่อ และรายได้ตลาดทุน", watchlist: false, price: 242.10, changePct: 0.89, pe: 12.6, eps: 19.21, roe: "17.5%", de: "1.28", series: [210, 216, 222, 226, 232, 238, 242.1] },
+      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "มูลค่าธุรกรรมรวมบนแพลตฟอร์ม (GMV) และรายได้โซลูชันผู้ค้า", watchlist: false, price: 112.80, changePct: 1.65, pe: 74.0, eps: 1.52, roe: "12.8%", de: "0.09", series: [92, 96, 100, 99, 105, 109, 112.8] }
     ];
 
     let activeStock = "NVDA";
     let activePrice = 138.50;
     let activeDayDate = null;
     let calYear = 2026;
-    let calMonth = 10; // 0-indexed: 10 = November
+    let calMonth = 10; // November 2026
     let chartObj = null;
+    let isSyncingNews = false;
 
     // --- Priority Level Helpers (1=Yellow, 2=Orange, 3=Red) ---
     function getLevelMeta(level) {
@@ -646,6 +605,26 @@
       };
     }
 
+    // Automatic Rule-Based Severity Classifier (No AI required)
+    function classifyNewsImpact(headline, summary, ticker) {
+      const text = `${headline || ""} ${summary || ""}`.toLowerCase();
+      const highImpactWords = [
+        "earnings", "guidance", "q1", "q2", "q3", "q4", "revenue", "profit", "loss",
+        "fed", "fomc", "interest rate", "inflation", "cpi", "jobs", "nonfarm",
+        "sec", "antitrust", "lawsuit", "investigation", "fda", "approval",
+        "acquisition", "acquire", "merger", "buyout", "layoff", "downgrade", "upgrade", "tariff"
+      ];
+      const mediumImpactWords = [
+        "chip", "ai", "semiconductor", "memory", "hbm", "dram", "cloud", "data center",
+        "supply chain", "production", "demand", "forecast", "analyst", "price target",
+        "market", "wall street", "nasdaq", "s&p", "treasury", "yield"
+      ];
+
+      if (highImpactWords.some((w) => text.includes(w))) return 3;
+      if (mediumImpactWords.some((w) => text.includes(w)) || Boolean(ticker)) return 2;
+      return 1;
+    }
+
     // --- Calendar Storage ---
     function loadCalendarData() {
       try {
@@ -663,6 +642,91 @@
       const mm = String(m + 1).padStart(2, "0");
       const dd = String(d).padStart(2, "0");
       return `${y}-${mm}-${dd}`;
+    }
+
+    function unixSecToDateKey(unixSec) {
+      if (!unixSec) return null;
+      const dt = new Date(Number(unixSec) * 1000);
+      if (Number.isNaN(dt.getTime())) return null;
+      return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+
+    // --- Auto Fetch News via Worker into Calendar ---
+    async function autoSyncCalendarNews(force = false) {
+      if (isSyncingNews) return;
+      const now = Date.now();
+      const lastSync = Number(localStorage.getItem(AUTO_NEWS_SYNC_KEY) || 0);
+      const statusEl = document.getElementById("auto-news-status");
+
+      // Avoid re-hitting upstream within 10 minutes unless forced
+      if (!force && now - lastSync < 10 * 60 * 1000) {
+        if (statusEl) statusEl.textContent = "ข่าวออโต้: ใช้ข้อมูลที่ซิงก์ไว้แล้ว";
+        return;
+      }
+
+      isSyncingNews = true;
+      if (statusEl) statusEl.textContent = "กำลังซิงก์ข่าวออโต้...";
+
+      try {
+        const wlSymbols = catalog.filter((c) => c.watchlist).map((c) => c.symbol);
+        const requests = [
+          ...wlSymbols.map((sym) =>
+            fetch(`${WORKER_URL}/?action=company-news&symbol=${encodeURIComponent(sym)}`)
+              .then((r) => r.json())
+              .then((arr) => ({ sym, items: Array.isArray(arr) ? arr.slice(0, 6) : [] }))
+              .catch(() => ({ sym, items: [] }))
+          ),
+          fetch(`${WORKER_URL}/?action=market-news`)
+            .then((r) => r.json())
+            .then((arr) => ({ sym: "MKT", items: Array.isArray(arr) ? arr.slice(0, 8) : [] }))
+            .catch(() => ({ sym: "MKT", items: [] }))
+        ];
+
+        const results = await Promise.all(requests);
+        const calData = loadCalendarData();
+        let addedCount = 0;
+
+        results.forEach(({ sym, items }) => {
+          items.forEach((n) => {
+            if (!n || !n.headline) return;
+            const dateKey = unixSecToDateKey(n.datetime);
+            if (!dateKey) return;
+
+            if (!Array.isArray(calData[dateKey])) calData[dateKey] = [];
+            const exists = calData[dateKey].some(
+              (existing) => existing.title === n.headline || (n.url && existing.url === n.url)
+            );
+            if (exists) return;
+
+            const autoLevel = classifyNewsImpact(n.headline, n.summary, sym === "MKT" ? "" : sym);
+            calData[dateKey].push({
+              id: `auto-${sym}-${n.id || Math.random().toString(36).slice(2, 8)}`,
+              level: autoLevel,
+              ticker: sym,
+              title: n.headline,
+              summary: n.summary || "",
+              url: n.url || "",
+              source: n.source || "Finnhub",
+              auto: true
+            });
+            addedCount += 1;
+          });
+        });
+
+        saveCalendarData(calData);
+        localStorage.setItem(AUTO_NEWS_SYNC_KEY, String(now));
+        if (statusEl) {
+          statusEl.textContent = addedCount > 0
+            ? `ซิงก์ข่าวออโต้เพิ่ม ${addedCount} รายการ`
+            : "ข่าวออโต้: อัปเดตล่าสุดแล้ว";
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = "ซิงก์ข่าวออโต้: แสดงข้อมูลที่มีในเครื่อง";
+      } finally {
+        isSyncingNews = false;
+        if (parseHash().route === "watchlist") renderCalendar();
+        if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+      }
     }
 
     // --- Router (#gate, #stock, #watchlist, #day-news?date=YYYY-MM-DD) ---
@@ -705,6 +769,7 @@
         showView("watchlist");
         renderWatchlistPage();
         renderCalendar();
+        autoSyncCalendarNews(false);
       } else if (route === "day-news") {
         const chosenDate = date || formatDateKey(calYear, calMonth, 1);
         activeDayDate = chosenDate;
@@ -733,9 +798,7 @@
       `).join("");
 
       wrap.querySelectorAll(".gate-chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          openStockAnalysis(btn.dataset.sym);
-        });
+        btn.addEventListener("click", () => openStockAnalysis(btn.dataset.sym));
       });
     }
 
@@ -862,7 +925,7 @@
         symbol: sym,
         name: `${sym} Corporation`,
         domain: "",
-        sector: "Equity",
+        sector: "North American Equity",
         founded: "ตรวจสอบจากรายงานบริษัท",
         founders: "ตรวจสอบจากรายงานบริษัท",
         leaders: "ผู้บริหารปัจจุบัน",
@@ -993,7 +1056,6 @@
         eyEl.textContent = "0.0%";
       }
 
-      // Position Sizing
       const cap = parseFloat(document.getElementById("pos-cap").value) || 0;
       const risk = (parseFloat(document.getElementById("pos-risk").value) || 0) / 100;
       const entry = parseFloat(document.getElementById("pos-entry").value) || 0;
@@ -1019,7 +1081,6 @@
         rrEl.className = "font-num font-bold text-slate-400";
       }
 
-      // Compound DCA
       const m = parseFloat(document.getElementById("dca-monthly").value) || 0;
       const y = parseFloat(document.getElementById("dca-years").value) || 0;
       const r = ((parseFloat(document.getElementById("dca-rate").value) || 0) / 100) / 12;
@@ -1143,6 +1204,8 @@
       });
     }
 
+    document.getElementById("sync-auto-news-btn").addEventListener("click", () => autoSyncCalendarNews(true));
+
     document.getElementById("prev-month-btn").addEventListener("click", () => {
       calMonth -= 1;
       if (calMonth < 0) { calMonth = 11; calYear -= 1; }
@@ -1176,7 +1239,7 @@
       if (!items.length) {
         listEl.innerHTML = `
           <div class="bg-[#0b0f17] border border-dashed border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
-            ยังไม่มีข่าวที่บันทึกไว้สำหรับวันที่ ${dateKey} — เพิ่มข่าวและแปะลิงก์ด้านล่างได้เลย
+            ยังไม่มีข่าวสำหรับวันที่ ${dateKey} — กด "อัปเดตข่าวออโต้ใหม่" หรือเพิ่มลิงก์ด้านล่างได้เลย
           </div>
         `;
         return;
@@ -1185,25 +1248,47 @@
       listEl.innerHTML = items.map((ev, idx) => {
         const meta = getLevelMeta(ev.level);
         return `
-          <div class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="space-y-1.5 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
                 ${ev.ticker ? `<span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-400">${ev.ticker}</span>` : ""}
+                ${ev.source ? `<span class="text-[11px] text-slate-500">${ev.source}</span>` : ""}
               </div>
               <div class="text-sm font-semibold text-white">${ev.title}</div>
+              ${ev.summary ? `<p class="text-xs text-slate-400 leading-relaxed">${ev.summary}</p>` : ""}
               ${ev.url
                 ? `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-sky-400 hover:underline break-all">
                     เปิดลิงก์ข่าวไปอ่านต้นฉบับ ↗
                   </a>`
-                : `<div class="text-[11px] text-slate-500">ไม่ได้แนบลิงก์</div>`}
+                : `<div class="text-[11px] text-slate-500">ไม่มีลิงก์แนบ</div>`}
             </div>
-            <button type="button" data-idx="${idx}" class="del-news-btn self-start sm:self-center text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition shrink-0">
-              ลบ
-            </button>
+
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <select data-idx="${idx}" class="change-level-select bg-[#131722] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+                <option value="1" ${Number(ev.level) === 1 ? "selected" : ""}>สีเหลือง (1)</option>
+                <option value="2" ${Number(ev.level) === 2 ? "selected" : ""}>สีส้ม (2)</option>
+                <option value="3" ${Number(ev.level) === 3 ? "selected" : ""}>สีแดง (3)</option>
+              </select>
+              <button type="button" data-idx="${idx}" class="del-news-btn text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition">
+                ลบ
+              </button>
+            </div>
           </div>
         `;
       }).join("");
+
+      listEl.querySelectorAll(".change-level-select").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          const i = Number(sel.dataset.idx);
+          const fresh = loadCalendarData();
+          if (Array.isArray(fresh[dateKey]) && fresh[dateKey][i]) {
+            fresh[dateKey][i].level = Number(sel.value) || 1;
+            saveCalendarData(fresh);
+            renderDayNewsPage(dateKey);
+          }
+        });
+      });
 
       listEl.querySelectorAll(".del-news-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1231,7 +1316,7 @@
 
       const calData = loadCalendarData();
       if (!Array.isArray(calData[activeDayDate])) calData[activeDayDate] = [];
-      calData[activeDayDate].push({ level, ticker, url, title });
+      calData[activeDayDate].push({ level, ticker, url, title, source: "Manual", auto: false });
       saveCalendarData(calData);
 
       document.getElementById("news-title-input").value = "";
@@ -1245,7 +1330,7 @@
       const blob = new Blob([JSON.stringify(loadCalendarData(), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `nexora-news-calendar-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `nexora-auto-news-calendar-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     });
 
