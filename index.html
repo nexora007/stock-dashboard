@@ -32,7 +32,7 @@
         <a href="#gate" class="flex items-center gap-2 shrink-0 group">
           <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
           <span class="font-bold text-base tracking-tight text-white group-hover:text-sky-400 transition">NEXORA</span>
-          <span class="text-[11px] text-slate-400 hidden sm:inline">หวานเจี๊ยบ</span>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">กุว่างเลยทำเล่นๆ</span>
         </a>
 
         <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar text-xs md:text-sm font-medium">
@@ -131,7 +131,7 @@
             <div class="text-[11px] text-slate-400">ราคาล่าสุด</div>
             <div id="stock-price" class="font-num text-2xl md:text-3xl font-bold text-white">$0.00</div>
           </div>
-          <span id="stock-change" class="font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">+0.00%</span>
+          <span id="stock-change" class="font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">0.00%</span>
           <button id="toggle-current-wl-btn" type="button"
             class="text-xs px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 font-medium transition">
             + ใน Watchlist
@@ -146,19 +146,19 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-[#131722] border border-slate-800/90 rounded-xl p-4">
           <div class="text-xs text-slate-400">P/E Ratio (TTM)</div>
-          <div id="k-pe" class="font-num text-xl font-bold text-white mt-1">-</div>
+          <div id="k-pe" class="font-num text-xl font-bold text-white mt-1">0.0x</div>
         </div>
         <div class="bg-[#131722] border border-slate-800/90 rounded-xl p-4">
           <div class="text-xs text-slate-400">EPS (TTM)</div>
-          <div id="k-eps" class="font-num text-xl font-bold text-white mt-1">-</div>
+          <div id="k-eps" class="font-num text-xl font-bold text-white mt-1">$0.00</div>
         </div>
         <div class="bg-[#131722] border border-slate-800/90 rounded-xl p-4">
           <div class="text-xs text-slate-400">ROE (TTM)</div>
-          <div id="k-roe" class="font-num text-xl font-bold text-white mt-1">-</div>
+          <div id="k-roe" class="font-num text-xl font-bold text-white mt-1">0.0%</div>
         </div>
         <div class="bg-[#131722] border border-slate-800/90 rounded-xl p-4">
           <div class="text-xs text-slate-400">Debt / Equity</div>
-          <div id="k-de" class="font-num text-xl font-bold text-white mt-1">-</div>
+          <div id="k-de" class="font-num text-xl font-bold text-white mt-1">0.00</div>
         </div>
       </div>
 
@@ -168,11 +168,11 @@
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
               <h3 class="text-sm font-semibold text-white">กราฟแนวโน้มราคา (Price Trend)</h3>
-              <span class="text-[11px] text-slate-400 bg-[#0b0f17] border border-slate-800 px-2 py-0.5 rounded">อ้างอิง P1–P7</span>
+              <span class="text-[11px] text-slate-400 bg-[#0b0f17] border border-slate-800 px-2 py-0.5 rounded">ค่าตั้งต้น 0</span>
             </div>
             <canvas id="priceChart" height="210"></canvas>
           </div>
-          <p class="text-[11px] text-slate-500 mt-3">* กราฟแนวโน้มเบื้องต้นเพื่อไม่ให้เปลืองโควตา API เพิ่มเติม</p>
+          <p class="text-[11px] text-slate-500 mt-3">* ค่าเริ่มต้นตั้งเป็น 0 เพื่อไม่ให้ปนกับราคาสมมติในอดีต</p>
         </div>
 
         <div class="lg:col-span-6 bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
@@ -216,22 +216,22 @@
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div>
                 <label class="text-slate-400 block mb-1">EPS คาดการณ์ ($)</label>
-                <input id="calc-eps" type="number" step="0.01" value="3.50"
+                <input id="calc-eps" type="number" step="0.01" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">P/E เป้าหมาย (เท่า)</label>
-                <input id="calc-pe" type="number" step="0.5" value="28"
+                <input id="calc-pe" type="number" step="0.5" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">โตเฉลี่ย %/ปี (Growth)</label>
-                <input id="calc-growth" type="number" step="1" value="20"
+                <input id="calc-growth" type="number" step="1" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">Margin of Safety (%)</label>
-                <input id="calc-mos" type="number" step="1" value="20"
+                <input id="calc-mos" type="number" step="1" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
@@ -262,7 +262,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">PEG Ratio (P/E ÷ Growth):</span>
-                <span id="out-peg" class="font-num font-bold text-white">-</span>
+                <span id="out-peg" class="font-num font-bold text-white">0.00x</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">Earnings Yield (EPS ÷ ราคา):</span>
@@ -280,22 +280,22 @@
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div>
                 <label class="text-slate-400 block mb-1">ขนาดพอร์ต (เงินทุน)</label>
-                <input id="pos-cap" type="number" step="100" value="100000"
+                <input id="pos-cap" type="number" step="100" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ยอมรับความเสี่ยง/ไม้ (%)</label>
-                <input id="pos-risk" type="number" step="0.1" value="1.5"
+                <input id="pos-risk" type="number" step="0.1" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ราคาเข้าซื้อ (Entry)</label>
-                <input id="pos-entry" type="number" step="0.01" value="100"
+                <input id="pos-entry" type="number" step="0.01" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ราคาตัดขาดทุน (Stop Loss)</label>
-                <input id="pos-stop" type="number" step="0.01" value="94"
+                <input id="pos-stop" type="number" step="0.01" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
@@ -315,7 +315,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">R:R เทียบ Base Fair:</span>
-                <span id="out-rr" class="font-num font-bold text-emerald-400">-</span>
+                <span id="out-rr" class="font-num font-bold text-emerald-400">0.00</span>
               </div>
             </div>
           </div>
@@ -329,17 +329,17 @@
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div>
                 <label class="text-slate-400 block mb-1">ออม/เดือน</label>
-                <input id="dca-monthly" type="number" step="500" value="3000"
+                <input id="dca-monthly" type="number" step="500" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ระยะเวลา (ปี)</label>
-                <input id="dca-years" type="number" min="1" max="40" value="5"
+                <input id="dca-years" type="number" min="1" max="40" value="1"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ผลตอบแทน %/ปี</label>
-                <input id="dca-rate" type="number" step="0.5" value="15"
+                <input id="dca-rate" type="number" step="0.5" value="0"
                   class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
@@ -400,7 +400,7 @@
           <div>
             <h2 class="text-lg font-bold text-white">Watchlist ของเรา (เพิ่ม/ลบ/สลับหุ้นได้เอง)</h2>
             <p class="text-xs text-slate-400">
-              กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ • แนะนำให้คุมจำนวนหุ้นให้พอเหมาะเพื่อไม่ให้ยิง API ถี่เกินโควตาฟรี (60 calls/นาที)
+              กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ • ค่าตั้งต้นราคาในโค้ดเป็น 0 จนกว่าจะดึงราคาจริงผ่าน Worker
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -432,7 +432,7 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-lg font-bold text-white">ปฏิทินข่าว & กำหนดการรายเดือน (News & Event Calendar)</h2>
               <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
-                ซิงก์ข่าวอัตโนมัติ + เพิ่มกำหนดการได้
+                ซิงก์ข่าวอัตโนมัติ + รองรับ Import JSON
               </span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
@@ -457,7 +457,7 @@
           </div>
         </div>
 
-        <!-- Legend: 3 Impact Colors + Kind Tags (News / Event) -->
+        <!-- Legend -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0b0f17] border border-slate-800/80 rounded-xl px-4 py-3 text-xs">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
@@ -519,10 +519,8 @@
           </span>
         </div>
 
-        <!-- Items List for This Date -->
         <div id="day-news-items" class="space-y-3"></div>
 
-        <!-- Add News or Event + Link + Short Summary Form -->
         <form id="add-day-news-form" class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 md:p-5 space-y-4">
           <div class="text-sm font-bold text-sky-400">เพิ่มข่าว (News) หรือกำหนดการ/เหตุการณ์ (Event) ลงวันนี้</div>
 
@@ -609,7 +607,6 @@
           </button>
         </div>
 
-        <!-- 1. Summary -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             1. Summary // ข่าวสรุป
@@ -618,7 +615,6 @@
           <p id="brief-summary-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- 2. Expected Impact -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             2. Expected Impact // ผลกระทบที่คาดการณ์
@@ -627,7 +623,6 @@
           <p id="brief-impact-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- 3. Affected Dimensions -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             3. Affected Dimensions // ส่งผลต่ออะไรบ้าง
@@ -636,7 +631,6 @@
           <p id="brief-affects-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- Custom Takeaway Note -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <label for="brief-custom-note" class="text-xs font-bold text-slate-200">
@@ -673,20 +667,21 @@
     const WATCHLIST_KEY = "nexora_user_watchlist_v1";
     const DEFAULT_WATCHLIST = ["NVDA", "MU", "AAPL", "MSFT"];
 
+    // All initial seed numeric fields start at 0 so they never collide with live fetched quotes
     const catalog = [
-      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "อุปสงค์ชิป AI / Data Center และระบบนิเวศซอฟต์แวร์-เครือข่าย", price: 138.50, changePct: 2.45, pe: 46.2, eps: 3.00, roe: "88.5%", de: "0.41", series: [105, 112, 118, 115, 126, 133, 138.5] },
-      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "วัฏจักรราคา DRAM/NAND และการขยายตัวของหน่วยความจำ HBM สำหรับ AI", price: 104.20, changePct: 1.82, pe: 14.8, eps: 7.04, roe: "19.4%", de: "0.28", series: [82, 88, 85, 94, 99, 101, 104.2] },
-      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ผู้พัฒนาฮาร์ดแวร์ ระบบปฏิบัติการ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก", driver: "ฐานผู้ใช้งานอุปกรณ์ (Installed Base), รายได้ Services และฟีเจอร์ AI บนอุปกรณ์", price: 229.00, changePct: 0.74, pe: 33.5, eps: 6.84, roe: "147.0%", de: "1.45", series: [195, 202, 210, 208, 218, 224, 229.0] },
-      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "การเติบโตของ Azure Cloud และการใช้งานซอฟต์แวร์องค์กรแบบต่อเนื่อง", price: 424.50, changePct: 1.15, pe: 35.1, eps: 12.09, roe: "36.2%", de: "0.33", series: [390, 401, 398, 410, 416, 420, 424.5] },
-      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ส่วนแบ่งตลาดชิปเซิร์ฟเวอร์ EPYC และชิปเร่งความเร็วสำหรับ Data Center", price: 152.60, changePct: 2.10, pe: 82.0, eps: 1.86, roe: "5.4%", de: "0.04", series: [135, 140, 138, 144, 147, 150, 152.6] },
-      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ชิปเครือข่ายศูนย์ข้อมูล ชิป Custom AI และรายได้ซอฟต์แวร์องค์กร", price: 174.90, changePct: 1.34, pe: 38.2, eps: 4.58, roe: "28.1%", de: "1.12", series: [145, 152, 156, 160, 166, 171, 174.9] },
-      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "อำนาจการตั้งราคา ความแข็งแกร่งของแบรนด์ และกระแสเงินสดสม่ำเสมอ", price: 63.40, changePct: 0.48, pe: 24.1, eps: 2.63, roe: "41.2%", de: "1.62", series: [59, 60, 61, 61.5, 62.2, 62.8, 63.4] },
-      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ส่วนต่างดอกเบี้ยสุทธิ (NII) คุณภาพสินเชื่อ และรายได้ตลาดทุน", price: 242.10, changePct: 0.89, pe: 12.6, eps: 19.21, roe: "17.5%", de: "1.28", series: [210, 216, 222, 226, 232, 238, 242.1] },
-      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "มูลค่าธุรกรรมรวมบนแพลตฟอร์ม (GMV) และรายได้โซลูชันผู้ค้า", price: 112.80, changePct: 1.65, pe: 74.0, eps: 1.52, roe: "12.8%", de: "0.09", series: [92, 96, 100, 99, 105, 109, 112.8] }
+      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ผู้พัฒนาฮาร์ดแวร์ ระบบปฏิบัติการ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] }
     ];
 
     let activeStock = "NVDA";
-    let activePrice = 138.50;
+    let activePrice = 0;
     let activeDayDate = null;
     let activeBriefContext = null;
     let calYear = 2026;
@@ -694,7 +689,6 @@
     let chartObj = null;
     let isSyncingNews = false;
 
-    // --- Watchlist Storage Helpers ---
     function loadWatchlist() {
       try {
         const raw = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "null");
@@ -722,14 +716,14 @@
         founders: "ตรวจสอบจากรายงานบริษัท",
         leaders: "ผู้บริหารปัจจุบัน",
         history: "สามารถตรวจสอบรายละเอียดรากเหง้า โมเดลธุรกิจ และงบการเงินเพิ่มเติมได้จากรายงานประจำปีของบริษัท",
-        driver: "ติดตามราคาสดและข่าวความเคลื่อนไหวของหุ้น",
-        price: 100.00,
-        changePct: 0.00,
-        pe: "-",
-        eps: 2.50,
-        roe: "-",
-        de: "-",
-        series: [92, 95, 94, 98, 97, 99, 100]
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        price: 0,
+        changePct: 0,
+        pe: 0,
+        eps: 0,
+        roe: "0.0%",
+        de: "0.00",
+        series: [0, 0, 0, 0, 0, 0, 0]
       };
     }
 
@@ -1269,13 +1263,13 @@
         logoFb.classList.remove("hidden");
       }
 
-      let price = info.price;
-      let chg = info.changePct;
-      let pe = info.pe;
-      let eps = info.eps;
-      let roe = info.roe;
-      let de = info.de;
-      let srcLabel = "โหมด: ข้อมูลอ้างอิงตั้งต้น";
+      let price = 0;
+      let chg = 0;
+      let pe = 0;
+      let eps = 0;
+      let roe = "0.0%";
+      let de = "0.00";
+      let srcLabel = "ค่าตั้งต้น: 0 (ยังไม่ดึงราคาจริง)";
 
       try {
         const [qRes, mRes] = await Promise.all([
@@ -1298,27 +1292,29 @@
         }
       } catch (_) {}
 
-      activePrice = Number(price) || 100;
+      activePrice = Number(price) || 0;
       document.getElementById("stock-price").textContent = `$${activePrice.toFixed(2)}`;
       const chgEl = document.getElementById("stock-change");
-      chgEl.textContent = `${chg >= 0 ? "+" : ""}${Number(chg).toFixed(2)}%`;
-      chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-lg ${chg >= 0 ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`;
+      const chgNum = Number(chg) || 0;
+      chgEl.textContent = `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`;
+      chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-lg ${chgNum > 0 ? "bg-emerald-500/15 text-emerald-400" : chgNum < 0 ? "bg-rose-500/15 text-rose-400" : "bg-slate-800 text-slate-300"}`;
 
-      document.getElementById("k-pe").textContent = pe === "-" ? "-" : `${pe}x`;
-      document.getElementById("k-eps").textContent = typeof eps === "number" ? `$${eps.toFixed(2)}` : eps;
+      document.getElementById("k-pe").textContent = Number(pe) > 0 ? `${pe}x` : "0.0x";
+      document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "$0.00";
       document.getElementById("k-roe").textContent = roe;
       document.getElementById("k-de").textContent = de;
 
       document.getElementById("stock-source-label").textContent = srcLabel;
       document.getElementById("header-sync-time").textContent = new Date().toLocaleTimeString("th-TH");
 
-      if (typeof eps === "number" && eps > 0) {
-        document.getElementById("calc-eps").value = eps.toFixed(2);
-      }
-      document.getElementById("pos-entry").value = activePrice.toFixed(2);
-      document.getElementById("pos-stop").value = (activePrice * 0.94).toFixed(2);
+      document.getElementById("calc-eps").value = typeof eps === "number" && eps > 0 ? eps.toFixed(2) : "0";
+      document.getElementById("pos-entry").value = activePrice > 0 ? activePrice.toFixed(2) : "0";
+      document.getElementById("pos-stop").value = activePrice > 0 ? (activePrice * 0.94).toFixed(2) : "0";
 
-      renderPriceChart(info.series);
+      const series = activePrice > 0
+        ? [0, 0, 0, 0, 0, 0, activePrice]
+        : info.series;
+      renderPriceChart(series);
       recomputeCalculators();
     }
 
@@ -1354,7 +1350,7 @@
         pegEl.textContent = `${peg.toFixed(2)}x`;
         pegEl.className = `font-num font-bold ${peg <= 1.2 ? "text-emerald-400" : peg <= 2.0 ? "text-yellow-300" : "text-rose-400"}`;
       } else {
-        pegEl.textContent = "-";
+        pegEl.textContent = "0.00x";
         pegEl.className = "font-num font-bold text-slate-300";
       }
 
@@ -1386,7 +1382,7 @@
         rrEl.textContent = `1 : ${(rewardPerShare / perShareRisk).toFixed(2)}`;
         rrEl.className = "font-num font-bold text-emerald-400";
       } else {
-        rrEl.textContent = "-";
+        rrEl.textContent = "0.00";
         rrEl.className = "font-num font-bold text-slate-400";
       }
 
@@ -1406,24 +1402,23 @@
     ["calc-eps", "calc-pe", "calc-growth", "calc-mos", "pos-cap", "pos-risk", "pos-entry", "pos-stop", "dca-monthly", "dca-years", "dca-rate"]
       .forEach((id) => document.getElementById(id).addEventListener("input", recomputeCalculators));
 
-    // --- Watchlist Page (Add / Remove / Reset / Live Quote) ---
     async function renderWatchlistPage() {
       const symbols = loadWatchlist();
       document.getElementById("wl-count-badge").textContent = `${symbols.length} หุ้น`;
-      const wlItems = symbols.map((sym) => ({ ...getStockMeta(sym) }));
+      const wlItems = symbols.map((sym) => ({ ...getStockMeta(sym), price: 0, changePct: 0 }));
       const grid = document.getElementById("wl-cards-grid");
       const badge = document.getElementById("wl-live-badge");
 
       const drawCards = (list) => {
         grid.innerHTML = list.map((item) => {
-          const up = (item.changePct || 0) >= 0;
+          const chg = item.changePct || 0;
           return `
             <div class="bg-[#0b0f17] border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
               <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-left space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
-                  <span class="font-num text-xs font-semibold ${up ? "text-emerald-400" : "text-rose-400"}">
-                    ${up ? "+" : ""}${(item.changePct || 0).toFixed(2)}%
+                  <span class="font-num text-xs font-semibold ${chg > 0 ? "text-emerald-400" : chg < 0 ? "text-rose-400" : "text-slate-400"}">
+                    ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%
                   </span>
                 </div>
                 <div class="text-sm font-bold text-white truncate">${item.name}</div>
@@ -1473,7 +1468,7 @@
         drawCards(updated);
         badge.textContent = "ราคาสดผ่าน Worker";
       } catch (_) {
-        badge.textContent = "ราคาอ้างอิง";
+        badge.textContent = "ค่าตั้งต้น 0";
       }
     }
 
@@ -1588,7 +1583,7 @@
       if (!items.length) {
         listEl.innerHTML = `
           <div class="bg-[#0b0f17] border border-dashed border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
-            ยังไม่มีข่าวหรือกำหนดการสำหรับวันที่ ${dateKey} — กด "อัปเดตข่าวออโต้" หรือเพิ่มรายการด้านล่างได้เลย
+            ยังไม่มีข่าวหรือกำหนดการสำหรับวันที่ ${dateKey} — กด "อัปเดตข่าวออโต้" กด Import JSON หรือเพิ่มรายการด้านล่างได้เลย
           </div>
         `;
         return;
