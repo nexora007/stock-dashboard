@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXORA — Equity Research & Auto News Calendar</title>
+  <title>NEXORA — Equity Research, Watchlist & Event Calendar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@
             วิเคราะห์หุ้น
           </a>
           <a href="#watchlist" data-route="watchlist" class="top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 whitespace-nowrap transition">
-            Watchlist & ปฏิทินข่าวออโต้
+            Watchlist & ปฏิทินข่าว/กำหนดการ
           </a>
           <a href="#gate" data-route="gate" class="top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/70 whitespace-nowrap transition">
             เปลี่ยนหุ้น
@@ -59,7 +59,7 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 md:px-6 py-6">
 
-    <!-- VIEW 1: CLEAN ENTRY GATE (ASK WHICH STOCK TO VIEW) -->
+    <!-- VIEW 1: CLEAN ENTRY GATE -->
     <section id="view-gate" class="view-section min-h-[78vh] flex flex-col items-center justify-center py-8">
       <div class="w-full max-w-xl bg-[#131722] border border-slate-800/90 rounded-2xl p-6 md:p-8 shadow-2xl space-y-6">
         <div class="space-y-1.5 text-center">
@@ -74,14 +74,13 @@
           </p>
         </div>
 
-        <!-- Stock Picker Search -->
         <div class="space-y-2">
           <div class="relative" id="gate-search-box">
             <div class="flex items-center gap-2 bg-[#0b0f17] border border-slate-700/90 focus-within:border-sky-400 rounded-xl px-3.5 py-2.5 transition">
               <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
               </svg>
-              <input id="gate-ticker-input" type="text" placeholder="พิมพ์ชื่อหรือตัวย่อหุ้นอเมริกาเหนือ เช่น NVDA, MU, AAPL, KO..." autocomplete="off"
+              <input id="gate-ticker-input" type="text" placeholder="พิมพ์ชื่อหรือตัวย่อหุ้น เช่น NVDA, MU, AAPL, KO, SHOP..." autocomplete="off"
                 class="bg-transparent text-sm w-full text-white placeholder-slate-500 focus:outline-none uppercase" />
               <button id="gate-go-btn" type="button"
                 class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs md:text-sm px-4 py-1.5 rounded-lg transition shrink-0">
@@ -95,17 +94,15 @@
           </div>
         </div>
 
-        <!-- Quick Pick Chips -->
         <div class="space-y-2.5 pt-1">
           <div class="text-xs font-medium text-slate-400">เลือกด่วนจาก Watchlist & หุ้นอเมริกาเหนือ</div>
           <div id="gate-quick-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Secondary Link to Watchlist & Auto News Calendar -->
         <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs">
-          <span class="text-slate-500">ดู Watchlist และปฏิทินข่าวอัตโนมัติ</span>
+          <span class="text-slate-500">ดู Watchlist และปฏิทินข่าว/กำหนดการ</span>
           <a href="#watchlist" class="text-sky-400 hover:text-sky-300 font-medium transition">
-            ไปที่ Watchlist & ปฏิทินข่าว →
+            ไปที่ Watchlist & ปฏิทิน →
           </a>
         </div>
       </div>
@@ -113,7 +110,6 @@
 
     <!-- VIEW 2: STOCK ANALYSIS WORKSPACE -->
     <section id="view-stock" class="view-section hidden space-y-6">
-      <!-- Active Stock Header -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-[#0b0f17] border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
@@ -136,6 +132,10 @@
             <div id="stock-price" class="font-num text-2xl md:text-3xl font-bold text-white">$0.00</div>
           </div>
           <span id="stock-change" class="font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400">+0.00%</span>
+          <button id="toggle-current-wl-btn" type="button"
+            class="text-xs px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 font-medium transition">
+            + ใน Watchlist
+          </button>
           <a href="#gate" class="text-xs px-3 py-2 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
             เปลี่ยนหุ้น
           </a>
@@ -207,7 +207,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Calc 1: Intrinsic Value, MOS, PEG & Earnings Yield -->
+          <!-- Calc 1 -->
           <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
               1. มูลค่าเหมาะสม & สมมติฐาน (Valuation)
@@ -271,7 +271,7 @@
             </div>
           </div>
 
-          <!-- Calc 2: Position Sizing & Risk Reward -->
+          <!-- Calc 2 -->
           <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
               2. ขนาดไม้ & ความเสี่ยง (Position & R:R)
@@ -320,7 +320,7 @@
             </div>
           </div>
 
-          <!-- Calc 3: Compound DCA -->
+          <!-- Calc 3 -->
           <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
               3. แผนสะสม DCA ทบต้น (Compound)
@@ -362,7 +362,7 @@
         </div>
       </div>
 
-      <!-- PERSONAL RESEARCH NOTES FOR CURRENT STOCK -->
+      <!-- PERSONAL RESEARCH NOTES -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
@@ -392,40 +392,58 @@
       </div>
     </section>
 
-    <!-- VIEW 3: WATCHLIST & AUTO MONTHLY NEWS CALENDAR -->
+    <!-- VIEW 3: WATCHLIST & NEWS / EVENT CALENDAR -->
     <section id="view-watchlist" class="view-section hidden space-y-6">
-      <!-- Watchlist Header & Cards -->
+      <!-- Editable Watchlist Section -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h2 class="text-lg font-bold text-white">Watchlist ของเรา</h2>
-            <p class="text-xs text-slate-400">กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ หรือดูปฏิทินข่าวอัตโนมัติรายเดือนด้านล่าง</p>
+            <h2 class="text-lg font-bold text-white">Watchlist ของเรา (เพิ่ม/ลบ/สลับหุ้นได้เอง)</h2>
+            <p class="text-xs text-slate-400">
+              กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ • แนะนำให้คุมจำนวนหุ้นให้พอเหมาะเพื่อไม่ให้ยิง API ถี่เกินโควตาฟรี (60 calls/นาที)
+            </p>
           </div>
-          <span id="wl-live-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-sky-400">กำลังอัปเดตราคา...</span>
+          <div class="flex items-center gap-2">
+            <span id="wl-count-badge" class="font-num text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 หุ้น</span>
+            <span id="wl-live-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-sky-400">กำลังอัปเดตราคา...</span>
+          </div>
         </div>
+
+        <form id="add-watchlist-form" class="flex flex-wrap items-center gap-2 text-xs">
+          <input id="wl-add-input" type="text" placeholder="พิมพ์ตัวย่อหุ้นที่ต้องการเพิ่ม เช่น AMD, AVGO, KO, JPM, SHOP..."
+            class="bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none uppercase w-64" />
+          <button type="submit"
+            class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-3.5 py-2 rounded-lg transition">
+            + เพิ่มเข้า Watchlist
+          </button>
+          <button id="reset-watchlist-btn" type="button"
+            class="bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-lg transition">
+            รีเซ็ตค่าเริ่มต้น
+          </button>
+        </form>
 
         <div id="wl-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- Auto Monthly News Calendar with 3 Priority Colors -->
+      <!-- Monthly Calendar (News + Events) -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-lg font-bold text-white">ปฏิทินข่าวรายเดือน (Auto News Impact Calendar)</h2>
+              <h2 class="text-lg font-bold text-white">ปฏิทินข่าว & กำหนดการรายเดือน (News & Event Calendar)</h2>
               <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
-                ดึงข่าวอัตโนมัติจาก Finnhub
+                ซิงก์ข่าวอัตโนมัติ + เพิ่มกำหนดการได้
               </span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              กดที่วันที่เพื่อเปิดหน้ารายการข่าว แล้วคลิกที่ข่าวที่สนใจเพื่อเปิดกล่องสรุป (Summary / Impact / Affected)
+              กดที่วันที่เพื่อเปิดดูรายการข่าว/กำหนดการ พร้อมลิงก์และสรุปสั้นๆ หรือเพิ่มกำหนดการ/เหตุการณ์ใหม่ลงวันนั้นได้เลย
             </p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <button id="sync-auto-news-btn" type="button"
               class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-semibold transition">
-              ↻ อัปเดตข่าวออโต้ใหม่
+              ↻ อัปเดตข่าวออโต้
             </button>
             <button id="prev-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-xs font-medium">
               ← เดือนก่อน
@@ -439,13 +457,13 @@
           </div>
         </div>
 
-        <!-- 3 Impact Levels Legend -->
+        <!-- Legend: 3 Impact Colors + Kind Tags (News / Event) -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0b0f17] border border-slate-800/80 rounded-xl px-4 py-3 text-xs">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span>
               <strong class="text-yellow-300">ระดับ 1 (เหลือง):</strong>
-              <span class="text-slate-400">ไม่ส่งผลกับบริษัทหรือโลกการลงทุนมาก</span>
+              <span class="text-slate-400">ไม่ส่งผลมาก</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded-full bg-orange-400 inline-block"></span>
@@ -457,6 +475,9 @@
               <strong class="text-rose-400">ระดับ 3 (แดง):</strong>
               <span class="text-slate-400">กระทบมากๆ</span>
             </span>
+            <span class="text-slate-600">|</span>
+            <span class="text-sky-300 font-medium">[NEWS] ข่าว</span>
+            <span class="text-amber-300 font-medium">[EVENT] กำหนดการ/เหตุการณ์</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -480,7 +501,7 @@
       </div>
     </section>
 
-    <!-- VIEW 4: DAY NEWS DETAIL PAGE -->
+    <!-- VIEW 4: DAY NEWS & EVENTS DETAIL PAGE -->
     <section id="view-day-news" class="view-section hidden space-y-6">
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 md:p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -489,23 +510,30 @@
               ← กลับไปปฏิทิน
             </a>
             <div>
-              <h2 id="day-news-heading" class="text-lg md:text-xl font-bold text-white">ข่าวประจำวันที่ -</h2>
-              <p class="text-xs text-slate-400">คลิกที่การ์ดข่าวเพื่อเปิดดูข่าวสรุป ผลกระทบที่คาดการณ์ และสิ่งที่ได้รับผลกระทบ</p>
+              <h2 id="day-news-heading" class="text-lg md:text-xl font-bold text-white">รายการประจำวันที่ -</h2>
+              <p class="text-xs text-slate-400">กดลิงก์ออกไปอ่าน กดที่การ์ดเพื่อเปิดกล่องสรุป 3 หัวข้อ หรือเพิ่มข่าว/กำหนดการของวันนี้</p>
             </div>
           </div>
           <span id="day-highest-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
-            ยังไม่มีข่าวในวันนี้
+            ยังไม่มีรายการในวันนี้
           </span>
         </div>
 
-        <!-- News Items for This Date -->
+        <!-- Items List for This Date -->
         <div id="day-news-items" class="space-y-3"></div>
 
-        <!-- Add News + Link Form -->
+        <!-- Add News or Event + Link + Short Summary Form -->
         <form id="add-day-news-form" class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 md:p-5 space-y-4">
-          <div class="text-sm font-bold text-sky-400">เพิ่มข่าวและลิงก์ของวันนี้ด้วยตนเอง</div>
+          <div class="text-sm font-bold text-sky-400">เพิ่มข่าว (News) หรือกำหนดการ/เหตุการณ์ (Event) ลงวันนี้</div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">ประเภท (Kind)</label>
+              <select id="news-kind-input" class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
+                <option value="news">NEWS — ข่าว</option>
+                <option value="event">EVENT — กำหนดการ / เหตุการณ์</option>
+              </select>
+            </div>
             <div>
               <label class="text-slate-400 block mb-1">ระดับความสำคัญ (1-3)</label>
               <select id="news-level-input" class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
@@ -515,21 +543,28 @@
               </select>
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">หุ้นที่เกี่ยวข้อง</label>
-              <input id="news-ticker-input" type="text" placeholder="เช่น NVDA, MU, MKT"
+              <label class="text-slate-400 block mb-1">แท็ก / หุ้น / ประเด็นที่เกี่ยวข้อง</label>
+              <input id="news-ticker-input" type="text" placeholder="เช่น NVDA, FED, MACRO, GOLD, BTC"
                 class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400 uppercase" />
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">ลิงก์ข่าวสำหรับกดไปอ่าน</label>
+              <label class="text-slate-400 block mb-1">ลิงก์สำหรับกดไปอ่าน</label>
               <input id="news-url-input" type="url" placeholder="https://..."
                 class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
             </div>
           </div>
 
-          <div class="text-xs">
-            <label class="text-slate-400 block mb-1">หัวข้อข่าว / โน้ตสั้นๆ</label>
-            <input id="news-title-input" type="text" required placeholder="หัวข้อข่าวหรือประเด็นที่ต้องการจดจำ..."
-              class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="text-slate-400 block mb-1">หัวข้อข่าว / ชื่อกำหนดการ</label>
+              <input id="news-title-input" type="text" required placeholder="เช่น ประกาศงบไตรมาส / ประชุมนโยบาย / กำหนดการสำคัญ..."
+                class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">สรุปคร่าวๆ (ไม่บังคับ)</label>
+              <input id="news-summary-input" type="text" placeholder="สรุปประเด็นสั้นๆ ของรายการนี้..."
+                class="w-full bg-[#131722] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+            </div>
           </div>
 
           <div class="flex justify-end">
@@ -543,15 +578,17 @@
 
   </main>
 
-  <!-- BILINGUAL NEWS BRIEFING DRAWER (EN PRIMARY + TH SECONDARY) -->
+  <!-- BILINGUAL BRIEFING DRAWER (EN PRIMARY + TH SECONDARY) -->
   <div id="briefing-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-[2px] z-50 hidden flex justify-end">
     <aside id="briefing-drawer"
       class="w-full max-w-xl bg-[#131722] border-l border-slate-800 h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-6 shadow-2xl">
       <div class="space-y-5">
-        <!-- Drawer Top Bar -->
         <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="space-y-1.5 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
+              <span id="brief-kind-badge" class="font-num text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">
+                NEWS
+              </span>
               <span id="brief-level-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-yellow-400/15 text-yellow-300">
                 Level 1
               </span>
@@ -572,7 +609,7 @@
           </button>
         </div>
 
-        <!-- 1. Summary (EN Primary + TH) -->
+        <!-- 1. Summary -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             1. Summary // ข่าวสรุป
@@ -581,7 +618,7 @@
           <p id="brief-summary-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- 2. Expected Impact (EN Primary + TH) -->
+        <!-- 2. Expected Impact -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             2. Expected Impact // ผลกระทบที่คาดการณ์
@@ -590,7 +627,7 @@
           <p id="brief-impact-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- 3. Affected Dimensions (EN Primary + TH) -->
+        <!-- 3. Affected Dimensions -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
             3. Affected Dimensions // ส่งผลต่ออะไรบ้าง
@@ -599,26 +636,25 @@
           <p id="brief-affects-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <!-- Custom Takeaway Note per News Item -->
+        <!-- Custom Takeaway Note -->
         <div class="bg-[#0b0f17] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <label for="brief-custom-note" class="text-xs font-bold text-slate-200">
-              Your Takeaway // โน้ตเพิ่มเติมของข่าวนี้
+              Your Takeaway // โน้ตเพิ่มเติมของรายการนี้
             </label>
             <span id="brief-note-saved" class="text-[11px] text-slate-500">Auto-saved</span>
           </div>
           <textarea id="brief-custom-note" rows="3"
-            placeholder="Write your own English/Thai takeaway or thesis check for this news..."
+            placeholder="Write your own English/Thai takeaway or thesis check..."
             class="w-full bg-[#131722] border border-slate-700 focus:border-sky-400 rounded-lg p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
         </div>
       </div>
 
-      <!-- Drawer Footer Actions -->
       <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
         <span class="text-[11px] text-slate-500">Rule-based synthesis (0 extra API calls)</span>
         <a id="brief-external-link" href="#" target="_blank" rel="noopener noreferrer"
           class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg transition">
-          Read Full Article ↗
+          Read Full Link ↗
         </a>
       </div>
     </aside>
@@ -634,27 +670,68 @@
     const NOTES_KEY = "nexora_research_notes_v1";
     const CALENDAR_KEY = "nexora_news_calendar_v1";
     const AUTO_NEWS_SYNC_KEY = "nexora_auto_news_last_sync_v1";
+    const WATCHLIST_KEY = "nexora_user_watchlist_v1";
+    const DEFAULT_WATCHLIST = ["NVDA", "MU", "AAPL", "MSFT"];
 
     const catalog = [
-      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "อุปสงค์ชิป AI / Data Center และระบบนิเวศซอฟต์แวร์-เครือข่าย", watchlist: true, price: 138.50, changePct: 2.45, pe: 46.2, eps: 3.00, roe: "88.5%", de: "0.41", series: [105, 112, 118, 115, 126, 133, 138.5] },
-      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "วัฏจักรราคา DRAM/NAND และการขยายตัวของหน่วยความจำ HBM สำหรับ AI", watchlist: true, price: 104.20, changePct: 1.82, pe: 14.8, eps: 7.04, roe: "19.4%", de: "0.28", series: [82, 88, 85, 94, 99, 101, 104.2] },
-      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ผู้พัฒนาฮาร์ดแวร์ ระบบปฏิบัติการ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก", driver: "ฐานผู้ใช้งานอุปกรณ์ (Installed Base), รายได้ Services และฟีเจอร์ AI บนอุปกรณ์", watchlist: true, price: 229.00, changePct: 0.74, pe: 33.5, eps: 6.84, roe: "147.0%", de: "1.45", series: [195, 202, 210, 208, 218, 224, 229.0] },
-      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "การเติบโตของ Azure Cloud และการใช้งานซอฟต์แวร์องค์กรแบบต่อเนื่อง", watchlist: true, price: 424.50, changePct: 1.15, pe: 35.1, eps: 12.09, roe: "36.2%", de: "0.33", series: [390, 401, 398, 410, 416, 420, 424.5] },
-      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ส่วนแบ่งตลาดชิปเซิร์ฟเวอร์ EPYC และชิปเร่งความเร็วสำหรับ Data Center", watchlist: false, price: 152.60, changePct: 2.10, pe: 82.0, eps: 1.86, roe: "5.4%", de: "0.04", series: [135, 140, 138, 144, 147, 150, 152.6] },
-      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ชิปเครือข่ายศูนย์ข้อมูล ชิป Custom AI และรายได้ซอฟต์แวร์องค์กร", watchlist: false, price: 174.90, changePct: 1.34, pe: 38.2, eps: 4.58, roe: "28.1%", de: "1.12", series: [145, 152, 156, 160, 166, 171, 174.9] },
-      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "อำนาจการตั้งราคา ความแข็งแกร่งของแบรนด์ และกระแสเงินสดสม่ำเสมอ", watchlist: false, price: 63.40, changePct: 0.48, pe: 24.1, eps: 2.63, roe: "41.2%", de: "1.62", series: [59, 60, 61, 61.5, 62.2, 62.8, 63.4] },
-      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ส่วนต่างดอกเบี้ยสุทธิ (NII) คุณภาพสินเชื่อ และรายได้ตลาดทุน", watchlist: false, price: 242.10, changePct: 0.89, pe: 12.6, eps: 19.21, roe: "17.5%", de: "1.28", series: [210, 216, 222, 226, 232, 238, 242.1] },
-      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "มูลค่าธุรกรรมรวมบนแพลตฟอร์ม (GMV) และรายได้โซลูชันผู้ค้า", watchlist: false, price: 112.80, changePct: 1.65, pe: 74.0, eps: 1.52, roe: "12.8%", de: "0.09", series: [92, 96, 100, 99, 105, 109, 112.8] }
+      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "อุปสงค์ชิป AI / Data Center และระบบนิเวศซอฟต์แวร์-เครือข่าย", price: 138.50, changePct: 2.45, pe: 46.2, eps: 3.00, roe: "88.5%", de: "0.41", series: [105, 112, 118, 115, 126, 133, 138.5] },
+      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "วัฏจักรราคา DRAM/NAND และการขยายตัวของหน่วยความจำ HBM สำหรับ AI", price: 104.20, changePct: 1.82, pe: 14.8, eps: 7.04, roe: "19.4%", de: "0.28", series: [82, 88, 85, 94, 99, 101, 104.2] },
+      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ผู้พัฒนาฮาร์ดแวร์ ระบบปฏิบัติการ และบริการระดับโลกที่มีฐานผู้ใช้งานอุปกรณ์ผูกกับระบบนิเวศจำนวนมาก", driver: "ฐานผู้ใช้งานอุปกรณ์ (Installed Base), รายได้ Services และฟีเจอร์ AI บนอุปกรณ์", price: 229.00, changePct: 0.74, pe: 33.5, eps: 6.84, roe: "147.0%", de: "1.45", series: [195, 202, 210, 208, 218, 224, 229.0] },
+      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "การเติบโตของ Azure Cloud และการใช้งานซอฟต์แวร์องค์กรแบบต่อเนื่อง", price: 424.50, changePct: 1.15, pe: 35.1, eps: 12.09, roe: "36.2%", de: "0.33", series: [390, 401, 398, 410, 416, 420, 424.5] },
+      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ส่วนแบ่งตลาดชิปเซิร์ฟเวอร์ EPYC และชิปเร่งความเร็วสำหรับ Data Center", price: 152.60, changePct: 2.10, pe: 82.0, eps: 1.86, roe: "5.4%", de: "0.04", series: [135, 140, 138, 144, 147, 150, 152.6] },
+      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ชิปเครือข่ายศูนย์ข้อมูล ชิป Custom AI และรายได้ซอฟต์แวร์องค์กร", price: 174.90, changePct: 1.34, pe: 38.2, eps: 4.58, roe: "28.1%", de: "1.12", series: [145, 152, 156, 160, 166, 171, 174.9] },
+      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "อำนาจการตั้งราคา ความแข็งแกร่งของแบรนด์ และกระแสเงินสดสม่ำเสมอ", price: 63.40, changePct: 0.48, pe: 24.1, eps: 2.63, roe: "41.2%", de: "1.62", series: [59, 60, 61, 61.5, 62.2, 62.8, 63.4] },
+      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ส่วนต่างดอกเบี้ยสุทธิ (NII) คุณภาพสินเชื่อ และรายได้ตลาดทุน", price: 242.10, changePct: 0.89, pe: 12.6, eps: 19.21, roe: "17.5%", de: "1.28", series: [210, 216, 222, 226, 232, 238, 242.1] },
+      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "มูลค่าธุรกรรมรวมบนแพลตฟอร์ม (GMV) และรายได้โซลูชันผู้ค้า", price: 112.80, changePct: 1.65, pe: 74.0, eps: 1.52, roe: "12.8%", de: "0.09", series: [92, 96, 100, 99, 105, 109, 112.8] }
     ];
 
     let activeStock = "NVDA";
     let activePrice = 138.50;
     let activeDayDate = null;
-    let activeBriefContext = null; // { dateKey, idx }
+    let activeBriefContext = null;
     let calYear = 2026;
     let calMonth = 10; // November 2026
     let chartObj = null;
     let isSyncingNews = false;
+
+    // --- Watchlist Storage Helpers ---
+    function loadWatchlist() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "null");
+        if (Array.isArray(raw) && raw.length) {
+          return raw.map((s) => String(s).trim().toUpperCase()).filter(Boolean);
+        }
+      } catch (_) {}
+      return [...DEFAULT_WATCHLIST];
+    }
+
+    function saveWatchlist(list) {
+      const clean = [...new Set(list.map((s) => String(s).trim().toUpperCase()).filter(Boolean))];
+      localStorage.setItem(WATCHLIST_KEY, JSON.stringify(clean));
+      return clean;
+    }
+
+    function getStockMeta(symbol) {
+      const sym = (symbol || "NVDA").trim().toUpperCase();
+      return catalog.find((c) => c.symbol === sym) || {
+        symbol: sym,
+        name: `${sym} Equity`,
+        domain: "",
+        sector: "North American Equity",
+        founded: "ตรวจสอบจากรายงานบริษัท",
+        founders: "ตรวจสอบจากรายงานบริษัท",
+        leaders: "ผู้บริหารปัจจุบัน",
+        history: "สามารถตรวจสอบรายละเอียดรากเหง้า โมเดลธุรกิจ และงบการเงินเพิ่มเติมได้จากรายงานประจำปีของบริษัท",
+        driver: "ติดตามราคาสดและข่าวความเคลื่อนไหวของหุ้น",
+        price: 100.00,
+        changePct: 0.00,
+        pe: "-",
+        eps: 2.50,
+        roe: "-",
+        de: "-",
+        series: [92, 95, 94, 98, 97, 99, 100]
+      };
+    }
 
     function getLevelMeta(level) {
       const lv = Number(level) || 1;
@@ -688,6 +765,23 @@
       };
     }
 
+    function getKindMeta(kind) {
+      if (kind === "event") {
+        return {
+          key: "event",
+          tag: "EVENT",
+          thLabel: "กำหนดการ/เหตุการณ์",
+          cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+        };
+      }
+      return {
+        key: "news",
+        tag: "NEWS",
+        thLabel: "ข่าว",
+        cls: "bg-sky-500/15 text-sky-400 border border-sky-500/30"
+      };
+    }
+
     function classifyNewsImpact(headline, summary, ticker) {
       const text = `${headline || ""} ${summary || ""}`.toLowerCase();
       const highImpactWords = [
@@ -707,59 +801,56 @@
       return 1;
     }
 
-    // Build structured bilingual briefing (EN primary + TH secondary) from news metadata
     function buildBilingualBrief(ev) {
       const title = (ev.title || "").trim();
       const rawSummary = (ev.summary || "").trim();
       const ticker = (ev.ticker || "MKT").trim().toUpperCase();
       const lv = Number(ev.level) || 1;
+      const isEvent = ev.kind === "event";
       const stockInfo = catalog.find((c) => c.symbol === ticker);
-      const sectorName = stockInfo ? stockInfo.sector : "North American Market / Macro";
+      const sectorName = stockInfo ? stockInfo.sector : "Market / Schedule / Macro";
 
-      // 1. Summary
       const summaryEn = rawSummary
         ? `${title} — ${rawSummary}`
-        : `${title}. Covers key developments tied to ${ticker} (${sectorName}) via ${ev.source || "market feed"}.`;
+        : `${title}. ${isEvent ? "Scheduled market/company event" : "Market news item"} tagged under ${ticker} (${sectorName}).`;
       const summaryTh = rawSummary
-        ? `สรุปประเด็นจากหัวข้อ "${title}" และรายละเอียดย่อ: ${rawSummary}`
-        : `ประเด็นข่าวที่เกี่ยวข้องกับ ${ticker} (${sectorName}) จากแหล่งข่าว ${ev.source || "ตลาด"}`;
+        ? `สรุปประเด็นจาก "${title}": ${rawSummary}`
+        : `ประเด็น${isEvent ? "กำหนดการ/เหตุการณ์" : "ข่าว"} "${title}" หมวด ${ticker} (${sectorName})`;
 
-      // 2. Expected Impact
       let impactEn = "";
       let impactTh = "";
       if (lv === 3) {
-        impactEn = "High near-term catalyst or risk (Level 3 / Red). Likely to trigger sharper volatility, multiple re-rating, or estimate revisions.";
-        impactTh = "ผลกระทบสูงในระยะสั้น (ระดับ 3 สีแดง) — มีโอกาสทำให้ราคาผันผวนแรง กระทบประมาณการกำไรหรือมุมมองตลาดชัดเจน";
+        impactEn = "High expected impact (Level 3 / Red). Potential catalyst for sharp price reaction, volatility, or estimate shifts.";
+        impactTh = "ผลกระทบสูง (ระดับ 3 สีแดง) — มีโอกาสส่งผลต่อราคา ความผันผวน หรือมุมมองตลาดชัดเจน";
       } else if (lv === 2) {
-        impactEn = "Moderate thematic or sector signal (Level 2 / Orange). Worth tracking alongside peer/industry trends rather than acting in isolation.";
-        impactTh = "ผลกระทบปานกลางเชิงธีมหรืออุตสาหกรรม (ระดับ 2 สีส้ม) — ควรติดตามประกอบกับภาพรวมกลุ่มหรือคู่แข่ง ไม่จำเป็นต้องรีบตัดสินใจจากข่าวเดียว";
+        impactEn = "Moderate expected impact (Level 2 / Orange). Relevant to sector/thematic monitoring alongside broader context.";
+        impactTh = "ผลกระทบปานกลาง (ระดับ 2 สีส้ม) — ควรใช้ติดตามประกอบกับภาพรวมกลุ่มหรือธีมที่เกี่ยวข้อง";
       } else {
-        impactEn = "Low immediate impact (Level 1 / Yellow). Mostly background context, general commentary, or minor noise relative to core fundamentals.";
-        impactTh = "ผลกระทบต่ำในระยะสั้น (ระดับ 1 สีเหลือง) — เป็นข่าวบริบททั่วไปหรือมุมมองกว้างๆ เทียบกับปัจจัยพื้นฐานหลัก";
+        impactEn = "Low immediate impact (Level 1 / Yellow). General background or routine update relative to long-term thesis.";
+        impactTh = "ผลกระทบต่ำในระยะสั้น (ระดับ 1 สีเหลือง) — เป็นข้อมูลบริบททั่วไปเมื่อเทียบกับปัจจัยพื้นฐานระยะยาว";
       }
 
-      // 3. Affected Dimensions
-      const lower = `${title} ${rawSummary}`.toLowerCase();
+      const lower = `${title} ${rawSummary} ${ticker}`.toLowerCase();
       const dimsEn = [];
       const dimsTh = [];
 
       if (ticker && ticker !== "MKT") {
-        dimsEn.push(`Ticker & Sector: ${ticker} (${sectorName})`);
-        dimsTh.push(`หุ้นและกลุ่มธุรกิจ: ${ticker} (${sectorName})`);
+        dimsEn.push(`Focus Tag: ${ticker} (${sectorName})`);
+        dimsTh.push(`แท็กที่เกี่ยวข้อง: ${ticker} (${sectorName})`);
       } else {
-        dimsEn.push("Broad Market & Macro Sentiment (US/North America)");
-        dimsTh.push("ภาพรวมตลาดและบรรยากาศการลงทุนฝั่งอเมริกาเหนือ");
+        dimsEn.push("Broad Market & Macro Environment");
+        dimsTh.push("ภาพรวมตลาดและบรรยากาศการลงทุน");
       }
 
-      if (lower.includes("earnings") || lower.includes("revenue") || lower.includes("guidance") || lower.includes("margin")) {
-        dimsEn.push("Fundamentals, Forward EPS & Valuation Multiples");
-        dimsTh.push("ปัจจัยพื้นฐาน กำไรคาดการณ์ (EPS) และการประเมินมูลค่า (P/E)");
-      } else if (lower.includes("fed") || lower.includes("rate") || lower.includes("inflation") || lower.includes("cpi")) {
-        dimsEn.push("Discount Rates, Growth Multiples & Risk Appetite");
-        dimsTh.push("อัตราคิดลด มูลค่าหุ้นเติบโต และการรับความเสี่ยงของตลาด");
+      if (lower.includes("fed") || lower.includes("rate") || lower.includes("inflation") || lower.includes("cpi") || lower.includes("macro")) {
+        dimsEn.push("Rates, Liquidity & Valuation Multiples");
+        dimsTh.push("ดอกเบี้ย สภาพคล่อง และมูลค่าหุ้น");
+      } else if (lower.includes("gold") || lower.includes("btc") || lower.includes("bitcoin") || lower.includes("crypto")) {
+        dimsEn.push("Alternative Assets, Risk Sentiment & Flows");
+        dimsTh.push("สินทรัพย์ทางเลือก กระแสเงินทุน และความเสี่ยง");
       } else {
-        dimsEn.push("Investor Sentiment, Narrative & Position Sizing Discipline");
-        dimsTh.push("ความเชื่อมั่นนักลงทุน เรื่องเล่าของตลาด และวินัยการวางขนาดไม้");
+        dimsEn.push("Fundamentals, Sentiment & Decision Timing");
+        dimsTh.push("ปัจจัยพื้นฐาน ความเชื่อมั่น และจังหวะการตัดสินใจ");
       }
 
       return {
@@ -779,12 +870,17 @@
       if (!ev) return;
 
       activeBriefContext = { dateKey, idx };
-      const meta = getLevelMeta(ev.level);
+      const kindMeta = getKindMeta(ev.kind);
+      const levelMeta = getLevelMeta(ev.level);
       const brief = buildBilingualBrief(ev);
 
+      const kindBadge = document.getElementById("brief-kind-badge");
+      kindBadge.textContent = kindMeta.tag;
+      kindBadge.className = `font-num text-[11px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}`;
+
       const levelBadge = document.getElementById("brief-level-badge");
-      levelBadge.textContent = meta.enBadge;
-      levelBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}`;
+      levelBadge.textContent = levelMeta.enBadge;
+      levelBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${levelMeta.badgeClass}`;
 
       document.getElementById("brief-ticker-badge").textContent = ev.ticker || "MKT";
       document.getElementById("brief-source-label").textContent = ev.source || "Feed";
@@ -837,7 +933,6 @@
       }
     });
 
-    // --- Calendar Storage ---
     function loadCalendarData() {
       try {
         return JSON.parse(localStorage.getItem(CALENDAR_KEY) || "{}");
@@ -878,7 +973,7 @@
       if (statusEl) statusEl.textContent = "กำลังซิงก์ข่าวออโต้...";
 
       try {
-        const wlSymbols = catalog.filter((c) => c.watchlist).map((c) => c.symbol);
+        const wlSymbols = loadWatchlist().slice(0, 6);
         const requests = [
           ...wlSymbols.map((sym) =>
             fetch(`${WORKER_URL}/?action=company-news&symbol=${encodeURIComponent(sym)}`)
@@ -911,6 +1006,7 @@
             const autoLevel = classifyNewsImpact(n.headline, n.summary, sym === "MKT" ? "" : sym);
             calData[dateKey].push({
               id: `auto-${sym}-${n.id || Math.random().toString(36).slice(2, 8)}`,
+              kind: "news",
               level: autoLevel,
               ticker: sym,
               title: n.headline,
@@ -994,17 +1090,21 @@
 
     function renderGateChips() {
       const wrap = document.getElementById("gate-quick-chips");
+      const wl = loadWatchlist();
       const picks = catalog.slice(0, 8);
-      wrap.innerHTML = picks.map((c) => `
-        <button type="button" data-sym="${c.symbol}"
-          class="gate-chip bg-[#0b0f17] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/60 rounded-xl px-3 py-2.5 text-left transition">
-          <div class="flex items-center justify-between">
-            <span class="font-num text-xs font-bold text-sky-400">${c.symbol}</span>
-            <span class="text-[10px] text-slate-500">${c.watchlist ? "WL" : ""}</span>
-          </div>
-          <div class="text-xs font-medium text-slate-200 truncate mt-0.5">${c.name}</div>
-        </button>
-      `).join("");
+      wrap.innerHTML = picks.map((c) => {
+        const inWl = wl.includes(c.symbol);
+        return `
+          <button type="button" data-sym="${c.symbol}"
+            class="gate-chip bg-[#0b0f17] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/60 rounded-xl px-3 py-2.5 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="font-num text-xs font-bold text-sky-400">${c.symbol}</span>
+              <span class="text-[10px] text-slate-500">${inWl ? "WL" : ""}</span>
+            </div>
+            <div class="text-xs font-medium text-slate-200 truncate mt-0.5">${c.name}</div>
+          </button>
+        `;
+      }).join("");
 
       wrap.querySelectorAll(".gate-chip").forEach((btn) => {
         btn.addEventListener("click", () => openStockAnalysis(btn.dataset.sym));
@@ -1063,6 +1163,25 @@
         gateSug.classList.add("hidden");
         openStockAnalysis(gateInput.value || "NVDA");
       }
+    });
+
+    function syncCurrentStockWlButton(symbol) {
+      const btn = document.getElementById("toggle-current-wl-btn");
+      if (!btn) return;
+      const wl = loadWatchlist();
+      const exists = wl.includes(symbol);
+      btn.textContent = exists ? "✓ อยู่ใน Watchlist" : "+ เพิ่มเข้า Watchlist";
+    }
+
+    document.getElementById("toggle-current-wl-btn").addEventListener("click", () => {
+      const wl = loadWatchlist();
+      if (wl.includes(activeStock)) {
+        saveWatchlist(wl.filter((s) => s !== activeStock));
+      } else {
+        saveWatchlist([...wl, activeStock]);
+      }
+      syncCurrentStockWlButton(activeStock);
+      renderGateChips();
     });
 
     function renderPriceChart(values) {
@@ -1127,26 +1246,9 @@
       const sym = (symbol || "NVDA").trim().toUpperCase();
       activeStock = sym;
       loadStockNotes(sym);
+      syncCurrentStockWlButton(sym);
 
-      const found = catalog.find((c) => c.symbol === sym);
-      const info = found || {
-        symbol: sym,
-        name: `${sym} Corporation`,
-        domain: "",
-        sector: "North American Equity",
-        founded: "ตรวจสอบจากรายงานบริษัท",
-        founders: "ตรวจสอบจากรายงานบริษัท",
-        leaders: "ผู้บริหารปัจจุบัน",
-        history: "สามารถตรวจสอบรายละเอียดรากเหง้า โมเดลธุรกิจ และงบการเงินเพิ่มเติมได้จากรายงานประจำปีของบริษัท",
-        price: 100.00,
-        changePct: 0.00,
-        pe: "-",
-        eps: 2.50,
-        roe: "-",
-        de: "-",
-        series: [92, 95, 94, 98, 97, 99, 100]
-      };
-
+      const info = getStockMeta(sym);
       document.getElementById("stock-symbol").textContent = info.symbol;
       document.getElementById("stock-name").textContent = info.name;
       document.getElementById("stock-sector").textContent = info.sector;
@@ -1304,8 +1406,11 @@
     ["calc-eps", "calc-pe", "calc-growth", "calc-mos", "pos-cap", "pos-risk", "pos-entry", "pos-stop", "dca-monthly", "dca-years", "dca-rate"]
       .forEach((id) => document.getElementById(id).addEventListener("input", recomputeCalculators));
 
+    // --- Watchlist Page (Add / Remove / Reset / Live Quote) ---
     async function renderWatchlistPage() {
-      const wlItems = catalog.filter((c) => c.watchlist);
+      const symbols = loadWatchlist();
+      document.getElementById("wl-count-badge").textContent = `${symbols.length} หุ้น`;
+      const wlItems = symbols.map((sym) => ({ ...getStockMeta(sym) }));
       const grid = document.getElementById("wl-cards-grid");
       const badge = document.getElementById("wl-live-badge");
 
@@ -1313,23 +1418,43 @@
         grid.innerHTML = list.map((item) => {
           const up = (item.changePct || 0) >= 0;
           return `
-            <button type="button" data-sym="${item.symbol}"
-              class="wl-open-btn text-left bg-[#0b0f17] hover:bg-slate-800/70 border border-slate-800 hover:border-sky-400/60 rounded-xl p-4 space-y-2.5 transition">
-              <div class="flex items-center justify-between">
-                <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
-                <span class="font-num text-xs font-semibold ${up ? "text-emerald-400" : "text-rose-400"}">
-                  ${up ? "+" : ""}${(item.changePct || 0).toFixed(2)}%
-                </span>
+            <div class="bg-[#0b0f17] border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
+              <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-left space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
+                  <span class="font-num text-xs font-semibold ${up ? "text-emerald-400" : "text-rose-400"}">
+                    ${up ? "+" : ""}${(item.changePct || 0).toFixed(2)}%
+                  </span>
+                </div>
+                <div class="text-sm font-bold text-white truncate">${item.name}</div>
+                <div class="font-num text-xl font-bold text-white">$${(item.price || 0).toFixed(2)}</div>
+                <p class="text-[11px] text-slate-400 line-clamp-2">${item.driver}</p>
+              </button>
+
+              <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-sky-400 hover:underline">
+                  เปิดวิเคราะห์ →
+                </button>
+                <button type="button" data-sym="${item.symbol}" class="wl-remove-btn text-rose-400 hover:text-rose-300">
+                  นำออก
+                </button>
               </div>
-              <div class="text-sm font-bold text-white truncate">${item.name}</div>
-              <div class="font-num text-xl font-bold text-white">$${(item.price || 0).toFixed(2)}</div>
-              <p class="text-[11px] text-slate-400 line-clamp-2">${item.driver}</p>
-            </button>
+            </div>
           `;
         }).join("");
 
         grid.querySelectorAll(".wl-open-btn").forEach((b) => {
           b.addEventListener("click", () => openStockAnalysis(b.dataset.sym));
+        });
+
+        grid.querySelectorAll(".wl-remove-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const current = loadWatchlist();
+            if (current.length <= 1) return;
+            saveWatchlist(current.filter((x) => x !== b.dataset.sym));
+            renderWatchlistPage();
+            renderGateChips();
+          });
         });
       };
 
@@ -1351,6 +1476,24 @@
         badge.textContent = "ราคาอ้างอิง";
       }
     }
+
+    document.getElementById("add-watchlist-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("wl-add-input");
+      const sym = (input.value || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+      if (!sym) return;
+      const current = loadWatchlist();
+      saveWatchlist([...current, sym]);
+      input.value = "";
+      renderWatchlistPage();
+      renderGateChips();
+    });
+
+    document.getElementById("reset-watchlist-btn").addEventListener("click", () => {
+      saveWatchlist([...DEFAULT_WATCHLIST]);
+      renderWatchlistPage();
+      renderGateChips();
+    });
 
     function renderCalendar() {
       const monthNames = [
@@ -1388,14 +1531,16 @@
             <div class="space-y-1 overflow-hidden">
               ${items.slice(0, 2).map((ev) => {
                 const m = getLevelMeta(ev.level);
+                const k = getKindMeta(ev.kind);
                 return `
                   <div class="flex items-center gap-1 text-[10px] truncate text-slate-200">
                     <span class="w-1.5 h-1.5 rounded-full ${m.dotClass} shrink-0"></span>
+                    <span class="font-num text-[9px] ${ev.kind === "event" ? "text-amber-300" : "text-sky-300"} shrink-0">[${k.tag}]</span>
                     <span class="truncate">${ev.title}</span>
                   </div>
                 `;
               }).join("")}
-              ${items.length > 2 ? `<div class="text-[10px] text-sky-400 font-num">+${items.length - 2} ข่าว</div>` : ""}
+              ${items.length > 2 ? `<div class="text-[10px] text-sky-400 font-num">+${items.length - 2} รายการ</div>` : ""}
             </div>
           </button>
         `;
@@ -1424,7 +1569,7 @@
     });
 
     function renderDayNewsPage(dateKey) {
-      document.getElementById("day-news-heading").textContent = `ข่าวประจำวันที่ ${dateKey}`;
+      document.getElementById("day-news-heading").textContent = `รายการประจำวันที่ ${dateKey}`;
       const calData = loadCalendarData();
       const items = Array.isArray(calData[dateKey]) ? calData[dateKey] : [];
 
@@ -1435,7 +1580,7 @@
         badge.textContent = meta.label;
         badge.className = `text-xs font-semibold px-3 py-1 rounded-full ${meta.badgeClass}`;
       } else {
-        badge.textContent = "ยังไม่มีข่าวในวันนี้";
+        badge.textContent = "ยังไม่มีรายการในวันนี้";
         badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-400";
       }
 
@@ -1443,7 +1588,7 @@
       if (!items.length) {
         listEl.innerHTML = `
           <div class="bg-[#0b0f17] border border-dashed border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
-            ยังไม่มีข่าวสำหรับวันที่ ${dateKey} — กด "อัปเดตข่าวออโต้ใหม่" หรือเพิ่มลิงก์ด้านล่างได้เลย
+            ยังไม่มีข่าวหรือกำหนดการสำหรับวันที่ ${dateKey} — กด "อัปเดตข่าวออโต้" หรือเพิ่มรายการด้านล่างได้เลย
           </div>
         `;
         return;
@@ -1451,11 +1596,13 @@
 
       listEl.innerHTML = items.map((ev, idx) => {
         const meta = getLevelMeta(ev.level);
+        const kindMeta = getKindMeta(ev.kind);
         return `
           <div data-idx="${idx}"
             class="news-card-item cursor-pointer bg-[#0b0f17] hover:bg-slate-800/50 border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
             <div class="space-y-1.5 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-num text-[11px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag} • ${kindMeta.thLabel}</span>
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
                 ${ev.ticker ? `<span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-400">${ev.ticker}</span>` : ""}
                 ${ev.source ? `<span class="text-[11px] text-slate-500">${ev.source}</span>` : ""}
@@ -1465,7 +1612,7 @@
               ${ev.summary ? `<p class="text-xs text-slate-400 line-clamp-2">${ev.summary}</p>` : ""}
               ${ev.url
                 ? `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="stop-prop inline-flex items-center gap-1 text-xs text-sky-400 hover:underline break-all">
-                    เปิดลิงก์ข่าวไปอ่านต้นฉบับ ↗
+                    เปิดลิงก์ไปอ่าน ↗
                   </a>`
                 : `<div class="text-[11px] text-slate-500">ไม่มีลิงก์แนบ</div>`}
             </div>
@@ -1524,28 +1671,35 @@
       e.preventDefault();
       if (!activeDayDate) return;
 
+      const kind = document.getElementById("news-kind-input").value === "event" ? "event" : "news";
       const level = Number(document.getElementById("news-level-input").value) || 1;
       const ticker = (document.getElementById("news-ticker-input").value || "").trim().toUpperCase();
       const url = (document.getElementById("news-url-input").value || "").trim();
       const title = (document.getElementById("news-title-input").value || "").trim();
+      const summary = (document.getElementById("news-summary-input").value || "").trim();
       if (!title) return;
 
       const calData = loadCalendarData();
       if (!Array.isArray(calData[activeDayDate])) calData[activeDayDate] = [];
-      calData[activeDayDate].push({ level, ticker, url, title, source: "Manual", auto: false, customNote: "" });
+      calData[activeDayDate].push({ kind, level, ticker, url, title, summary, source: "Manual", auto: false, customNote: "" });
       saveCalendarData(calData);
 
       document.getElementById("news-title-input").value = "";
+      document.getElementById("news-summary-input").value = "";
       document.getElementById("news-url-input").value = "";
       document.getElementById("news-ticker-input").value = "";
       renderDayNewsPage(activeDayDate);
     });
 
     document.getElementById("export-cal-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(loadCalendarData(), null, 2)], { type: "application/json" });
+      const payload = {
+        watchlist: loadWatchlist(),
+        calendar: loadCalendarData()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `nexora-auto-news-calendar-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `nexora-watchlist-calendar-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     });
 
@@ -1557,8 +1711,17 @@
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && typeof parsed === "object") {
-            saveCalendarData(parsed);
+            if (Array.isArray(parsed.watchlist)) {
+              saveWatchlist(parsed.watchlist);
+            }
+            if (parsed.calendar && typeof parsed.calendar === "object") {
+              saveCalendarData(parsed.calendar);
+            } else {
+              saveCalendarData(parsed);
+            }
+            renderWatchlistPage();
             renderCalendar();
+            renderGateChips();
           }
         } catch (_) {}
       };
