@@ -23,15 +23,15 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .hero-glow {
       background:
-        radial-gradient(680px circle at 22% 38%, rgba(14, 165, 233, 0.22), transparent 60%),
-        radial-gradient(540px circle at 78% 62%, rgba(45, 212, 191, 0.16), transparent 62%),
+        radial-gradient(680px circle at 22% 38%, rgba(14, 165, 233, 0.16), transparent 60%),
+        radial-gradient(540px circle at 78% 62%, rgba(45, 212, 191, 0.10), transparent 62%),
         linear-gradient(180deg, #070b12 0%, #0b111e 100%);
     }
   </style>
 </head>
 <body class="bg-[#070b12] text-slate-200 min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- GLOBAL TOP NAVIGATION BAR (ALWAYS VISIBLE) -->
+  <!-- GLOBAL TOP NAVIGATION BAR -->
   <header id="app-header" class="bg-[#0d131f]/90 backdrop-blur-md border-b border-slate-800/90 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 md:px-6 h-15 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4 md:gap-6 min-w-0">
@@ -89,7 +89,7 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 w-full">
 
-    <!-- VIEW 1: WELCOME LANDING PAGE (TRADINGVIEW-INSPIRED HERO + WORKSPACE SYNC) -->
+    <!-- VIEW 1: WELCOME LANDING PAGE -->
     <section id="view-gate" class="view-section hero-glow min-h-[calc(100vh-7.5rem)] flex items-center py-10 md:py-16 border-b border-slate-800/60">
       <div class="max-w-7xl mx-auto px-4 md:px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
@@ -170,7 +170,7 @@
               <div id="gate-quick-chips" class="grid grid-cols-4 gap-2 pt-1"></div>
             </div>
 
-            <!-- Cross-Device Full Workspace Sync Box on Welcome Page -->
+            <!-- Cross-Device Full Workspace Sync Box -->
             <div class="pt-5 border-t border-slate-800/90 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
@@ -213,10 +213,7 @@
     <section id="view-stock" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-[#070b12] border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
-            <img id="stock-logo" src="" alt="" class="w-6 h-6 object-contain hidden" />
-            <span id="stock-logo-fallback" class="font-num text-xs font-bold text-sky-400">NVDA</span>
-          </div>
+          <div id="stock-logo-wrap" class="w-10 h-10 rounded-xl bg-[#070b12] border border-slate-800 flex items-center justify-center overflow-hidden shrink-0"></div>
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
               <h2 id="stock-name" class="text-lg md:text-xl font-bold text-white">NVIDIA Corporation</h2>
@@ -558,7 +555,7 @@
         </div>
       </div>
 
-      <!-- MONTHLY CALENDAR (NEWS + EVENTS WITH AUTO-CLEANUP M-2 + TODAY HIGHLIGHT) -->
+      <!-- MONTHLY CALENDAR -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
@@ -639,7 +636,7 @@
         <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
       </div>
 
-      <!-- SEPARATE STARRED & CUSTOM CALENDAR / WATCHLIST FEED (PERMANENT) -->
+      <!-- SEPARATE STARRED & CUSTOM CALENDAR / WATCHLIST FEED -->
       <div class="bg-[#131722] border border-amber-500/30 rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
@@ -776,7 +773,7 @@
 
   </main>
 
-  <!-- BILINGUAL BRIEFING DRAWER (EN PRIMARY + TH SECONDARY) -->
+  <!-- BILINGUAL BRIEFING DRAWER -->
   <div id="briefing-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-[2px] z-50 hidden flex justify-end">
     <aside id="briefing-drawer"
       class="w-full max-w-xl bg-[#131722] border-l border-slate-800 h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-6 shadow-2xl">
@@ -878,10 +875,56 @@
       { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำซอฟต์แวร์องค์กร ระบบปฏิบัติการ และบริการคลาวด์ Azure ที่ผสานบริการ AI เข้ากับผลิตภัณฑ์หลัก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ผู้ผลิตโปรเซสเซอร์ CPU และ GPU สำหรับผู้บริโภคและ Data Center ภายใต้ตระกูล Ryzen และ EPYC", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ผู้ผลิตชิปเครือข่ายความเร็วสูง ชิป AI เฉพาะทาง และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "GOOGL", name: "Alphabet Inc.", domain: "abc.xyz", sector: "Search, Cloud & AI (US)", founded: "1998", founders: "Larry Page, Sergey Brin", leaders: "Sundar Pichai (CEO)", history: "บริษัทแม่ของ Google, YouTube และ Google Cloud ที่ครองส่วนแบ่งหลักด้าน Search และโฆษณาดิจิทัล", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "META", name: "Meta Platforms, Inc.", domain: "meta.com", sector: "Social & AI (US)", founded: "2004", founders: "Mark Zuckerberg และผู้ร่วมก่อตั้ง", leaders: "Mark Zuckerberg (CEO)", history: "ผู้ให้บริการแพลตฟอร์มโซเชียล Facebook, Instagram, WhatsApp และพัฒนาโมเดล AI ตระกูล Llama", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AMZN", name: "Amazon.com, Inc.", domain: "amazon.com", sector: "E-Commerce & Cloud (US)", founded: "1994", founders: "Jeff Bezos", leaders: "Andy Jassy (CEO)", history: "ผู้นำอีคอมเมิร์ซระดับโลกและผู้ให้บริการคลาวด์ AWS ซึ่งเป็นโครงสร้างพื้นฐานหลักขององค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "TSLA", name: "Tesla, Inc.", domain: "tesla.com", sector: "EV, Energy & Autonomy (US)", founded: "2003", founders: "Martin Eberhard, Marc Tarpenning, Elon Musk", leaders: "Elon Musk (CEO)", history: "ผู้ผลิตรถยนต์ไฟฟ้า ระบบกักเก็บพลังงาน และพัฒนาซอฟต์แวร์ขับขี่อัตโนมัติ FSD และหุ่นยนต์", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "TSM", name: "Taiwan Semiconductor (TSMC)", domain: "tsmc.com", sector: "Foundry (TW/US)", founded: "1987", founders: "Morris Chang", leaders: "C.C. Wei (CEO)", history: "โรงหล่อชิปอันดับ 1 ของโลก ผู้รับจ้างผลิตชิปขั้นสูงให้ NVIDIA, Apple, AMD และ Broadcom", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "ASML", name: "ASML Holding N.V.", domain: "asml.com", sector: "Chip Equipment (NL/US)", founded: "1984", founders: "Philips & ASM International", leaders: "Christophe Fouquet (CEO)", history: "ผู้ผูกขาดเครื่องพิมพ์วงจรชิปแสง EUV ที่จำเป็นต่อการผลิตชิปเทคโนโลยีล้ำสมัยระดับนาโนเมตร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "PLTR", name: "Palantir Technologies Inc.", domain: "palantir.com", sector: "Enterprise & Defense AI (US)", founded: "2003", founders: "Peter Thiel, Alex Karp, Stephen Cohen", leaders: "Alex Karp (CEO)", history: "ผู้พัฒนาแพลตฟอร์มวิเคราะห์ข้อมูลและ AI สำหรับหน่วยงานความมั่นคงและองค์กรขนาดใหญ่ (Gotham / Foundry / AIP)", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มระดับโลกที่ดำเนินงานผ่านระบบพันธมิตร Bottling ในกว่า 200 ประเทศ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "COST", name: "Costco Wholesale Corporation", domain: "costco.com", sector: "Retail Membership (US)", founded: "1983", founders: "James Sinegal, Jeffrey Brotman", leaders: "Ron Vachris (CEO)", history: "ค้าปลีกแบบคลังสินค้าระบบสมาชิกที่สร้างกำไรหลักจากค่าธรรมเนียมสมาชิกและการหมุนเวียนสินค้าเร็ว", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "V", name: "Visa Inc.", domain: "visa.com", sector: "Payments Network (US)", founded: "1958", founders: "Dee Hock (BankAmericard)", leaders: "Ryan McInerney (CEO)", history: "เครือข่ายชำระเงินระดับโลกที่เก็บค่าธรรมเนียมตามปริมาณธุรกรรมโดยไม่ต้องแบกรับความเสี่ยงสินเชื่อเอง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินชั้นนำของสหรัฐฯ ที่ครอบคลุม Consumer Banking, Investment Banking และ Asset Management", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานอีคอมเมิร์ซจากแคนาดาที่ช่วยให้ร้านค้าเปิดขายและจัดการระบบหลังบ้านได้ครบวงจร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] }
     ];
+
+    // Subtle company logo helper with multi-source fallback (Clearbit -> Google Favicon -> Initials)
+    function handleLogoError(imgEl) {
+      const step = Number(imgEl.dataset.step || 0);
+      const domain = imgEl.dataset.domain || "";
+      if (step === 0 && domain) {
+        imgEl.dataset.step = "1";
+        imgEl.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+        return;
+      }
+      imgEl.classList.add("hidden");
+      const fb = imgEl.nextElementSibling;
+      if (fb) fb.classList.remove("hidden");
+    }
+
+    function renderCompanyLogoHtml(meta, sizeClass = "w-5 h-5", boxClass = "w-6 h-6 rounded-md") {
+      const sym = (meta?.symbol || "?").slice(0, 4);
+      const domain = meta?.domain || "";
+      if (!domain) {
+        return `
+          <span class="${boxClass} bg-slate-800/90 border border-slate-700/70 inline-flex items-center justify-center shrink-0">
+            <span class="font-num text-[9px] font-bold text-slate-300">${sym}</span>
+          </span>
+        `;
+      }
+      return `
+        <span class="${boxClass} bg-white/95 border border-slate-700/60 inline-flex items-center justify-center overflow-hidden shrink-0">
+          <img src="https://logo.clearbit.com/${domain}"
+               alt="${sym}"
+               data-domain="${domain}"
+               data-step="0"
+               onerror="handleLogoError(this)"
+               class="${sizeClass} object-contain" />
+          <span class="hidden font-num text-[9px] font-bold text-slate-800">${sym}</span>
+        </span>
+      `;
+    }
 
     let activeStock = "NVDA";
     let activePrice = 0;
@@ -1072,7 +1115,6 @@
       };
     }
 
-    // --- AUTO-CLEANUP FOR MONTHLY CALENDAR (KEEP CURRENT MONTH & PREVIOUS MONTH; DROP M-2 AND OLDER) ---
     function parseYearMonthFromDateKey(dateKey) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
       if (!m) return null;
@@ -1118,7 +1160,6 @@
       return pruned;
     }
 
-    // --- STARRED & CUSTOM CALENDAR STORAGE (PERMANENT) ---
     function loadStarredFeed() {
       try {
         const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || "[]");
@@ -1179,7 +1220,6 @@
       saveStarredFeed(list);
     }
 
-    // --- FULL WORKSPACE SYNC VIA CLOUDFLARE WORKER + KV (SHARED ACROSS WELCOME & WATCHLIST) ---
     function getSyncCode() {
       return (localStorage.getItem(SYNC_CODE_KEY) || "").trim().toLowerCase();
     }
@@ -1317,7 +1357,6 @@
       }, 600);
     }
 
-    // Bind both Watchlist Sync Bar and Welcome Page Sync Card
     document.getElementById("sync-push-btn").addEventListener("click", () => pushSyncData("sync-code-input"));
     document.getElementById("sync-pull-btn").addEventListener("click", () => pullSyncData("sync-code-input"));
     document.getElementById("sync-code-input").addEventListener("change", (e) => setSyncCode(e.target.value));
@@ -1334,7 +1373,6 @@
       syncAllAutoToggles(e.target.checked);
     });
 
-    // --- BRIEFING DRAWER ---
     function openBriefingDrawerFromObj(dateKey, ev) {
       if (!ev) return;
       activeBriefContext = { dateKey, itemId: ev.id || "", title: ev.title || "" };
@@ -1579,11 +1617,14 @@
         return `
           <button type="button" data-sym="${c.symbol}"
             class="gate-chip bg-[#070b12] hover:bg-slate-800/90 border border-slate-800 hover:border-sky-400/60 rounded-xl px-2.5 py-2 text-left transition">
-            <div class="flex items-center justify-between">
-              <span class="font-num text-xs font-bold text-sky-400">${c.symbol}</span>
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${renderCompanyLogoHtml(c, "w-3.5 h-3.5", "w-4 h-4 rounded")}
+                <span class="font-num text-xs font-bold text-sky-400">${c.symbol}</span>
+              </div>
               <span class="text-[9px] text-slate-500">${inWl ? "WL" : ""}</span>
             </div>
-            <div class="text-[11px] font-medium text-slate-300 truncate mt-0.5">${c.name}</div>
+            <div class="text-[11px] font-medium text-slate-300 truncate mt-1">${c.name}</div>
           </button>
         `;
       }).join("");
@@ -1612,13 +1653,14 @@
           return;
         }
 
-        sugBoxEl.innerHTML = matches.slice(0, 6).map((c) => `
-          <button type="button" data-sym="${c.symbol}" class="sug-pick-item w-full px-3.5 py-2.5 text-left hover:bg-slate-800/80 flex items-center justify-between text-xs">
-            <div>
-              <span class="font-num font-bold text-sky-400 mr-2">${c.symbol}</span>
-              <span class="text-slate-200">${c.name}</span>
+        sugBoxEl.innerHTML = matches.slice(0, 7).map((c) => `
+          <button type="button" data-sym="${c.symbol}" class="sug-pick-item w-full px-3.5 py-2.5 text-left hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              ${renderCompanyLogoHtml(c, "w-4 h-4", "w-5 h-5 rounded")}
+              <span class="font-num font-bold text-sky-400">${c.symbol}</span>
+              <span class="text-slate-200 truncate">${c.name}</span>
             </div>
-            <span class="text-slate-500">${c.sector}</span>
+            <span class="text-slate-500 shrink-0">${c.sector}</span>
           </button>
         `).join("");
 
@@ -1789,16 +1831,9 @@
       document.getElementById("c-leaders").textContent = info.leaders;
       document.getElementById("c-history").textContent = info.history;
 
-      const logoImg = document.getElementById("stock-logo");
-      const logoFb = document.getElementById("stock-logo-fallback");
-      logoFb.textContent = info.symbol.slice(0, 4);
-      if (info.domain) {
-        logoImg.onload = () => { logoImg.classList.remove("hidden"); logoFb.classList.add("hidden"); };
-        logoImg.onerror = () => { logoImg.classList.add("hidden"); logoFb.classList.remove("hidden"); };
-        logoImg.src = `https://logo.clearbit.com/${info.domain}`;
-      } else {
-        logoImg.classList.add("hidden");
-        logoFb.classList.remove("hidden");
+      const logoWrap = document.getElementById("stock-logo-wrap");
+      if (logoWrap) {
+        logoWrap.innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-10 h-10 rounded-xl");
       }
 
       let price = 0, chg = 0, pe = 0, eps = 0, roe = "0.0%", de = "0.00";
@@ -1940,8 +1975,11 @@
           return `
             <div class="bg-[#070b12] border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
               <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-left space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${renderCompanyLogoHtml(item, "w-4 h-4", "w-5 h-5 rounded")}
+                    <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
+                  </div>
                   <span class="font-num text-xs font-semibold ${chg > 0 ? "text-emerald-400" : chg < 0 ? "text-rose-400" : "text-slate-400"}">
                     ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%
                   </span>
@@ -2088,7 +2126,6 @@
       renderCalendar();
     });
 
-    // --- STARRED / SAVED FEED RENDER & MULTI-SELECT / GROUP CLEAR ---
     function renderStarredFeed() {
       const list = loadStarredFeed();
       document.getElementById("starred-count-badge").textContent = `${list.length} รายการ`;
@@ -2468,7 +2505,6 @@
       reader.readAsText(file);
     });
 
-    // Restore sync code & auto-push toggle state across all sync UI elements
     const savedCode = getSyncCode();
     if (savedCode) {
       syncAllCodeInputs(savedCode);
