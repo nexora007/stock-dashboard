@@ -203,7 +203,7 @@
       <div class="space-y-3">
         <div>
           <h3 class="text-base font-bold text-white">ตารางคำนวณที่จำเป็นในการวิเคราะห์หุ้น</h3>
-          <p class="text-xs text-slate-400">ปรับตัวเลขได้ตามสมมติฐานของคุณ ระบบคำนวณผลให้อัตโนมัติ</p>
+          <p class="text-xs text-slate-400">ปรับตัวเลขได้ตามสมมติฐานของคุณ ระบบคำนวณผลให้อัตโนมัติและบันทึกแยกตามหุ้น</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -217,22 +217,22 @@
               <div>
                 <label class="text-slate-400 block mb-1">EPS คาดการณ์ ($)</label>
                 <input id="calc-eps" type="number" step="0.01" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">P/E เป้าหมาย (เท่า)</label>
                 <input id="calc-pe" type="number" step="0.5" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">โตเฉลี่ย %/ปี (Growth)</label>
                 <input id="calc-growth" type="number" step="1" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">Margin of Safety (%)</label>
                 <input id="calc-mos" type="number" step="1" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
@@ -281,22 +281,22 @@
               <div>
                 <label class="text-slate-400 block mb-1">ขนาดพอร์ต (เงินทุน)</label>
                 <input id="pos-cap" type="number" step="100" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ยอมรับความเสี่ยง/ไม้ (%)</label>
                 <input id="pos-risk" type="number" step="0.1" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ราคาเข้าซื้อ (Entry)</label>
                 <input id="pos-entry" type="number" step="0.01" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ราคาตัดขาดทุน (Stop Loss)</label>
                 <input id="pos-stop" type="number" step="0.01" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
@@ -330,17 +330,17 @@
               <div>
                 <label class="text-slate-400 block mb-1">ออม/เดือน</label>
                 <input id="dca-monthly" type="number" step="500" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ระยะเวลา (ปี)</label>
                 <input id="dca-years" type="number" min="1" max="40" value="1"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
                 <label class="text-slate-400 block mb-1">ผลตอบแทน %/ปี</label>
                 <input id="dca-rate" type="number" step="0.5" value="0"
-                  class="w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
@@ -425,13 +425,13 @@
         <div id="wl-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- CROSS-DEVICE SYNC BAR (CALENDAR + STARRED FEED ONLY) -->
+      <!-- FULL WORKSPACE CROSS-DEVICE SYNC BAR -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-4 md:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm md:text-base font-bold text-white">ซิงก์ปฏิทิน & คลังดาวข้ามเครื่อง (คอม ↔ มือถือ)</h3>
+            <h3 class="text-sm md:text-base font-bold text-white">ซิงก์ข้อมูลทั้งเว็บข้ามเครื่อง (คอม ↔ มือถือ)</h3>
             <p class="text-xs text-slate-400">
-              ใช้รหัสของตัวเองเพื่อดึง/ส่งเฉพาะข้อมูลปฏิทินและคลังดาว (ไม่กระทบ Watchlist, โน้ตหุ้น หรือเครื่องคำนวณ)
+              รหัสเดียวเก็บครบทั้ง ปฏิทิน, คลังดาว, Watchlist, สมุดโน้ตหุ้น และค่าเครื่องคำนวณ
             </p>
           </div>
           <span id="sync-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
@@ -440,8 +440,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <input id="sync-code-input" type="text" placeholder="รหัสซิงก์ เช่น potter-room-01"
-            class="bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none w-56" />
+          <input id="sync-code-input" type="text" placeholder="รหัสโปรไฟล์ทั้งเว็บ เช่น potter-web-01"
+            class="bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none w-60" />
           <button id="sync-pull-btn" type="button"
             class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-3.5 py-2 rounded-lg transition">
             ↓ ดึงข้อมูลจากรหัสนี้
@@ -563,7 +563,7 @@
           </div>
         </div>
 
-        <!-- Group Clear Selector Bar (Hidden until clicked) -->
+        <!-- Group Clear Selector Bar -->
         <div id="clear-group-panel" class="hidden bg-[#0b0f17] border border-rose-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-slate-300 font-semibold">เลือกรูปแบบที่จะล้างในคลังดาว:</span>
@@ -750,6 +750,7 @@
   <script>
     const WORKER_URL = "https://stock-proxy.d2pkn724gr.workers.dev";
     const NOTES_KEY = "nexora_research_notes_v1";
+    const CALC_KEY = "nexora_calc_assumptions_v1";
     const CALENDAR_KEY = "nexora_news_calendar_v1";
     const STARRED_KEY = "nexora_starred_calendar_v1";
     const AUTO_NEWS_SYNC_KEY = "nexora_auto_news_last_sync_v1";
@@ -785,6 +786,34 @@
       return `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    function loadAllNotes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAllNotes(all, triggerAutoPush = true) {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(all && typeof all === "object" ? all : {}));
+      if (triggerAutoPush) maybeAutoPushSync();
+    }
+
+    function loadAllCalculators() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CALC_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAllCalculators(all, triggerAutoPush = true) {
+      localStorage.setItem(CALC_KEY, JSON.stringify(all && typeof all === "object" ? all : {}));
+      if (triggerAutoPush) maybeAutoPushSync();
+    }
+
     function loadWatchlist() {
       try {
         const raw = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || "null");
@@ -795,9 +824,10 @@
       return [...DEFAULT_WATCHLIST];
     }
 
-    function saveWatchlist(list) {
+    function saveWatchlist(list, triggerAutoPush = true) {
       const clean = [...new Set(list.map((s) => String(s).trim().toUpperCase()).filter(Boolean))];
       localStorage.setItem(WATCHLIST_KEY, JSON.stringify(clean));
+      if (triggerAutoPush) maybeAutoPushSync();
       return clean;
     }
 
@@ -935,7 +965,7 @@
     function pruneStaleMonthlyCalendar(calObj) {
       const now = new Date();
       const currentOrdinal = now.getFullYear() * 12 + now.getMonth();
-      const minKeepOrdinal = currentOrdinal - 1; // Keep current month (0) and previous month (-1); remove <= -2
+      const minKeepOrdinal = currentOrdinal - 1;
       const cleaned = {};
 
       Object.keys(calObj || {}).forEach((dateKey) => {
@@ -971,7 +1001,7 @@
       return pruned;
     }
 
-    // --- STARRED & CUSTOM CALENDAR STORAGE (PERMANENT, NOT CLEANED BY MONTHLY PRUNE) ---
+    // --- STARRED & CUSTOM CALENDAR STORAGE (PERMANENT) ---
     function loadStarredFeed() {
       try {
         const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || "[]");
@@ -1032,7 +1062,7 @@
       saveStarredFeed(list);
     }
 
-    // --- SYNC VIA CLOUDFLARE WORKER + KV ---
+    // --- FULL WORKSPACE SYNC VIA CLOUDFLARE WORKER + KV ---
     function getSyncCode() {
       return (localStorage.getItem(SYNC_CODE_KEY) || "").trim().toLowerCase();
     }
@@ -1042,7 +1072,7 @@
       localStorage.setItem(SYNC_CODE_KEY, clean);
       const inp = document.getElementById("sync-code-input");
       if (inp) inp.value = clean;
-      updateSyncBadge(clean ? `รหัสซิงก์: ${clean}` : "ยังไม่ได้ตั้งรหัสซิงก์");
+      updateSyncBadge(clean ? `รหัสทั้งเว็บ: ${clean}` : "ยังไม่ได้ตั้งรหัสซิงก์");
       return clean;
     }
 
@@ -1055,26 +1085,34 @@
         : "text-xs px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
     }
 
+    function collectFullWorkspacePayload(code) {
+      persistCurrentStockCalcInputs();
+      return {
+        code,
+        calendar: loadCalendarData(),
+        starred: loadStarredFeed(),
+        watchlist: loadWatchlist(),
+        notes: loadAllNotes(),
+        calculators: loadAllCalculators()
+      };
+    }
+
     async function pushSyncData() {
       const code = setSyncCode(document.getElementById("sync-code-input").value || getSyncCode());
       if (!code) {
         updateSyncBadge("กรุณากรอกรหัสซิงก์ก่อน", false);
         return;
       }
-      updateSyncBadge("กำลังอัปโหลดขึ้นรหัสซิงก์...");
+      updateSyncBadge("กำลังอัปโหลดข้อมูลทั้งเว็บ...");
       try {
         const res = await fetch(`${WORKER_URL}/?action=sync-push`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            code,
-            calendar: loadCalendarData(),
-            starred: loadStarredFeed()
-          })
+          body: JSON.stringify(collectFullWorkspacePayload(code))
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Sync push failed");
-        updateSyncBadge(`ซิงก์ขึ้นรหัส "${code}" แล้ว`, true);
+        updateSyncBadge(`ซิงก์ทั้งเว็บขึ้น "${code}" แล้ว`, true);
       } catch (err) {
         updateSyncBadge(`อัปโหลดไม่สำเร็จ: ${err.message}`, false);
       }
@@ -1086,7 +1124,7 @@
         updateSyncBadge("กรุณากรอกรหัสซิงก์ก่อน", false);
         return;
       }
-      updateSyncBadge("กำลังดึงข้อมูลจากรหัสซิงก์...");
+      updateSyncBadge("กำลังดึงข้อมูลทั้งเว็บ...");
       try {
         const res = await fetch(`${WORKER_URL}/?action=sync-pull&code=${encodeURIComponent(code)}`);
         const data = await res.json();
@@ -1098,9 +1136,22 @@
         if (Array.isArray(data.starred)) {
           saveStarredFeed(data.starred, false);
         }
-        updateSyncBadge(`ดึงข้อมูลจาก "${code}" สำเร็จ`, true);
+        if (Array.isArray(data.watchlist) && data.watchlist.length) {
+          saveWatchlist(data.watchlist, false);
+        }
+        if (data.notes && typeof data.notes === "object") {
+          saveAllNotes(data.notes, false);
+        }
+        if (data.calculators && typeof data.calculators === "object") {
+          saveAllCalculators(data.calculators, false);
+        }
+
+        updateSyncBadge(`ดึงข้อมูลทั้งเว็บจาก "${code}" สำเร็จ`, true);
+        renderGateChips();
+        renderWatchlistPage();
         renderCalendar();
         renderStarredFeed();
+        if (parseHash().route === "stock") loadStockData(activeStock);
         if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
       } catch (err) {
         updateSyncBadge(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, false);
@@ -1477,34 +1528,78 @@
 
     function loadStockNotes(symbol) {
       document.getElementById("note-sym-label").textContent = symbol;
-      try {
-        const all = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
-        const item = all[symbol] || { moat: "", risk: "", plan: "" };
-        document.getElementById("n-moat").value = item.moat || "";
-        document.getElementById("n-risk").value = item.risk || "";
-        document.getElementById("n-plan").value = item.plan || "";
-        document.getElementById("note-status-text").textContent = item.updatedAt ? `บันทึกล่าสุด ${item.updatedAt}` : "พร้อมใช้งาน";
-      } catch (_) {}
+      const all = loadAllNotes();
+      const item = all[symbol] || { moat: "", risk: "", plan: "" };
+      document.getElementById("n-moat").value = item.moat || "";
+      document.getElementById("n-risk").value = item.risk || "";
+      document.getElementById("n-plan").value = item.plan || "";
+      document.getElementById("note-status-text").textContent = item.updatedAt ? `บันทึกล่าสุด ${item.updatedAt}` : "พร้อมใช้งาน";
     }
 
     function saveStockNotes() {
-      try {
-        const all = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
-        const nowStr = new Date().toLocaleTimeString("th-TH");
-        all[activeStock] = {
-          moat: document.getElementById("n-moat").value,
-          risk: document.getElementById("n-risk").value,
-          plan: document.getElementById("n-plan").value,
-          updatedAt: nowStr
-        };
-        localStorage.setItem(NOTES_KEY, JSON.stringify(all));
-        document.getElementById("note-status-text").textContent = `บันทึกอัตโนมัติ ${nowStr}`;
-      } catch (_) {}
+      const all = loadAllNotes();
+      const nowStr = new Date().toLocaleTimeString("th-TH");
+      all[activeStock] = {
+        moat: document.getElementById("n-moat").value,
+        risk: document.getElementById("n-risk").value,
+        plan: document.getElementById("n-plan").value,
+        updatedAt: nowStr
+      };
+      saveAllNotes(all);
+      document.getElementById("note-status-text").textContent = `บันทึกอัตโนมัติ ${nowStr}`;
     }
 
     ["n-moat", "n-risk", "n-plan"].forEach((id) => {
       document.getElementById(id).addEventListener("input", saveStockNotes);
     });
+
+    function persistCurrentStockCalcInputs() {
+      const all = loadAllCalculators();
+      all[activeStock] = {
+        eps: document.getElementById("calc-eps").value,
+        pe: document.getElementById("calc-pe").value,
+        growth: document.getElementById("calc-growth").value,
+        mos: document.getElementById("calc-mos").value,
+        cap: document.getElementById("pos-cap").value,
+        risk: document.getElementById("pos-risk").value,
+        entry: document.getElementById("pos-entry").value,
+        stop: document.getElementById("pos-stop").value,
+        dcaMonthly: document.getElementById("dca-monthly").value,
+        dcaYears: document.getElementById("dca-years").value,
+        dcaRate: document.getElementById("dca-rate").value
+      };
+      saveAllCalculators(all);
+    }
+
+    function applySavedCalcInputs(symbol, fallbackEps, fallbackPrice) {
+      const all = loadAllCalculators();
+      const saved = all[symbol];
+      if (saved && typeof saved === "object") {
+        document.getElementById("calc-eps").value = saved.eps ?? (fallbackEps > 0 ? fallbackEps.toFixed(2) : "0");
+        document.getElementById("calc-pe").value = saved.pe ?? "0";
+        document.getElementById("calc-growth").value = saved.growth ?? "0";
+        document.getElementById("calc-mos").value = saved.mos ?? "0";
+        document.getElementById("pos-cap").value = saved.cap ?? "0";
+        document.getElementById("pos-risk").value = saved.risk ?? "0";
+        document.getElementById("pos-entry").value = saved.entry ?? (fallbackPrice > 0 ? fallbackPrice.toFixed(2) : "0");
+        document.getElementById("pos-stop").value = saved.stop ?? (fallbackPrice > 0 ? (fallbackPrice * 0.94).toFixed(2) : "0");
+        document.getElementById("dca-monthly").value = saved.dcaMonthly ?? "0";
+        document.getElementById("dca-years").value = saved.dcaYears ?? "1";
+        document.getElementById("dca-rate").value = saved.dcaRate ?? "0";
+      } else {
+        document.getElementById("calc-eps").value = typeof fallbackEps === "number" && fallbackEps > 0 ? fallbackEps.toFixed(2) : "0";
+        document.getElementById("calc-pe").value = "0";
+        document.getElementById("calc-growth").value = "0";
+        document.getElementById("calc-mos").value = "0";
+        document.getElementById("pos-cap").value = "0";
+        document.getElementById("pos-risk").value = "0";
+        document.getElementById("pos-entry").value = fallbackPrice > 0 ? fallbackPrice.toFixed(2) : "0";
+        document.getElementById("pos-stop").value = fallbackPrice > 0 ? (fallbackPrice * 0.94).toFixed(2) : "0";
+        document.getElementById("dca-monthly").value = "0";
+        document.getElementById("dca-years").value = "1";
+        document.getElementById("dca-rate").value = "0";
+      }
+    }
 
     async function loadStockData(symbol) {
       const sym = (symbol || "NVDA").trim().toUpperCase();
@@ -1571,16 +1666,14 @@
       document.getElementById("stock-source-label").textContent = srcLabel;
       document.getElementById("header-sync-time").textContent = new Date().toLocaleTimeString("th-TH");
 
-      document.getElementById("calc-eps").value = typeof eps === "number" && eps > 0 ? eps.toFixed(2) : "0";
-      document.getElementById("pos-entry").value = activePrice > 0 ? activePrice.toFixed(2) : "0";
-      document.getElementById("pos-stop").value = activePrice > 0 ? (activePrice * 0.94).toFixed(2) : "0";
+      applySavedCalcInputs(sym, eps, activePrice);
 
       const series = activePrice > 0 ? [0, 0, 0, 0, 0, 0, activePrice] : info.series;
       renderPriceChart(series);
-      recomputeCalculators();
+      recomputeCalculators(false);
     }
 
-    function recomputeCalculators() {
+    function recomputeCalculators(shouldPersist = true) {
       const eps = parseFloat(document.getElementById("calc-eps").value) || 0;
       const pe = parseFloat(document.getElementById("calc-pe").value) || 0;
       const growth = parseFloat(document.getElementById("calc-growth").value) || 0;
@@ -1655,10 +1748,12 @@
       document.getElementById("out-dca-principal").textContent = Math.round(principal).toLocaleString();
       document.getElementById("out-dca-gain").textContent = `+${Math.round(gain).toLocaleString()}`;
       document.getElementById("out-dca-fv").textContent = Math.round(fv).toLocaleString();
+
+      if (shouldPersist) persistCurrentStockCalcInputs();
     }
 
     ["calc-eps", "calc-pe", "calc-growth", "calc-mos", "pos-cap", "pos-risk", "pos-entry", "pos-stop", "dca-monthly", "dca-years", "dca-rate"]
-      .forEach((id) => document.getElementById(id).addEventListener("input", recomputeCalculators));
+      .forEach((id) => document.getElementById(id).addEventListener("input", () => recomputeCalculators(true)));
 
     async function renderWatchlistPage() {
       const symbols = loadWatchlist();
@@ -2118,7 +2213,6 @@
       calData[activeDayDate].push(newItem);
       saveCalendarData(calData, false);
 
-      // Save custom-created items to permanent Starred/Custom feed as well
       addToStarredFeed(activeDayDate, newItem, "custom");
 
       document.getElementById("news-title-input").value = "";
@@ -2130,14 +2224,18 @@
     });
 
     document.getElementById("export-cal-btn").addEventListener("click", () => {
+      persistCurrentStockCalcInputs();
       const payload = {
         calendar: loadCalendarData(),
-        starred: loadStarredFeed()
+        starred: loadStarredFeed(),
+        watchlist: loadWatchlist(),
+        notes: loadAllNotes(),
+        calculators: loadAllCalculators()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `nexora-calendar-starred-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `nexora-workspace-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     });
 
@@ -2150,15 +2248,28 @@
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && typeof parsed === "object") {
             if (parsed.calendar && typeof parsed.calendar === "object") {
-              saveCalendarData(parsed.calendar);
+              saveCalendarData(parsed.calendar, false);
             } else if (!Array.isArray(parsed)) {
-              saveCalendarData(parsed);
+              saveCalendarData(parsed, false);
             }
             if (Array.isArray(parsed.starred)) {
-              saveStarredFeed(parsed.starred);
+              saveStarredFeed(parsed.starred, false);
             }
+            if (Array.isArray(parsed.watchlist) && parsed.watchlist.length) {
+              saveWatchlist(parsed.watchlist, false);
+            }
+            if (parsed.notes && typeof parsed.notes === "object") {
+              saveAllNotes(parsed.notes, false);
+            }
+            if (parsed.calculators && typeof parsed.calculators === "object") {
+              saveAllCalculators(parsed.calculators, false);
+            }
+            maybeAutoPushSync();
+            renderGateChips();
+            renderWatchlistPage();
             renderCalendar();
             renderStarredFeed();
+            if (parseHash().route === "stock") loadStockData(activeStock);
             if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
           }
         } catch (_) {}
@@ -2170,7 +2281,7 @@
     const savedCode = getSyncCode();
     if (savedCode) {
       document.getElementById("sync-code-input").value = savedCode;
-      updateSyncBadge(`รหัสซิงก์: ${savedCode}`, true);
+      updateSyncBadge(`รหัสทั้งเว็บ: ${savedCode}`, true);
     }
     if (localStorage.getItem(SYNC_AUTO_PUSH_KEY) === "1") {
       document.getElementById("sync-auto-push-toggle").checked = true;
