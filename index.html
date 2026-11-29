@@ -25,7 +25,7 @@
 </head>
 <body class="bg-[#0b0f17] text-slate-200 min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- TOP BAR (Hidden on #gate so entry screen stays clean) -->
+  <!-- TOP BAR -->
   <header id="app-header" class="hidden bg-[#131722]/95 backdrop-blur border-b border-slate-800/90 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-5 min-w-0">
@@ -425,18 +425,50 @@
         <div id="wl-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- Monthly Calendar (News + Events) -->
+      <!-- CROSS-DEVICE SYNC BAR (CALENDAR + STARRED FEED ONLY) -->
+      <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-4 md:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm md:text-base font-bold text-white">ซิงก์ปฏิทิน & คลังดาวข้ามเครื่อง (คอม ↔ มือถือ)</h3>
+            <p class="text-xs text-slate-400">
+              ใช้รหัสของตัวเองเพื่อดึง/ส่งเฉพาะข้อมูลปฏิทินและคลังดาว (ไม่กระทบ Watchlist, โน้ตหุ้น หรือเครื่องคำนวณ)
+            </p>
+          </div>
+          <span id="sync-status-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+            ยังไม่ได้ตั้งรหัสซิงก์
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <input id="sync-code-input" type="text" placeholder="รหัสซิงก์ เช่น potter-room-01"
+            class="bg-[#0b0f17] border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none w-56" />
+          <button id="sync-pull-btn" type="button"
+            class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-3.5 py-2 rounded-lg transition">
+            ↓ ดึงข้อมูลจากรหัสนี้
+          </button>
+          <button id="sync-push-btn" type="button"
+            class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold px-3.5 py-2 rounded-lg transition">
+            ↑ อัปโหลดขึ้นรหัสนี้
+          </button>
+          <label class="inline-flex items-center gap-1.5 text-slate-300 ml-1 cursor-pointer select-none">
+            <input id="sync-auto-push-toggle" type="checkbox" class="rounded accent-sky-400" />
+            <span>ซิงก์ขึ้นอัตโนมัติเมื่อแก้ข้อมูล</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- MONTHLY CALENDAR (NEWS + EVENTS WITH AUTO-CLEANUP M-2) -->
       <div class="bg-[#131722] border border-slate-800/90 rounded-2xl p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-lg font-bold text-white">ปฏิทินข่าว & กำหนดการรายเดือน (News & Event Calendar)</h2>
               <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
-                ซิงก์ข่าวอัตโนมัติ + รองรับ Import JSON
+                เก็บเดือนล่าสุด + เดือนก่อนหน้า (ล้างของ 2 เดือนก่อนอัตโนมัติ)
               </span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              กดที่วันที่เพื่อเปิดดูรายการข่าว/กำหนดการ พร้อมลิงก์และสรุปสั้นๆ หรือเพิ่มกำหนดการ/เหตุการณ์ใหม่ลงวันนั้นได้เลย
+              กดที่วันที่เพื่อเปิดดูรายการประจำวัน กด ⭐ เพื่อเก็บเข้าคลังดาวถาวร หรือเพิ่มข่าว/กำหนดการใหม่ได้เลย
             </p>
           </div>
 
@@ -462,22 +494,22 @@
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span>
-              <strong class="text-yellow-300">ระดับ 1 (เหลือง):</strong>
+              <strong class="text-yellow-300">ระดับ 1:</strong>
               <span class="text-slate-400">ไม่ส่งผลมาก</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded-full bg-orange-400 inline-block"></span>
-              <strong class="text-orange-300">ระดับ 2 (ส้ม):</strong>
+              <strong class="text-orange-300">ระดับ 2:</strong>
               <span class="text-slate-400">กระทบขึ้นบ้าง</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
-              <strong class="text-rose-400">ระดับ 3 (แดง):</strong>
+              <strong class="text-rose-400">ระดับ 3:</strong>
               <span class="text-slate-400">กระทบมากๆ</span>
             </span>
             <span class="text-slate-600">|</span>
-            <span class="text-sky-300 font-medium">[NEWS] ข่าว</span>
-            <span class="text-amber-300 font-medium">[EVENT] กำหนดการ/เหตุการณ์</span>
+            <span class="text-sky-300 font-medium">[NEWS]</span>
+            <span class="text-amber-300 font-medium">[EVENT]</span>
           </div>
 
           <div class="flex items-center gap-2">
@@ -499,6 +531,62 @@
         <!-- Calendar Days Grid -->
         <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
       </div>
+
+      <!-- SEPARATE STARRED & CUSTOM CALENDAR / WATCHLIST FEED (PERMANENT) -->
+      <div class="bg-[#131722] border border-amber-500/30 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-bold text-white">คลังดาว & รายการสร้างเอง (Starred / Saved Calendar)</h2>
+              <span id="starred-count-badge" class="font-num text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                0 รายการ
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              แยกอีกชุดไม่ปนกับข่าว Global และไม่ถูกลบจากการล้างเดือนอัตโนมัติ • รองรับเลือกหลายรายการและล้างตามกลุ่ม
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap text-xs">
+            <button id="toggle-multiselect-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition">
+              เลือกหลายรายการ
+            </button>
+            <button id="delete-selected-starred-btn" type="button"
+              class="hidden px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-semibold transition">
+              ลบที่เลือก (<span id="selected-starred-count" class="font-num">0</span>)
+            </button>
+            <button id="clear-group-starred-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-rose-500/30 text-rose-400 font-medium transition">
+              ล้างตามกลุ่ม...
+            </button>
+          </div>
+        </div>
+
+        <!-- Group Clear Selector Bar (Hidden until clicked) -->
+        <div id="clear-group-panel" class="hidden bg-[#0b0f17] border border-rose-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-300 font-semibold">เลือกรูปแบบที่จะล้างในคลังดาว:</span>
+            <select id="clear-group-mode" class="bg-[#131722] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400">
+              <option value="global_copy">เฉพาะสำเนาจาก Global ที่กดดาวไว้</option>
+              <option value="custom">เฉพาะรายการที่เขียน/สร้างเอง</option>
+              <option value="all">ทั้งหมดในคลังดาว</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="confirm-clear-group-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-semibold transition">
+              ยืนยันล้างรายการ
+            </button>
+            <button id="cancel-clear-group-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+              ยกเลิก
+            </button>
+          </div>
+        </div>
+
+        <div id="starred-feed-list" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- VIEW 4: DAY NEWS & EVENTS DETAIL PAGE -->
@@ -511,7 +599,7 @@
             </a>
             <div>
               <h2 id="day-news-heading" class="text-lg md:text-xl font-bold text-white">รายการประจำวันที่ -</h2>
-              <p class="text-xs text-slate-400">กดลิงก์ออกไปอ่าน กดที่การ์ดเพื่อเปิดกล่องสรุป 3 หัวข้อ หรือเพิ่มข่าว/กำหนดการของวันนี้</p>
+              <p class="text-xs text-slate-400">กด ⭐ เพื่อเก็บเข้าคลังดาว กดการ์ดเพื่อดูสรุป 3 หัวข้อ หรือเพิ่มรายการใหม่ของวันนี้</p>
             </div>
           </div>
           <span id="day-highest-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
@@ -522,7 +610,7 @@
         <div id="day-news-items" class="space-y-3"></div>
 
         <form id="add-day-news-form" class="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 md:p-5 space-y-4">
-          <div class="text-sm font-bold text-sky-400">เพิ่มข่าว (News) หรือกำหนดการ/เหตุการณ์ (Event) ลงวันนี้</div>
+          <div class="text-sm font-bold text-sky-400">เพิ่มข่าว (News) หรือกำหนดการ/เหตุการณ์ (Event) ลงวันนี้ (จะถูกเก็บในคลังถาวรด้วย)</div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div>
@@ -663,11 +751,13 @@
     const WORKER_URL = "https://stock-proxy.d2pkn724gr.workers.dev";
     const NOTES_KEY = "nexora_research_notes_v1";
     const CALENDAR_KEY = "nexora_news_calendar_v1";
+    const STARRED_KEY = "nexora_starred_calendar_v1";
     const AUTO_NEWS_SYNC_KEY = "nexora_auto_news_last_sync_v1";
     const WATCHLIST_KEY = "nexora_user_watchlist_v1";
+    const SYNC_CODE_KEY = "nexora_calendar_sync_code_v1";
+    const SYNC_AUTO_PUSH_KEY = "nexora_calendar_auto_push_v1";
     const DEFAULT_WATCHLIST = ["NVDA", "MU", "AAPL", "MSFT"];
 
-    // All initial seed numeric fields start at 0 so they never collide with live fetched quotes
     const catalog = [
       { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ผู้พัฒนาชิป GPU และสถาปัตยกรรม CUDA แกนหลักของการประมวลผล AI และ Data Center", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
       { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำและสตอเรจระดับโลก ทั้ง DRAM, NAND และหน่วยความจำแบนด์วิดท์สูง HBM", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
@@ -684,10 +774,16 @@
     let activePrice = 0;
     let activeDayDate = null;
     let activeBriefContext = null;
-    let calYear = 2026;
-    let calMonth = 10; // November 2026
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
     let chartObj = null;
     let isSyncingNews = false;
+    let multiSelectMode = false;
+    let selectedStarredIds = new Set();
+
+    function genId() {
+      return `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
 
     function loadWatchlist() {
       try {
@@ -717,13 +813,7 @@
         leaders: "ผู้บริหารปัจจุบัน",
         history: "สามารถตรวจสอบรายละเอียดรากเหง้า โมเดลธุรกิจ และงบการเงินเพิ่มเติมได้จากรายงานประจำปีของบริษัท",
         driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
-        price: 0,
-        changePct: 0,
-        pe: 0,
-        eps: 0,
-        roe: "0.0%",
-        de: "0.00",
-        series: [0, 0, 0, 0, 0, 0, 0]
+        price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0]
       };
     }
 
@@ -731,9 +821,7 @@
       const lv = Number(level) || 1;
       if (lv === 3) {
         return {
-          lv: 3,
-          label: "ระดับ 3: กระทบมากๆ",
-          enBadge: "Level 3 // High Impact",
+          lv: 3, label: "ระดับ 3: กระทบมากๆ", enBadge: "Level 3 // High Impact",
           dotClass: "bg-rose-500",
           badgeClass: "bg-rose-500/15 text-rose-400 border border-rose-500/30",
           cellBorder: "border-rose-500/60 bg-rose-500/5"
@@ -741,18 +829,14 @@
       }
       if (lv === 2) {
         return {
-          lv: 2,
-          label: "ระดับ 2: กระทบขึ้นบ้าง",
-          enBadge: "Level 2 // Moderate Impact",
+          lv: 2, label: "ระดับ 2: กระทบขึ้นบ้าง", enBadge: "Level 2 // Moderate Impact",
           dotClass: "bg-orange-400",
           badgeClass: "bg-orange-500/15 text-orange-300 border border-orange-500/30",
           cellBorder: "border-orange-400/60 bg-orange-500/5"
         };
       }
       return {
-        lv: 1,
-        label: "ระดับ 1: ไม่ส่งผลมาก",
-        enBadge: "Level 1 // Low Impact",
+        lv: 1, label: "ระดับ 1: ไม่ส่งผลมาก", enBadge: "Level 1 // Low Impact",
         dotClass: "bg-yellow-400",
         badgeClass: "bg-yellow-400/15 text-yellow-300 border border-yellow-400/30",
         cellBorder: "border-yellow-400/50 bg-yellow-400/5"
@@ -761,19 +845,9 @@
 
     function getKindMeta(kind) {
       if (kind === "event") {
-        return {
-          key: "event",
-          tag: "EVENT",
-          thLabel: "กำหนดการ/เหตุการณ์",
-          cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30"
-        };
+        return { key: "event", tag: "EVENT", thLabel: "กำหนดการ/เหตุการณ์", cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30" };
       }
-      return {
-        key: "news",
-        tag: "NEWS",
-        thLabel: "ข่าว",
-        cls: "bg-sky-500/15 text-sky-400 border border-sky-500/30"
-      };
+      return { key: "news", tag: "NEWS", thLabel: "ข่าว", cls: "bg-sky-500/15 text-sky-400 border border-sky-500/30" };
     }
 
     function classifyNewsImpact(headline, summary, ticker) {
@@ -789,7 +863,6 @@
         "supply chain", "production", "demand", "forecast", "analyst", "price target",
         "market", "wall street", "nasdaq", "s&p", "treasury", "yield"
       ];
-
       if (highImpactWords.some((w) => text.includes(w))) return 3;
       if (mediumImpactWords.some((w) => text.includes(w)) || Boolean(ticker)) return 2;
       return 1;
@@ -827,7 +900,6 @@
       const lower = `${title} ${rawSummary} ${ticker}`.toLowerCase();
       const dimsEn = [];
       const dimsTh = [];
-
       if (ticker && ticker !== "MKT") {
         dimsEn.push(`Focus Tag: ${ticker} (${sectorName})`);
         dimsTh.push(`แท็กที่เกี่ยวข้อง: ${ticker} (${sectorName})`);
@@ -835,7 +907,6 @@
         dimsEn.push("Broad Market & Macro Environment");
         dimsTh.push("ภาพรวมตลาดและบรรยากาศการลงทุน");
       }
-
       if (lower.includes("fed") || lower.includes("rate") || lower.includes("inflation") || lower.includes("cpi") || lower.includes("macro")) {
         dimsEn.push("Rates, Liquidity & Valuation Multiples");
         dimsTh.push("ดอกเบี้ย สภาพคล่อง และมูลค่าหุ้น");
@@ -848,22 +919,217 @@
       }
 
       return {
-        summaryEn,
-        summaryTh,
-        impactEn,
-        impactTh,
+        summaryEn, summaryTh, impactEn, impactTh,
         affectsEn: dimsEn.join(" • "),
         affectsTh: dimsTh.join(" • ")
       };
     }
 
-    function openBriefingDrawer(dateKey, idx) {
-      const calData = loadCalendarData();
-      const list = Array.isArray(calData[dateKey]) ? calData[dateKey] : [];
-      const ev = list[idx];
-      if (!ev) return;
+    // --- AUTO-CLEANUP FOR MONTHLY CALENDAR (KEEP CURRENT MONTH & PREVIOUS MONTH; DROP M-2 AND OLDER) ---
+    function parseYearMonthFromDateKey(dateKey) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
+      if (!m) return null;
+      return { year: Number(m[1]), monthIndex: Number(m[2]) - 1 };
+    }
 
-      activeBriefContext = { dateKey, idx };
+    function pruneStaleMonthlyCalendar(calObj) {
+      const now = new Date();
+      const currentOrdinal = now.getFullYear() * 12 + now.getMonth();
+      const minKeepOrdinal = currentOrdinal - 1; // Keep current month (0) and previous month (-1); remove <= -2
+      const cleaned = {};
+
+      Object.keys(calObj || {}).forEach((dateKey) => {
+        const ym = parseYearMonthFromDateKey(dateKey);
+        if (!ym) return;
+        const itemOrdinal = ym.year * 12 + ym.monthIndex;
+        if (itemOrdinal >= minKeepOrdinal) {
+          const list = Array.isArray(calObj[dateKey]) ? calObj[dateKey] : [];
+          if (list.length) cleaned[dateKey] = list;
+        }
+      });
+
+      return cleaned;
+    }
+
+    function loadCalendarData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CALENDAR_KEY) || "{}");
+        const pruned = pruneStaleMonthlyCalendar(raw);
+        if (JSON.stringify(raw) !== JSON.stringify(pruned)) {
+          localStorage.setItem(CALENDAR_KEY, JSON.stringify(pruned));
+        }
+        return pruned;
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCalendarData(data, triggerAutoPush = true) {
+      const pruned = pruneStaleMonthlyCalendar(data);
+      localStorage.setItem(CALENDAR_KEY, JSON.stringify(pruned));
+      if (triggerAutoPush) maybeAutoPushSync();
+      return pruned;
+    }
+
+    // --- STARRED & CUSTOM CALENDAR STORAGE (PERMANENT, NOT CLEANED BY MONTHLY PRUNE) ---
+    function loadStarredFeed() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveStarredFeed(list, triggerAutoPush = true) {
+      const arr = Array.isArray(list) ? list : [];
+      localStorage.setItem(STARRED_KEY, JSON.stringify(arr));
+      if (triggerAutoPush) maybeAutoPushSync();
+      return arr;
+    }
+
+    function isItemStarred(dateKey, ev) {
+      const list = loadStarredFeed();
+      return list.some((s) =>
+        (ev.id && s.sourceId === ev.id) ||
+        (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || ""))
+      );
+    }
+
+    function addToStarredFeed(dateKey, ev, originType = "starred_local") {
+      const list = loadStarredFeed();
+      const exists = list.some((s) =>
+        (ev.id && s.sourceId === ev.id) ||
+        (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || ""))
+      );
+      if (exists) return;
+
+      const isGlobal = Boolean(ev.isGlobal || ev.source === "Global");
+      const entry = {
+        id: genId(),
+        sourceId: ev.id || "",
+        date: dateKey,
+        kind: ev.kind === "event" ? "event" : "news",
+        level: Number(ev.level) || 1,
+        ticker: (ev.ticker || "").trim().toUpperCase(),
+        title: ev.title || "",
+        summary: ev.summary || "",
+        url: ev.url || "",
+        source: ev.source || "Saved",
+        originType: originType === "custom" ? "custom" : (isGlobal ? "global_copy" : "starred_local"),
+        customNote: ev.customNote || "",
+        savedAt: new Date().toISOString()
+      };
+      list.unshift(entry);
+      saveStarredFeed(list);
+    }
+
+    function removeFromStarredByMatch(dateKey, ev) {
+      const list = loadStarredFeed().filter((s) =>
+        !((ev.id && s.sourceId === ev.id) ||
+          (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || "")))
+      );
+      saveStarredFeed(list);
+    }
+
+    // --- SYNC VIA CLOUDFLARE WORKER + KV ---
+    function getSyncCode() {
+      return (localStorage.getItem(SYNC_CODE_KEY) || "").trim().toLowerCase();
+    }
+
+    function setSyncCode(code) {
+      const clean = String(code || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
+      localStorage.setItem(SYNC_CODE_KEY, clean);
+      const inp = document.getElementById("sync-code-input");
+      if (inp) inp.value = clean;
+      updateSyncBadge(clean ? `รหัสซิงก์: ${clean}` : "ยังไม่ได้ตั้งรหัสซิงก์");
+      return clean;
+    }
+
+    function updateSyncBadge(text, isOk = true) {
+      const el = document.getElementById("sync-status-badge");
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOk
+        ? "text-xs px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30"
+        : "text-xs px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30";
+    }
+
+    async function pushSyncData() {
+      const code = setSyncCode(document.getElementById("sync-code-input").value || getSyncCode());
+      if (!code) {
+        updateSyncBadge("กรุณากรอกรหัสซิงก์ก่อน", false);
+        return;
+      }
+      updateSyncBadge("กำลังอัปโหลดขึ้นรหัสซิงก์...");
+      try {
+        const res = await fetch(`${WORKER_URL}/?action=sync-push`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code,
+            calendar: loadCalendarData(),
+            starred: loadStarredFeed()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Sync push failed");
+        updateSyncBadge(`ซิงก์ขึ้นรหัส "${code}" แล้ว`, true);
+      } catch (err) {
+        updateSyncBadge(`อัปโหลดไม่สำเร็จ: ${err.message}`, false);
+      }
+    }
+
+    async function pullSyncData() {
+      const code = setSyncCode(document.getElementById("sync-code-input").value || getSyncCode());
+      if (!code) {
+        updateSyncBadge("กรุณากรอกรหัสซิงก์ก่อน", false);
+        return;
+      }
+      updateSyncBadge("กำลังดึงข้อมูลจากรหัสซิงก์...");
+      try {
+        const res = await fetch(`${WORKER_URL}/?action=sync-pull&code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Sync pull failed");
+
+        if (data.calendar && typeof data.calendar === "object") {
+          saveCalendarData(data.calendar, false);
+        }
+        if (Array.isArray(data.starred)) {
+          saveStarredFeed(data.starred, false);
+        }
+        updateSyncBadge(`ดึงข้อมูลจาก "${code}" สำเร็จ`, true);
+        renderCalendar();
+        renderStarredFeed();
+        if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+      } catch (err) {
+        updateSyncBadge(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, false);
+      }
+    }
+
+    let autoPushTimer = null;
+    function maybeAutoPushSync() {
+      const toggle = document.getElementById("sync-auto-push-toggle");
+      if (!toggle || !toggle.checked) return;
+      const code = getSyncCode();
+      if (!code) return;
+      clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => {
+        pushSyncData();
+      }, 600);
+    }
+
+    document.getElementById("sync-push-btn").addEventListener("click", pushSyncData);
+    document.getElementById("sync-pull-btn").addEventListener("click", pullSyncData);
+    document.getElementById("sync-code-input").addEventListener("change", (e) => setSyncCode(e.target.value));
+    document.getElementById("sync-auto-push-toggle").addEventListener("change", (e) => {
+      localStorage.setItem(SYNC_AUTO_PUSH_KEY, e.target.checked ? "1" : "0");
+    });
+
+    // --- BRIEFING DRAWER ---
+    function openBriefingDrawerFromObj(dateKey, ev) {
+      if (!ev) return;
+      activeBriefContext = { dateKey, itemId: ev.id || "", title: ev.title || "" };
       const kindMeta = getKindMeta(ev.kind);
       const levelMeta = getLevelMeta(ev.level);
       const brief = buildBilingualBrief(ev);
@@ -918,26 +1184,30 @@
 
     document.getElementById("brief-custom-note").addEventListener("input", () => {
       if (!activeBriefContext) return;
-      const { dateKey, idx } = activeBriefContext;
+      const val = document.getElementById("brief-custom-note").value;
+      const { dateKey, itemId, title } = activeBriefContext;
+
       const calData = loadCalendarData();
-      if (Array.isArray(calData[dateKey]) && calData[dateKey][idx]) {
-        calData[dateKey][idx].customNote = document.getElementById("brief-custom-note").value;
-        saveCalendarData(calData);
-        document.getElementById("brief-note-saved").textContent = "Saved";
+      if (Array.isArray(calData[dateKey])) {
+        const found = calData[dateKey].find((x) => (itemId && x.id === itemId) || x.title === title);
+        if (found) {
+          found.customNote = val;
+          saveCalendarData(calData);
+        }
       }
+
+      const starred = loadStarredFeed();
+      let changedStarred = false;
+      starred.forEach((s) => {
+        if ((itemId && s.sourceId === itemId) || s.id === itemId || (s.date === dateKey && s.title === title)) {
+          s.customNote = val;
+          changedStarred = true;
+        }
+      });
+      if (changedStarred) saveStarredFeed(starred);
+
+      document.getElementById("brief-note-saved").textContent = "Saved";
     });
-
-    function loadCalendarData() {
-      try {
-        return JSON.parse(localStorage.getItem(CALENDAR_KEY) || "{}");
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveCalendarData(data) {
-      localStorage.setItem(CALENDAR_KEY, JSON.stringify(data));
-    }
 
     function formatDateKey(y, m, d) {
       const mm = String(m + 1).padStart(2, "0");
@@ -959,7 +1229,6 @@
       const statusEl = document.getElementById("auto-news-status");
 
       if (!force && now - lastSync < 10 * 60 * 1000) {
-        if (statusEl) statusEl.textContent = "ข่าวออโต้: ใช้ข้อมูลที่ซิงก์ไว้แล้ว";
         return;
       }
 
@@ -991,6 +1260,11 @@
             const dateKey = unixSecToDateKey(n.datetime);
             if (!dateKey) return;
 
+            const ym = parseYearMonthFromDateKey(dateKey);
+            const nowDt = new Date();
+            const curOrd = nowDt.getFullYear() * 12 + nowDt.getMonth();
+            if (ym && (ym.year * 12 + ym.monthIndex) < curOrd - 1) return;
+
             if (!Array.isArray(calData[dateKey])) calData[dateKey] = [];
             const exists = calData[dateKey].some(
               (existing) => existing.title === n.headline || (n.url && existing.url === n.url)
@@ -1018,14 +1292,17 @@
         localStorage.setItem(AUTO_NEWS_SYNC_KEY, String(now));
         if (statusEl) {
           statusEl.textContent = addedCount > 0
-            ? `ซิงก์ข่าวออโต้เพิ่ม ${addedCount} รายการ`
-            : "ข่าวออโต้: อัปเดตล่าสุดแล้ว";
+            ? `ซิงก์ข่าวเพิ่ม ${addedCount} รายการ (คงเดือนนี้+เดือนก่อน)`
+            : "เก็บเดือนล่าสุด + เดือนก่อนหน้า (ล้างของ 2 เดือนก่อนอัตโนมัติ)";
         }
       } catch (_) {
-        if (statusEl) statusEl.textContent = "ซิงก์ข่าวออโต้: แสดงข้อมูลที่มีในเครื่อง";
+        if (statusEl) statusEl.textContent = "แสดงข้อมูลในเครื่อง (คงเดือนนี้+เดือนก่อน)";
       } finally {
         isSyncingNews = false;
-        if (parseHash().route === "watchlist") renderCalendar();
+        if (parseHash().route === "watchlist") {
+          renderCalendar();
+          renderStarredFeed();
+        }
         if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
       }
     }
@@ -1046,11 +1323,8 @@
       if (target) target.classList.remove("hidden");
 
       const header = document.getElementById("app-header");
-      if (viewId === "gate") {
-        header.classList.add("hidden");
-      } else {
-        header.classList.remove("hidden");
-      }
+      if (viewId === "gate") header.classList.add("hidden");
+      else header.classList.remove("hidden");
 
       document.querySelectorAll(".top-nav-link").forEach((a) => {
         const isCurrent = a.dataset.route === viewId || (viewId === "day-news" && a.dataset.route === "watchlist");
@@ -1069,6 +1343,7 @@
         showView("watchlist");
         renderWatchlistPage();
         renderCalendar();
+        renderStarredFeed();
         autoSyncCalendarNews(false);
       } else if (route === "day-news") {
         const chosenDate = date || formatDateKey(calYear, calMonth, 1);
@@ -1106,8 +1381,7 @@
     }
 
     function openStockAnalysis(symbol) {
-      const clean = (symbol || "NVDA").trim().toUpperCase();
-      activeStock = clean;
+      activeStock = (symbol || "NVDA").trim().toUpperCase();
       window.location.hash = `#stock`;
       routeNow();
     }
@@ -1163,17 +1437,13 @@
       const btn = document.getElementById("toggle-current-wl-btn");
       if (!btn) return;
       const wl = loadWatchlist();
-      const exists = wl.includes(symbol);
-      btn.textContent = exists ? "✓ อยู่ใน Watchlist" : "+ เพิ่มเข้า Watchlist";
+      btn.textContent = wl.includes(symbol) ? "✓ อยู่ใน Watchlist" : "+ เพิ่มเข้า Watchlist";
     }
 
     document.getElementById("toggle-current-wl-btn").addEventListener("click", () => {
       const wl = loadWatchlist();
-      if (wl.includes(activeStock)) {
-        saveWatchlist(wl.filter((s) => s !== activeStock));
-      } else {
-        saveWatchlist([...wl, activeStock]);
-      }
+      if (wl.includes(activeStock)) saveWatchlist(wl.filter((s) => s !== activeStock));
+      else saveWatchlist([...wl, activeStock]);
       syncCurrentStockWlButton(activeStock);
       renderGateChips();
     });
@@ -1263,12 +1533,7 @@
         logoFb.classList.remove("hidden");
       }
 
-      let price = 0;
-      let chg = 0;
-      let pe = 0;
-      let eps = 0;
-      let roe = "0.0%";
-      let de = "0.00";
+      let price = 0, chg = 0, pe = 0, eps = 0, roe = "0.0%", de = "0.00";
       let srcLabel = "ค่าตั้งต้น: 0 (ยังไม่ดึงราคาจริง)";
 
       try {
@@ -1303,7 +1568,6 @@
       document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "$0.00";
       document.getElementById("k-roe").textContent = roe;
       document.getElementById("k-de").textContent = de;
-
       document.getElementById("stock-source-label").textContent = srcLabel;
       document.getElementById("header-sync-time").textContent = new Date().toLocaleTimeString("th-TH");
 
@@ -1311,9 +1575,7 @@
       document.getElementById("pos-entry").value = activePrice > 0 ? activePrice.toFixed(2) : "0";
       document.getElementById("pos-stop").value = activePrice > 0 ? (activePrice * 0.94).toFixed(2) : "0";
 
-      const series = activePrice > 0
-        ? [0, 0, 0, 0, 0, 0, activePrice]
-        : info.series;
+      const series = activePrice > 0 ? [0, 0, 0, 0, 0, 0, activePrice] : info.series;
       renderPriceChart(series);
       recomputeCalculators();
     }
@@ -1355,11 +1617,8 @@
       }
 
       const eyEl = document.getElementById("out-ey");
-      if (activePrice > 0 && eps > 0) {
-        eyEl.textContent = `${((eps / activePrice) * 100).toFixed(1)}%`;
-      } else {
-        eyEl.textContent = "0.0%";
-      }
+      if (activePrice > 0 && eps > 0) eyEl.textContent = `${((eps / activePrice) * 100).toFixed(1)}%`;
+      else eyEl.textContent = "0.0%";
 
       const cap = parseFloat(document.getElementById("pos-cap").value) || 0;
       const risk = (parseFloat(document.getElementById("pos-risk").value) || 0) / 100;
@@ -1372,7 +1631,6 @@
 
       document.getElementById("out-max-loss").textContent = Math.round(maxLoss).toLocaleString();
       document.getElementById("out-shares").textContent = `${shares.toLocaleString()} หุ้น`;
-
       const stopPct = entry > 0 ? (perShareRisk / entry) * 100 : 0;
       document.getElementById("out-stop-pct").textContent = `${stopPct.toFixed(1)}%`;
 
@@ -1477,8 +1735,7 @@
       const input = document.getElementById("wl-add-input");
       const sym = (input.value || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
       if (!sym) return;
-      const current = loadWatchlist();
-      saveWatchlist([...current, sym]);
+      saveWatchlist([...loadWatchlist(), sym]);
       input.value = "";
       renderWatchlistPage();
       renderGateChips();
@@ -1549,6 +1806,153 @@
       });
     }
 
+    // --- STARRED / SAVED FEED RENDER & MULTI-SELECT / GROUP CLEAR ---
+    function renderStarredFeed() {
+      const list = loadStarredFeed();
+      document.getElementById("starred-count-badge").textContent = `${list.length} รายการ`;
+      const delSelectedBtn = document.getElementById("delete-selected-starred-btn");
+      const selCountEl = document.getElementById("selected-starred-count");
+      const toggleBtn = document.getElementById("toggle-multiselect-btn");
+
+      if (multiSelectMode) {
+        toggleBtn.textContent = "ยกเลิกโหมดเลือก";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-semibold transition";
+        delSelectedBtn.classList.remove("hidden");
+      } else {
+        toggleBtn.textContent = "เลือกหลายรายการ";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium transition";
+        delSelectedBtn.classList.add("hidden");
+      }
+      selCountEl.textContent = String(selectedStarredIds.size);
+
+      const container = document.getElementById("starred-feed-list");
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="bg-[#0b0f17] border border-dashed border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">
+            ยังไม่มีรายการในคลังดาว — กด ⭐ บนรายการในวันต่างๆ หรือเพิ่มรายการใหม่เพื่อเก็บไว้ถาวร
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const meta = getLevelMeta(item.level);
+        const kindMeta = getKindMeta(item.kind);
+        const isChecked = selectedStarredIds.has(item.id);
+        const originLabel = item.originType === "custom"
+          ? "สร้างเอง"
+          : (item.originType === "global_copy" ? "สำเนา Global" : "ติดดาว");
+
+        return `
+          <div data-id="${item.id}"
+            class="starred-card cursor-pointer bg-[#0b0f17] hover:bg-slate-800/50 border ${isChecked ? "border-sky-400" : "border-slate-800"} rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              ${multiSelectMode ? `
+                <input type="checkbox" data-id="${item.id}" ${isChecked ? "checked" : ""}
+                  class="stop-prop starred-checkbox mt-1 w-4 h-4 rounded accent-sky-400 cursor-pointer shrink-0" />
+              ` : ""}
+
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-num text-[11px] text-amber-300 font-semibold">${item.date || "-"}</span>
+                  <span class="font-num text-[10px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.label}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${originLabel}</span>
+                  ${item.ticker ? `<span class="font-num text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-sky-400">${item.ticker}</span>` : ""}
+                </div>
+                <div class="text-sm font-semibold text-white truncate">${item.title}</div>
+                ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-1">${item.summary}</p>` : ""}
+              </div>
+            </div>
+
+            <div class="stop-prop flex items-center gap-2 shrink-0">
+              <button type="button" data-id="${item.id}"
+                class="unstar-btn text-xs px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+                ★ เอาออกจากดาว
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".stop-prop").forEach((el) => {
+        el.addEventListener("click", (e) => e.stopPropagation());
+      });
+
+      container.querySelectorAll(".starred-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const found = loadStarredFeed().find((x) => x.id === card.dataset.id);
+          if (found) openBriefingDrawerFromObj(found.date || "-", found);
+        });
+      });
+
+      container.querySelectorAll(".starred-checkbox").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedStarredIds.add(cb.dataset.id);
+          else selectedStarredIds.delete(cb.dataset.id);
+          renderStarredFeed();
+        });
+      });
+
+      container.querySelectorAll(".unstar-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!confirm("ยืนยันนำรายการนี้ออกจากคลังดาวใช่ไหมครับ?")) return;
+          const next = loadStarredFeed().filter((x) => x.id !== btn.dataset.id);
+          selectedStarredIds.delete(btn.dataset.id);
+          saveStarredFeed(next);
+          renderStarredFeed();
+          if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+        });
+      });
+    }
+
+    document.getElementById("toggle-multiselect-btn").addEventListener("click", () => {
+      multiSelectMode = !multiSelectMode;
+      if (!multiSelectMode) selectedStarredIds.clear();
+      renderStarredFeed();
+    });
+
+    document.getElementById("delete-selected-starred-btn").addEventListener("click", () => {
+      if (!selectedStarredIds.size) return;
+      if (!confirm(`ยืนยันลบรายการที่เลือกทั้งหมด ${selectedStarredIds.size} รายการออกจากคลังดาวใช่ไหมครับ?`)) return;
+      const next = loadStarredFeed().filter((x) => !selectedStarredIds.has(x.id));
+      selectedStarredIds.clear();
+      multiSelectMode = false;
+      saveStarredFeed(next);
+      renderStarredFeed();
+      if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+    });
+
+    document.getElementById("clear-group-starred-btn").addEventListener("click", () => {
+      document.getElementById("clear-group-panel").classList.toggle("hidden");
+    });
+
+    document.getElementById("cancel-clear-group-btn").addEventListener("click", () => {
+      document.getElementById("clear-group-panel").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-clear-group-btn").addEventListener("click", () => {
+      const mode = document.getElementById("clear-group-mode").value;
+      const labelMap = {
+        global_copy: "สำเนาจาก Global ที่กดดาวไว้",
+        custom: "รายการที่เขียน/สร้างเอง",
+        all: "รายการทั้งหมดในคลังดาว"
+      };
+      if (!confirm(`ยืนยันล้างกลุ่ม "${labelMap[mode] || mode}" ใช่ไหมครับ?`)) return;
+
+      const current = loadStarredFeed();
+      let next = current;
+      if (mode === "all") next = [];
+      else next = current.filter((x) => (x.originType || "starred_local") !== mode);
+
+      selectedStarredIds.clear();
+      multiSelectMode = false;
+      saveStarredFeed(next);
+      document.getElementById("clear-group-panel").classList.add("hidden");
+      renderStarredFeed();
+      if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+    });
+
     document.getElementById("sync-auto-news-btn").addEventListener("click", () => autoSyncCalendarNews(true));
 
     document.getElementById("prev-month-btn").addEventListener("click", () => {
@@ -1592,6 +1996,7 @@
       listEl.innerHTML = items.map((ev, idx) => {
         const meta = getLevelMeta(ev.level);
         const kindMeta = getKindMeta(ev.kind);
+        const starred = isItemStarred(dateKey, ev);
         return `
           <div data-idx="${idx}"
             class="news-card-item cursor-pointer bg-[#0b0f17] hover:bg-slate-800/50 border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
@@ -1613,6 +2018,14 @@
             </div>
 
             <div class="stop-prop flex items-center gap-2 shrink-0 flex-wrap">
+              <button type="button" data-idx="${idx}"
+                class="star-toggle-btn text-xs px-2.5 py-1.5 rounded-lg border transition ${
+                  starred
+                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40 font-semibold"
+                    : "bg-[#131722] hover:bg-slate-800 text-slate-300 border-slate-700"
+                }">
+                ${starred ? "★ ติดดาวแล้ว" : "☆ เก็บดาว"}
+              </button>
               <select data-idx="${idx}" class="change-level-select bg-[#131722] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
                 <option value="1" ${Number(ev.level) === 1 ? "selected" : ""}>สีเหลือง (1)</option>
                 <option value="2" ${Number(ev.level) === 2 ? "selected" : ""}>สีส้ม (2)</option>
@@ -1632,7 +2045,27 @@
 
       listEl.querySelectorAll(".news-card-item").forEach((card) => {
         card.addEventListener("click", () => {
-          openBriefingDrawer(dateKey, Number(card.dataset.idx));
+          const freshList = loadCalendarData()[dateKey] || [];
+          const targetEv = freshList[Number(card.dataset.idx)];
+          if (targetEv) openBriefingDrawerFromObj(dateKey, targetEv);
+        });
+      });
+
+      listEl.querySelectorAll(".star-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.idx);
+          const freshList = loadCalendarData()[dateKey] || [];
+          const ev = freshList[i];
+          if (!ev) return;
+
+          if (isItemStarred(dateKey, ev)) {
+            if (!confirm("ยืนยันนำรายการนี้ออกจากคลังดาวใช่ไหมครับ?")) return;
+            removeFromStarredByMatch(dateKey, ev);
+          } else {
+            addToStarredFeed(dateKey, ev, ev.source === "Global" ? "global_copy" : "starred_local");
+          }
+          renderDayNewsPage(dateKey);
+          renderStarredFeed();
         });
       });
 
@@ -1674,27 +2107,37 @@
       const summary = (document.getElementById("news-summary-input").value || "").trim();
       if (!title) return;
 
+      const newItem = {
+        id: genId(),
+        kind, level, ticker, url, title, summary,
+        source: "Manual", auto: false, customNote: ""
+      };
+
       const calData = loadCalendarData();
       if (!Array.isArray(calData[activeDayDate])) calData[activeDayDate] = [];
-      calData[activeDayDate].push({ kind, level, ticker, url, title, summary, source: "Manual", auto: false, customNote: "" });
-      saveCalendarData(calData);
+      calData[activeDayDate].push(newItem);
+      saveCalendarData(calData, false);
+
+      // Save custom-created items to permanent Starred/Custom feed as well
+      addToStarredFeed(activeDayDate, newItem, "custom");
 
       document.getElementById("news-title-input").value = "";
       document.getElementById("news-summary-input").value = "";
       document.getElementById("news-url-input").value = "";
       document.getElementById("news-ticker-input").value = "";
       renderDayNewsPage(activeDayDate);
+      renderStarredFeed();
     });
 
     document.getElementById("export-cal-btn").addEventListener("click", () => {
       const payload = {
-        watchlist: loadWatchlist(),
-        calendar: loadCalendarData()
+        calendar: loadCalendarData(),
+        starred: loadStarredFeed()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `nexora-watchlist-calendar-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `nexora-calendar-starred-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     });
 
@@ -1706,22 +2149,32 @@
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
           if (parsed && typeof parsed === "object") {
-            if (Array.isArray(parsed.watchlist)) {
-              saveWatchlist(parsed.watchlist);
-            }
             if (parsed.calendar && typeof parsed.calendar === "object") {
               saveCalendarData(parsed.calendar);
-            } else {
+            } else if (!Array.isArray(parsed)) {
               saveCalendarData(parsed);
             }
-            renderWatchlistPage();
+            if (Array.isArray(parsed.starred)) {
+              saveStarredFeed(parsed.starred);
+            }
             renderCalendar();
-            renderGateChips();
+            renderStarredFeed();
+            if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
           }
         } catch (_) {}
       };
       reader.readAsText(file);
     });
+
+    // Restore sync code & auto-push toggle state
+    const savedCode = getSyncCode();
+    if (savedCode) {
+      document.getElementById("sync-code-input").value = savedCode;
+      updateSyncBadge(`รหัสซิงก์: ${savedCode}`, true);
+    }
+    if (localStorage.getItem(SYNC_AUTO_PUSH_KEY) === "1") {
+      document.getElementById("sync-auto-push-toggle").checked = true;
+    }
 
     renderGateChips();
     routeNow();
