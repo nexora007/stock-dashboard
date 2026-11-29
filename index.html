@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXORA — Equity Notes & Event Log</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -65,7 +65,6 @@
 </head>
 <body class="text-slate-200 min-h-screen flex flex-col relative selection:bg-sky-500/25 selection:text-sky-200">
 
-  <!-- Soft Ambient Glows (สบายตา ไม่รบกวนการอ่าน) -->
   <div class="ambient-orb w-96 h-96 bg-sky-500/10 -top-24 -left-24"></div>
   <div class="ambient-orb w-80 h-80 bg-teal-400/10 top-1/3 -right-24"></div>
   <div class="ambient-orb w-96 h-80 bg-indigo-500/10 bottom-0 left-1/3"></div>
@@ -84,7 +83,6 @@
           </div>
         </a>
 
-        <!-- Global Quick Search (Ctrl+K) -->
         <div class="relative hidden lg:block w-64" id="nav-search-box">
           <div class="flex items-center gap-2 bg-[var(--bg-input)] border border-slate-700/60 focus-within:border-sky-400/80 rounded-lg px-3 py-1.5 text-xs transition">
             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -132,7 +130,6 @@
     <section id="view-gate" class="view-section min-h-[calc(100vh-7.5rem)] flex items-center py-10 md:py-16 border-b border-slate-800/60">
       <div class="max-w-7xl mx-auto px-4 md:px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-        <!-- Left Hero Copy -->
         <div class="lg:col-span-7 space-y-5">
           <div class="text-xs font-semibold tracking-wider text-sky-400 uppercase">
             NEXORA • PERSONAL EQUITY & EVENT WORKSPACE
@@ -158,7 +155,6 @@
             </a>
           </div>
 
-          <!-- Compact Feature Strip -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-slate-800/80 max-w-xl text-xs">
             <div class="glass-panel rounded-xl p-3">
               <div class="font-bold text-slate-100">Valuation & Position</div>
@@ -175,10 +171,8 @@
           </div>
         </div>
 
-        <!-- Right Panel: Quick Stock Picker + Workspace Sync -->
         <div class="lg:col-span-5">
           <div class="glass-panel-accent rounded-2xl p-6 space-y-6">
-            <!-- Quick Stock Search -->
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-bold text-white">เลือกหุ้นที่ต้องการวิเคราะห์</h2>
@@ -206,7 +200,6 @@
               <div id="gate-quick-chips" class="grid grid-cols-4 gap-2 pt-1"></div>
             </div>
 
-            <!-- Cross-Device Full Workspace Sync Box -->
             <div class="pt-5 border-t border-slate-700/50 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
@@ -247,7 +240,6 @@
 
     <!-- VIEW 2: STOCK ANALYSIS WORKSPACE -->
     <section id="view-stock" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
-      <!-- Stock Header -->
       <div class="glass-panel-accent rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div id="stock-logo-wrap" class="w-11 h-11 rounded-xl bg-[var(--bg-input)] border border-slate-700/70 flex items-center justify-center overflow-hidden shrink-0"></div>
@@ -277,82 +269,197 @@
         </div>
       </div>
 
-      <!-- Key Ratios: Glass strip with subtle dividers -->
-      <div class="glass-panel rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-700/50">
-        <div class="p-4">
-          <div class="text-xs text-slate-400">P/E Ratio (TTM)</div>
-          <div id="k-pe" class="font-num text-xl font-bold text-white mt-1">0.0x</div>
+      <!-- Compact Highlight Strip -->
+      <div class="glass-panel rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-700/50 text-xs">
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400">P/E (TTM)</span>
+          <span id="k-pe" class="font-num font-bold text-white">N/A</span>
         </div>
-        <div class="p-4">
-          <div class="text-xs text-slate-400">EPS (TTM)</div>
-          <div id="k-eps" class="font-num text-xl font-bold text-white mt-1">$0.00</div>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400">EPS (TTM)</span>
+          <span id="k-eps" class="font-num font-bold text-white">N/A</span>
         </div>
-        <div class="p-4">
-          <div class="text-xs text-slate-400">ROE (TTM)</div>
-          <div id="k-roe" class="font-num text-xl font-bold text-white mt-1">0.0%</div>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400">ROE (TTM)</span>
+          <span id="k-roe" class="font-num font-bold text-white">N/A</span>
         </div>
-        <div class="p-4">
-          <div class="text-xs text-slate-400">Debt / Equity</div>
-          <div id="k-de" class="font-num text-xl font-bold text-white mt-1">0.00</div>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400">Debt / Equity</span>
+          <span id="k-de" class="font-num font-bold text-white">N/A</span>
         </div>
       </div>
 
-      <!-- Chart + Company Info -->
+      <!-- Chart + Company Profile -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h3 class="text-sm font-semibold text-white">กราฟแนวโน้มราคา (Price Chart)</h3>
-                <p id="chart-status-caption" class="text-[11px] text-slate-400 mt-0.5">กำลังดึงข้อมูลราคาย้อนหลัง...</p>
+                <h3 class="text-sm font-semibold text-white">กราฟราคา (Price Chart)</h3>
+                <p id="chart-status-caption" class="text-[11px] text-slate-400 mt-0.5">กำลังตรวจสอบข้อมูลย้อนหลัง...</p>
               </div>
 
-              <!-- Timeframe Switcher -->
-              <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-lg p-0.5 text-[11px] font-num">
-                <button type="button" data-tf="1D" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1D</button>
-                <button type="button" data-tf="1W" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1W</button>
-                <button type="button" data-tf="1M" class="tf-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition">1M</button>
-                <button type="button" data-tf="3M" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">3M</button>
-                <button type="button" data-tf="YTD" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">YTD</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-lg p-0.5 text-[11px] font-num">
+                  <button type="button" data-mode="area" class="chart-mode-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition">Area</button>
+                  <button type="button" data-mode="candlestick" class="chart-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Candlestick</button>
+                </div>
+
+                <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-lg p-0.5 text-[11px] font-num">
+                  <button type="button" data-tf="1D" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1D</button>
+                  <button type="button" data-tf="1W" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1W</button>
+                  <button type="button" data-tf="1M" class="tf-btn px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/35 font-bold transition">1M</button>
+                  <button type="button" data-tf="1Y" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1Y</button>
+                </div>
               </div>
             </div>
 
-            <div class="relative h-[230px]">
-              <canvas id="priceChart"></canvas>
-            </div>
+            <div id="priceChartContainer" class="relative h-[250px] w-full rounded-xl bg-[var(--bg-input)]/70 border border-slate-800/80 overflow-hidden"></div>
           </div>
 
-          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/70">
-            <span id="chart-range-delta" class="font-num">ช่วงเวลา: 1M</span>
-            <span>ดึงข้อมูลผ่าน Cloudflare Worker (ไม่มีการปั้นราคาสมมติ)</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-slate-800/70">
+            <span id="chart-period-change" class="font-num">ช่วง 1M → ปัจจุบัน: <span class="text-slate-300">N/A</span></span>
+            <span id="chart-range-meta" class="font-num">โหมด: Area • ช่วง 1M</span>
           </div>
         </div>
 
-        <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-700/50 pb-3">
-            <h3 class="text-sm font-semibold text-white">ข้อมูลบริษัท</h3>
-            <span id="c-founded-pill" class="font-num text-xs px-2.5 py-0.5 rounded bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">-</span>
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-700/50 pb-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">ประวัติและสายสัมพันธ์ธุรกิจ</h3>
+                <p id="c-source-preview" class="text-[11px] text-slate-400 mt-0.5">สรุปประวัติและแหล่งอ้างอิง</p>
+              </div>
+              <span id="c-founded-pill" class="font-num text-xs px-2.5 py-0.5 rounded bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">ก่อตั้ง: -</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
+                <div class="text-slate-400">ผู้ร่วมก่อตั้ง</div>
+                <div id="c-founders" class="font-semibold text-slate-100 mt-1">-</div>
+              </div>
+              <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
+                <div class="text-slate-400">ผู้นำ / CEO</div>
+                <div id="c-leaders" class="font-semibold text-sky-400 mt-1">-</div>
+              </div>
+            </div>
+
+            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3.5 space-y-1.5">
+              <div class="text-xs font-medium text-slate-200">จุดเริ่มต้นและทิศทางธุรกิจ</div>
+              <p id="c-history" class="text-xs text-slate-400 leading-relaxed">-</p>
+            </div>
+
+            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3.5 space-y-1">
+              <div class="text-xs font-medium text-slate-200">ความเชื่อมโยงกับบริษัทอื่น</div>
+              <p id="c-ecosystem-preview" class="text-xs text-slate-400 leading-relaxed line-clamp-2">-</p>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
-              <div class="text-slate-400">ผู้ร่วมก่อตั้ง</div>
-              <div id="c-founders" class="font-semibold text-slate-100 mt-1">-</div>
+          <button id="open-company-history-btn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 text-xs font-bold transition flex items-center justify-center gap-2">
+            <span>ดูประวัติเต็ม ไทม์ไลน์ และแหล่งอ้างอิง</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KEY STATISTICS TABLE -->
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/50 pb-3">
+          <div>
+            <h3 class="text-sm md:text-base font-bold text-white">ตัวเลขสถิติสำคัญ // Key Statistics</h3>
+            <p class="text-xs text-slate-400">ดึงจากข้อมูล quote/metrics ของ Worker (รายการที่ยังไม่มีในฟีดจะแสดงเป็น N/A)</p>
+          </div>
+          <span id="stats-live-status" class="font-num text-[11px] px-2.5 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">
+            Status: N/A
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+          <div class="divide-y divide-slate-800/80 border border-slate-800/70 rounded-xl bg-[var(--bg-input)]/75 px-3.5">
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ปิดตลาดครั้งก่อน <span class="font-num text-[10px] text-slate-500">(Prev Close)</span></span>
+              <span id="st-prev-close" class="font-num font-semibold text-white">N/A</span>
             </div>
-            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
-              <div class="text-slate-400">ผู้นำ / CEO</div>
-              <div id="c-leaders" class="font-semibold text-sky-400 mt-1">-</div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">เปิดตลาด <span class="font-num text-[10px] text-slate-500">(Open)</span></span>
+              <span id="st-open" class="font-num font-semibold text-white">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ช่วงระยะของวัน <span class="font-num text-[10px] text-slate-500">(Day Range)</span></span>
+              <span id="st-day-range" class="font-num font-semibold text-white">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ช่วง 52 สัปดาห์ <span class="font-num text-[10px] text-slate-500">(52W Range)</span></span>
+              <span id="st-52w-range" class="font-num font-semibold text-white">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">เปลี่ยนแปลงระยะ 1 ปี <span class="font-num text-[10px] text-slate-500">(1Y Return)</span></span>
+              <span id="st-1y-chg" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ค่าเบต้า <span class="font-num text-[10px] text-slate-500">(Beta)</span></span>
+              <span id="st-beta" class="font-num font-semibold text-white">N/A</span>
             </div>
           </div>
 
-          <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3.5 space-y-1">
-            <div class="text-xs font-medium text-slate-200">โมเดลรายได้และภาพรวมธุรกิจ</div>
-            <p id="c-history" class="text-xs text-slate-400 leading-relaxed">-</p>
+          <div class="divide-y divide-slate-800/80 border border-slate-800/70 rounded-xl bg-[var(--bg-input)]/75 px-3.5">
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">มูลค่าตลาด <span class="font-num text-[10px] text-slate-500">(Market Cap)</span></span>
+              <span id="st-mcap" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">รายรับ <span class="font-num text-[10px] text-slate-500">(Revenue TTM)</span></span>
+              <span id="st-rev" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">รายได้สุทธิ <span class="font-num text-[10px] text-slate-500">(Net Income)</span></span>
+              <span id="st-netinc" class="font-num font-semibold text-white">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">กำไรต่อหุ้น <span class="font-num text-[10px] text-slate-500">(EPS TTM)</span></span>
+              <span id="st-eps" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">อัตราเงินปันผล <span class="font-num text-[10px] text-slate-500">(Div Yield)</span></span>
+              <span id="st-div-yield" class="font-num font-semibold text-white">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ดัชนีแรงเหวี่ยง <span class="font-num text-[10px] text-slate-500">(RSI 14)</span></span>
+              <span id="st-rsi" class="font-num font-semibold text-white">N/A</span>
+            </div>
+          </div>
+
+          <div class="divide-y divide-slate-800/80 border border-slate-800/70 rounded-xl bg-[var(--bg-input)]/75 px-3.5">
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">อัตราส่วน <span class="font-num text-[10px] text-slate-500">(P/E TTM)</span></span>
+              <span id="st-pe" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ราคาต่อมูลค่าทางบัญชี <span class="font-num text-[10px] text-slate-500">(P/B)</span></span>
+              <span id="st-pb" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ผลตอบแทนผู้ถือหุ้น <span class="font-num text-[10px] text-slate-500">(ROE)</span></span>
+              <span id="st-roe" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">ผลตอบแทนต่อสินทรัพย์ <span class="font-num text-[10px] text-slate-500">(ROA)</span></span>
+              <span id="st-roa" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">อัตรากำไรขั้นต้น <span class="font-num text-[10px] text-slate-500">(Gross Margin)</span></span>
+              <span id="st-gm" class="font-num font-semibold text-sky-300">N/A</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <span class="text-slate-400">หนี้สินต่อทุน <span class="font-num text-[10px] text-slate-500">(Debt/Equity)</span></span>
+              <span id="st-de" class="font-num font-semibold text-white">N/A</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- CALCULATORS (Subtle Glassmorphism) -->
+      <!-- CALCULATORS -->
       <div class="space-y-3">
         <div>
           <h3 class="text-base font-bold text-white">ชุดเครื่องมือคำนวณมูลค่า ขนาดความเสี่ยง และ DCA</h3>
@@ -360,7 +467,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- Calc 1 -->
           <div class="glass-panel rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
               1. มูลค่าเหมาะสม & สมมติฐาน
@@ -424,7 +530,6 @@
             </div>
           </div>
 
-          <!-- Calc 2 -->
           <div class="glass-panel rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
               2. ขนาดตำแหน่ง & ความเสี่ยง (Position & R:R)
@@ -473,7 +578,6 @@
             </div>
           </div>
 
-          <!-- Calc 3 -->
           <div class="glass-panel rounded-2xl p-5 space-y-4">
             <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
               3. แผน DCA ทบต้น
@@ -547,7 +651,6 @@
 
     <!-- VIEW 3: WATCHLIST & NEWS / EVENT CALENDAR -->
     <section id="view-watchlist" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
-      <!-- Editable Watchlist Section -->
       <div class="glass-panel rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
           <div>
@@ -646,7 +749,6 @@
           </div>
         </div>
 
-        <!-- Legend & JSON IO -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-input)] border border-slate-800/90 rounded-xl px-4 py-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
@@ -678,12 +780,10 @@
           </div>
         </div>
 
-        <!-- Weekday Headers -->
         <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-400">
           <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
         </div>
 
-        <!-- Calendar Days Grid -->
         <div id="calendar-grid" class="grid grid-cols-7 gap-2"></div>
       </div>
 
@@ -718,7 +818,6 @@
           </div>
         </div>
 
-        <!-- Group Clear Selector Bar -->
         <div id="clear-group-panel" class="hidden bg-[var(--bg-input)] border border-rose-500/35 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-slate-200 font-semibold">เลือกกลุ่มที่ต้องการล้าง:</span>
@@ -824,6 +923,67 @@
 
   </main>
 
+  <!-- COMPANY FULL HISTORY & TIMELINE DRAWER -->
+  <div id="company-history-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex justify-end">
+    <aside class="w-full max-w-2xl glass-panel-accent border-l border-slate-700/60 h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-6 shadow-2xl">
+      <div class="space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-700/50 pb-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="hist-logo-wrap" class="w-10 h-10 rounded-xl bg-[var(--bg-input)] border border-slate-700/70 flex items-center justify-center overflow-hidden shrink-0"></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="hist-company-name" class="text-base md:text-lg font-bold text-white truncate">Company Name</h3>
+                <span id="hist-symbol-badge" class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">NVDA</span>
+              </div>
+              <p id="hist-subtitle" class="text-xs text-slate-400 mt-0.5">ประวัติความเป็นมา ไทม์ไลน์ และความเชื่อมโยงทางธุรกิจ</p>
+            </div>
+          </div>
+
+          <button id="close-company-history-btn" type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 shrink-0">
+            ปิด (ESC)
+          </button>
+        </div>
+
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
+            1. ประวัติความเป็นมาและทิศทางธุรกิจ // Origin & Evolution
+          </div>
+          <p id="hist-story-text" class="text-xs md:text-sm text-slate-200 leading-relaxed">-</p>
+        </div>
+
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
+            2. ไทม์ไลน์เหตุการณ์สำคัญ // Key Timeline
+          </div>
+          <div id="hist-timeline-list" class="space-y-3 border-l border-sky-400/35 ml-2 pl-4"></div>
+        </div>
+
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
+            3. ความเกี่ยวข้องกับบริษัทอื่นในห่วงโซ่ // Ecosystem & Value Chain
+          </div>
+          <p id="hist-ecosystem-text" class="text-xs md:text-sm text-slate-200 leading-relaxed">-</p>
+        </div>
+
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
+            4. แหล่งที่มาและลิงก์อ้างอิง // Sources & References
+          </div>
+          <div id="hist-sources-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-700/50 flex items-center justify-between gap-3 text-[11px] text-slate-400">
+        <span>สรุปข้อมูลเพื่อการศึกษาและติดตามธุรกิจ</span>
+        <button id="close-company-history-bottom-btn" type="button"
+          class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition">
+          กลับหน้าวิเคราะห์หุ้น
+        </button>
+      </div>
+    </aside>
+  </div>
+
   <!-- BRIEFING DRAWER -->
   <div id="briefing-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex justify-end">
     <aside id="briefing-drawer"
@@ -904,7 +1064,6 @@
   <footer class="border-t border-slate-800/70 py-4 text-center text-xs text-slate-400 bg-[#0b111e]/80 backdrop-blur-sm relative z-10">
     NEXORA • ระบบบันทึกการวิเคราะห์หุ้นและปฏิทินติดตามข้อมูลส่วนตัว (ไม่ใช่คำแนะนำการลงทุน)
   </footer>
-
   <script>
     const WORKER_URL = "https://stock-proxy.d2pkn724gr.workers.dev";
     const NOTES_KEY = "nexora_research_notes_v1";
@@ -918,25 +1077,158 @@
     const DEFAULT_WATCHLIST = ["NVDA", "MU", "AAPL", "MSFT"];
 
     const catalog = [
-      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ออกแบบหน่วยประมวลผลกราฟิก (GPU) และแพลตฟอร์มซอฟต์แวร์ CUDA สำหรับ Data Center, AI และงานประมวลผลสมรรถนะสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำ DRAM, NAND และ HBM ซึ่งเป็นปัจจัยสำคัญตามวัฏจักรอุตสาหกรรมหน่วยความจำและความต้องการด้าน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "พัฒนาฮาร์ดแวร์และระบบนิเวศ iPhone, Mac, iPad, Wearables ควบคู่กับรายได้จากกลุ่ม Services ที่มีความต่อเนื่อง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำด้านซอฟต์แวร์องค์กรและระบบปฏิบัติการ ผสานบริการคลาวด์ Azure และโซลูชัน AI สำหรับภาคธุรกิจ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "พัฒนาซีพียู Ryzen, EPYC และจีพียูตระกูล Instinct สำหรับคอมพิวเตอร์ส่วนบุคคล ศูนย์ข้อมูล และงาน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "จำหน่ายชิปเชื่อมต่อเครือข่ายความเร็วสูง ชิปสั่งทำเฉพาะสำหรับ AI (Custom ASIC) และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "GOOGL", name: "Alphabet Inc.", domain: "abc.xyz", sector: "Search, Cloud & AI (US)", founded: "1998", founders: "Larry Page, Sergey Brin", leaders: "Sundar Pichai (CEO)", history: "สร้างรายได้หลักจากโฆษณาบน Search และ YouTube พร้อมขยายการเติบโตใน Google Cloud และโครงสร้างพื้นฐาน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "META", name: "Meta Platforms, Inc.", domain: "meta.com", sector: "Social & AI (US)", founded: "2004", founders: "Mark Zuckerberg และผู้ร่วมก่อตั้ง", leaders: "Mark Zuckerberg (CEO)", history: "ดำเนินธุรกิจแพลตฟอร์มสังคมออนไลน์ Facebook, Instagram, WhatsApp สร้างรายได้จากโฆษณาและนำ AI มาเพิ่มประสิทธิภาพระบบโฆษณา", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AMZN", name: "Amazon.com, Inc.", domain: "amazon.com", sector: "E-Commerce & Cloud (US)", founded: "1994", founders: "Jeff Bezos", leaders: "Andy Jassy (CEO)", history: "ดำเนินธุรกิจอีคอมเมิร์ซ โลจิสติกส์ โฆษณาดิจิทัล และบริการคลาวด์ AWS ซึ่งเป็นแหล่งกำไรสำคัญของกลุ่ม", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "TSLA", name: "Tesla, Inc.", domain: "tesla.com", sector: "EV, Energy & Autonomy (US)", founded: "2003", founders: "Martin Eberhard, Marc Tarpenning, Elon Musk", leaders: "Elon Musk (CEO)", history: "พัฒนาและผลิตยานยนต์ไฟฟ้า ระบบกักเก็บพลังงาน และเทคโนโลยีระบบขับขี่อัตโนมัติ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "TSM", name: "Taiwan Semiconductor (TSMC)", domain: "tsmc.com", sector: "Foundry (TW/US)", founded: "1987", founders: "Morris Chang", leaders: "C.C. Wei (CEO)", history: "ผู้รับจ้างผลิตเซมิคอนดักเตอร์รายใหญ่ของโลก มีความได้เปรียบด้านขนาดการผลิตและเทคโนโลยีโหนดขั้นสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "ASML", name: "ASML Holding N.V.", domain: "asml.com", sector: "Chip Equipment (NL/US)", founded: "1984", founders: "Philips & ASM International", leaders: "Christophe Fouquet (CEO)", history: "ผู้ผลิตเครื่องมือลิโธกราฟีรวมถึงระบบ EUV ที่จำเป็นสำหรับการผลิตชิปขั้นสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "PLTR", name: "Palantir Technologies Inc.", domain: "palantir.com", sector: "Enterprise & Defense AI (US)", founded: "2003", founders: "Peter Thiel, Alex Karp, Stephen Cohen", leaders: "Alex Karp (CEO)", history: "พัฒนาแพลตฟอร์มซอฟต์แวร์บูรณาการและวิเคราะห์ข้อมูลสำหรับหน่วยงานภาครัฐและองค์กรขนาดใหญ่", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "ธุรกิจเครื่องดื่มระดับโลกที่เน้นการจำหน่ายหัวเชื้อและทำงานร่วมกับเครือข่ายผู้ผลิตและจัดจำหน่ายในแต่ละภูมิภาค", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "COST", name: "Costco Wholesale Corporation", domain: "costco.com", sector: "Retail Membership (US)", founded: "1983", founders: "James Sinegal, Jeffrey Brotman", leaders: "Ron Vachris (CEO)", history: "ธุรกิจค้าปลีกคลังสินค้าแบบสมาชิก เน้นปริมาณการขาย ราคาคุ้มค่า และรายได้ค่าธรรมเนียมสมาชิก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "V", name: "Visa Inc.", domain: "visa.com", sector: "Payments Network (US)", founded: "1958", founders: "Dee Hock (BankAmericard)", leaders: "Ryan McInerney (CEO)", history: "ผู้ให้บริการเครือข่ายการชำระเงินระดับโลก มีรายได้หลักจากค่าธรรมเนียมตามปริมาณธุรกรรม", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินขนาดใหญ่ในสหรัฐอเมริกา ครอบคลุมธนาคารรายย่อย ธนาคารเพื่อการลงทุน และบริหารสินทรัพย์", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานด้านอีคอมเมิร์ซและการจัดการร้านค้าสำหรับผู้ประกอบการ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] }
+      {
+        symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)",
+        founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)",
+        history: "ก่อตั้งปี 1993 เริ่มต้นจากชิปกราฟิก 3D สำหรับเกม ก่อนเปิดตัว CUDA (2006) และขยายสู่ชิป GPU และระบบ Data Center สำหรับ AI",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "NVIDIA ก่อตั้งในปี 1993 เพื่อพัฒนาการประมวลผลกราฟิก 3D บนพีซี โดยสร้างชื่อจากตระกูล GeForce และก้าวกระโดดเมื่อเปิดตัวแพลตฟอร์ม CUDA ในปี 2006 ทำให้นักวิจัยและนักพัฒนาใช้ GPU คำนวณงานขนานนอกเหนือจากกราฟิกได้ เมื่อยุค Deep Learning และ Generative AI เติบโต GPU ของ NVIDIA และระบบเครือข่าย/ซอฟต์แวร์คู่กันจึงกลายเป็นโครงสร้างพื้นฐานหลักของศูนย์ข้อมูล AI จำนวนมาก",
+        timeline: [
+          { year: "1993", event: "ก่อตั้งบริษัทโดย Jensen Huang, Chris Malachowsky และ Curtis Priem" },
+          { year: "1999", event: "เปิดตัว GeForce 256 ที่ถูกเรียกว่าเป็น GPU ยุคแรก และเข้าจดทะเบียนในตลาด Nasdaq" },
+          { year: "2006", event: "เปิดตัวสถาปัตยกรรมและซอฟต์แวร์ CUDA เปิดทางสู่การประมวลผล AI และงานคำนวณวิทยาศาสตร์" },
+          { year: "2016–2020s", event: "ขยายสู่ Data Center, Tensor Core และระบบ AI เต็มรูปแบบ (Hopper / Blackwell) รวมถึงการเข้าซื้อ Mellanox ด้านเครือข่ายความเร็วสูง" }
+        ],
+        ecosystem: "พึ่งพาโรงหล่อชิปอย่าง TSMC สำหรับการผลิตเวเฟอร์ขั้นสูง และหน่วยความจำแบนด์วิดท์สูง (HBM) จากผู้ผลิตอย่าง SK Hynix, Micron (MU) และ Samsung ขณะเดียวกันจำหน่ายระบบและชิปให้ผู้ให้บริการคลาวด์และบริษัทเทคโนโลยีรายใหญ่ (เช่น MSFT, AMZN, GOOGL, META) และแข่งขันด้านชิป/โซลูชันกับ AMD และ Broadcom (AVGO)",
+        sources: [
+          { label: "NVIDIA Official — About / History", url: "https://www.nvidia.com/en-us/about-nvidia/" },
+          { label: "NVIDIA Investor Relations", url: "https://investor.nvidia.com/" }
+        ]
+      },
+      {
+        symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)",
+        founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)",
+        history: "ก่อตั้งปี 1978 ในเมือง Boise รัฐ Idaho เริ่มจากออกแบบชิป DRAM และเติบโตเป็นผู้ผลิตหน่วยความจำ DRAM, NAND และ HBM รายใหญ่ของโลก",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "Micron Technology เริ่มต้นในปี 1978 จากทีมวิศวกรในรัฐ Idaho ที่รับออกแบบชิปหน่วยความจำ DRAM ก่อนขยายกำลังการผลิตและสายผลิตภัณฑ์ครอบคลุมทั้ง DRAM, NAND Flash และ High-Bandwidth Memory (HBM) ธุรกิจหน่วยความจำมีลักษณะเป็นวัฏจักร (Cyclical) ตามสมดุลอุปสงค์-อุปทานและราคาชิปในตลาดโลก แต่ช่วงหลังได้แรงหนุนจากหน่วยความจำสเปกสูงในเซิร์ฟเวอร์และ AI Data Center",
+        timeline: [
+          { year: "1978", event: "ก่อตั้งที่ Boise รัฐ Idaho เริ่มต้นจากการออกแบบวงจรหน่วยความจำ DRAM" },
+          { year: "1984", event: "เข้าจดทะเบียนในตลาดหุ้นสหรัฐอเมริกา" },
+          { year: "2000s–2010s", event: "ขยายกำลังการผลิตทั่วเอเชียและสหรัฐฯ ครอบคลุมทั้ง DRAM และ NAND Flash (รวมถึงการเข้าซื้อ Elpida และส่วนที่เหลือของ IM Flash)" },
+          { year: "2020s", event: "เร่งพัฒนาหน่วยความจำ HBM และโซลูชัน Storage สำหรับ Data Center และ AI" }
+        ],
+        ecosystem: "ใช้เครื่องมือผลิตชิปจากผู้ผลิตอุปกรณ์อย่าง ASML, Lam Research และ Applied Materials ส่วนลูกค้าคือผู้ผลิตสมาร์ตโฟน พีซี เซิร์ฟเวอร์ และผู้ให้บริการ Data Center / AI โดยอยู่ในกลุ่มหน่วยความจำร่วมกับคู่แข่งหลักอย่าง SK Hynix และ Samsung Electronics",
+        sources: [
+          { label: "Micron Official — Company & History", url: "https://www.micron.com/about" },
+          { label: "Micron Investors", url: "https://investors.micron.com/" }
+        ]
+      },
+      {
+        symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)",
+        founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)",
+        history: "ก่อตั้งปี 1976 เริ่มจากคอมพิวเตอร์ส่วนบุคคล Apple I/II ก่อนสร้างระบบนิเวศฮาร์ดแวร์ (iPhone, Mac, iPad, Watch) และรายได้ Services",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "Apple ก่อตั้งในปี 1976 เพื่อทำคอมพิวเตอร์ส่วนบุคคลให้ใช้งานง่ายขึ้น ก่อนพลิกฟื้นและสร้างการเติบโตครั้งใหญ่จาก iPod, iPhone, iPad และ Mac จุดเด่นของ Apple คือการผสานฮาร์ดแวร์ ระบบปฏิบัติการ (iOS, macOS) และบริการ (App Store, iCloud, Apple Music, Pay) เข้าด้วยกัน ทำให้ฐานผู้ใช้งานขนาดใหญ่สร้างรายได้ประจำจากกลุ่ม Services ต่อเนื่อง",
+        timeline: [
+          { year: "1976", event: "ก่อตั้งโดย Steve Jobs, Steve Wozniak และ Ronald Wayne เริ่มจาก Apple I" },
+          { year: "1984", event: "เปิดตัว Macintosh ที่ใช้หน้าจอแบบกราฟิกและเมาส์ในวงกว้าง" },
+          { year: "2001–2007", event: "เปิดตัว iPod (2001) และ iPhone รุ่นแรก (2007) เปลี่ยนทิศทางบริษัทสู่สมาร์ตโฟนและระบบนิเวศมือถือ" },
+          { year: "2011–ปัจจุบัน", event: "ขยาย Wearables และ Services พร้อมผลักดัน Apple Silicon ชิปที่ออกแบบเองบนสถาปัตยกรรม ARM" }
+        ],
+        ecosystem: "ออกแบบชิปของตนเองและให้พันธมิตรอย่าง TSMC เป็นผู้ผลิต พร้อมทำงานร่วมกับซัพพลายเออร์ชิ้นส่วนและผู้ประกอบชิ้นส่วน/อุปกรณ์ในเอเชีย และพึ่งพานักพัฒนาแอปพลิเคชันบนระบบนิเวศ iOS/iPadOS/macOS",
+        sources: [
+          { label: "Apple Investor Relations", url: "https://investor.apple.com/" },
+          { label: "Apple Newsroom", url: "https://www.apple.com/newsroom/" }
+        ]
+      },
+      {
+        symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)",
+        founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)",
+        history: "ก่อตั้งปี 1975 เริ่มจากซอฟต์แวร์ภาษา BASIC และระบบปฏิบัติการ MS-DOS / Windows ก่อนต่อยอดสู่ Microsoft 365, คลาวด์ Azure และ AI",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "Microsoft ก่อตั้งในปี 1975 และกลายเป็นมาตรฐานซอฟต์แวร์สำนักงานและระบบปฏิบัติการพีซีทั่วโลกผ่าน Windows และ Office ในยุคหลัง Satya Nadella เข้ามาขับเคลื่อนการเปลี่ยนผ่านสู่ระบบคลาวด์ (Azure) และโมเดลการสมัครใช้งาน (Subscription) ทำให้บริษัทมีฐานลูกค้าองค์กรขนาดใหญ่และต่อยอดสู่บริการ AI บนคลาวด์และซอฟต์แวร์สำนักงาน",
+        timeline: [
+          { year: "1975", event: "ก่อตั้งโดย Bill Gates และ Paul Allen พัฒนาล่ามภาษา BASIC สำหรับ Altair 8800" },
+          { year: "1985", event: "เปิดตัว Windows รุ่นแรก และขยายชุดซอฟต์แวร์สำนักงาน Office ในเวลาต่อมา" },
+          { year: "2010", event: "เปิดตัวแพลตฟอร์มคลาวด์ Windows Azure (ต่อมาคือ Microsoft Azure)" },
+          { year: "2014–ปัจจุบัน", event: "เน้น Cloud-first, Mobile-first และขยายบริการ AI ร่วมกับพันธมิตรอย่าง OpenAI รวมถึงชิปคลาวด์ของตนเอง" }
+        ],
+        ecosystem: "อยู่ในห่วงโซ่คลาวด์และ AI ร่วมกับผู้ผลิตชิปและฮาร์ดแวร์ Data Center อย่าง NVIDIA, AMD และพันธมิตรโครงสร้างพื้นฐาน พร้อมแข่งขันด้านคลาวด์และซอฟต์แวร์องค์กรกับ Amazon (AWS) และ Google (Alphabet)",
+        sources: [
+          { label: "Microsoft Investor Relations", url: "https://www.microsoft.com/en-us/investor" },
+          { label: "Microsoft Official News", url: "https://news.microsoft.com/" }
+        ]
+      },
+      {
+        symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)",
+        founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)",
+        history: "ก่อตั้งปี 1969 เดิมเน้นชิปตรรกะและหน่วยความจำ ก่อนก้าวสู่ซีพียู x86 (Ryzen, EPYC) และจีพียู/ตัวเร่งประมวลผล AI (Radeon, Instinct)",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "AMD ก่อตั้งในปี 1969 และผ่านช่วงขึ้นลงของอุตสาหกรรมเซมิคอนดักเตอร์มานาน ก่อนกลับมาแข็งแกร่งด้วยสถาปัตยกรรม Zen ที่ใช้ในซีพียู Ryzen สำหรับพีซีและ EPYC สำหรับเซิร์ฟเวอร์ Data Center พร้อมขยายกลุ่มผลิตภัณฑ์จีพียูและตัวเร่งประมวลผล AI ตระกูล Instinct รวมถึงการเข้าซื้อ Xilinx และ Pensando เพื่อเสริมด้าน Adaptive Computing และระบบเครือข่าย",
+        timeline: [
+          { year: "1969", event: "ก่อตั้งบริษัทในแคลิฟอร์เนียโดย Jerry Sanders และทีมวิศวกร" },
+          { year: "2003", event: "เปิดตัวสถาปัตยกรรม 64-bit x86 (Opteron / Athlon 64)" },
+          { year: "2017", event: "เปิดตัวสถาปัตยกรรม Zen รุ่นแรก สร้างจุดเปลี่ยนสำคัญในตลาดซีพียูพีซีและเซิร์ฟเวอร์" },
+          { year: "2022–ปัจจุบัน", event: "ปิดดีลเข้าซื้อ Xilinx และเร่งขยายซีพียู EPYC กับตัวเร่งประมวลผล AI ตระกูล Instinct" }
+        ],
+        ecosystem: "ดำเนินธุรกิจแบบ Fabless โดยออกแบบชิปและใช้โรงหล่ออย่าง TSMC ผลิต ใช้หน่วยความจำ HBM ร่วมกับผู้ผลิตหน่วยความจำ และแข่งขันโดยตรงกับ Intel (ฝั่งซีพียู x86) และ NVIDIA (ฝั่ง GPU / AI Accelerator)",
+        sources: [
+          { label: "AMD Investor Relations", url: "https://ir.amd.com/" },
+          { label: "AMD Corporate Overview", url: "https://www.amd.com/en/corporate.html" }
+        ]
+      },
+      {
+        symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)",
+        founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)",
+        history: "มีรากฐานจากสายงานเซมิคอนดักเตอร์ของ HP/Avago (1961) และเติบโตผ่านการควบรวมกิจการสู่ผู้นำชิปเครือข่าย ชิปสั่งทำ AI และซอฟต์แวร์องค์กร",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "Broadcom เติบโตจากการวางรากฐานด้านฮาร์ดแวร์และเซมิคอนดักเตอร์ตั้งแต่ยุค HP/Avago และขยายขนาดอย่างต่อเนื่องภายใต้การนำของ Hock Tan ทั้งฝั่งชิปเชื่อมต่อความเร็วสูง ชิปสั่งทำเฉพาะสำหรับลูกค้าคลาวด์/AI (Custom AI Accelerators) และธุรกิจซอฟต์แวร์โครงสร้างพื้นฐานองค์กร (เช่น CA Technologies, Symantec Enterprise และ VMware)",
+        timeline: [
+          { year: "1961", event: "จุดเริ่มต้นสายงานเซมิคอนดักเตอร์ภายใต้ Hewlett-Packard (ต่อมาแยกเป็น Agilent / Avago)" },
+          { year: "2016", event: "Avago Technologies เข้าซื้อ Broadcom Corporation และใช้ชื่อ Broadcom Inc." },
+          { year: "2018–2019", event: "ขยายสู่ซอฟต์แวร์โครงสร้างพื้นฐานองค์กรผ่านการเข้าซื้อ CA Technologies และธุรกิจองค์กรของ Symantec" },
+          { year: "2023–ปัจจุบัน", event: "เข้าซื้อ VMware และเติบโตโดดเด่นจากชิปเครือข่าย Data Center และชิป AI แบบ Custom ASIC" }
+        ],
+        ecosystem: "ทำงานร่วมกับผู้ให้บริการคลาวด์และบริษัทเทคโนโลยีขนาดใหญ่ในการออกแบบชิปเฉพาะทางและอุปกรณ์เชื่อมต่อเครือข่ายศูนย์ข้อมูล ควบคู่กับฐานลูกค้าองค์กรที่ใช้ซอฟต์แวร์โครงสร้างพื้นฐาน",
+        sources: [
+          { label: "Broadcom Investors", url: "https://investors.broadcom.com/" },
+          { label: "Broadcom Company Info", url: "https://www.broadcom.com/company" }
+        ]
+      },
+      {
+        symbol: "TSM", name: "Taiwan Semiconductor (TSMC)", domain: "tsmc.com", sector: "Foundry (TW/US)",
+        founded: "1987", founders: "Morris Chang", leaders: "C.C. Wei (CEO)",
+        history: "ก่อตั้งปี 1987 ที่ไต้หวัน โดย Morris Chang ผู้บุกเบิกรูปแบบ Pure-Play Foundry รับจ้างผลิตชิปโดยไม่ทำแบรนด์แข่งกับลูกค้า",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: "TSMC ก่อตั้งในปี 1987 ด้วยแนวคิด Pure-Play Foundry คือมุ่งรับจ้างผลิตชิปให้ลูกค้าออกแบบโดยไม่สร้างแบรนด์ชิปแข่งกับลูกค้าเอง โมเดลนี้ช่วยให้บริษัทสามารถรวมคำสั่งซื้อจากหลายค่ายและนำกระแสเงินสดไปลงทุนในเทคโนโลยีการผลิตโหนดเล็กและบรรจุภัณฑ์ขั้นสูง (เช่น CoWoS) ต่อเนื่อง",
+        timeline: [
+          { year: "1987", event: "ก่อตั้งที่ Hsinchu ไต้หวัน โดย Morris Chang ด้วยการสนับสนุนจากภาครัฐและ Philips" },
+          { year: "1994 / 1997", event: "เข้าจดทะเบียนในตลาดหลักทรัพย์ไต้หวัน (1994) และตลาดหลักทรัพย์นิวยอร์ก NYSE (1997)" },
+          { year: "2010s", event: "ก้าวขึ้นเป็นผู้นำเทคโนโลยีการผลิตโหนดขั้นสูงและเทคโนโลยีบรรจุภัณฑ์ชิป (Advanced Packaging)" },
+          { year: "2020s", event: "ขยายโรงงานในหลายภูมิภาค (เช่น สหรัฐอเมริกา ญี่ปุ่น เยอรมนี) รองรับดีมานด์ชิปประมวลผลและ AI" }
+        ],
+        ecosystem: "เป็นหัวใจสำคัญในฝั่งการผลิตของห่วงโซ่อุปทานเซมิคอนดักเตอร์ รับคำสั่งผลิตให้ลูกค้าออกแบบชิปอย่าง NVDA, AMD, AAPL, AVGO และพึ่งพาเครื่องมือ/วัสดุจากซัพพลายเออร์ระดับโลกอย่าง ASML, Tokyo Electron, Applied Materials และ Shin-Etsu",
+        sources: [
+          { label: "TSMC Investor Relations", url: "https://investor.tsmc.com/english" },
+          { label: "TSMC Corporate Profile", url: "https://www.tsmc.com/english/aboutTSMC" }
+        ]
+      }
     ];
+
+    function getStockMeta(symbol) {
+      const sym = (symbol || "NVDA").trim().toUpperCase();
+      const found = catalog.find((c) => c.symbol === sym);
+      if (found) return found;
+      return {
+        symbol: sym,
+        name: `${sym} Equity`,
+        domain: "",
+        sector: "North American Equity",
+        founded: "N/A",
+        founders: "N/A",
+        leaders: "N/A",
+        history: "ยังไม่มีข้อมูลสรุปประวัติเฉพาะของหุ้นตัวนี้ในชุดข้อมูลตั้งต้น สามารถตรวจสอบข้อมูลบริษัทและแหล่งอ้างอิงเพิ่มเติมจากแหล่งที่ใช้อยู่",
+        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
+        fullStory: `หุ้น ${sym} ยังไม่ได้ถูกบันทึกประวัติเชิงลึกแยกเป็นรายไทม์ไลน์ในระบบตั้งต้น คุณสามารถใช้ช่องบันทึกการวิเคราะห์ด้านล่างเพื่อจดประวัติ โมเดลธุรกิจ และคู่ค้าสำคัญของ ${sym} เพิ่มเติมได้เอง`,
+        timeline: [
+          { year: "Profile", event: `ติดตามข้อมูลและข่าวสารของ ${sym} ผ่านระบบวิเคราะห์และปฏิทินของ NEXORA` }
+        ],
+        ecosystem: "สามารถตรวจสอบห่วงโซ่อุปทาน คู่แข่ง และบริษัทที่เกี่ยวข้องเพิ่มเติมได้จากรายงานประจำปี (10-K) หรือแหล่งข้อมูลทางการเงิน",
+        sources: [
+          { label: "SEC EDGAR Company Search", url: "https://www.sec.gov/edgar/searchedgar/companysearch" }
+        ]
+      };
+    }
 
     function handleLogoError(imgEl) {
       const step = Number(imgEl.dataset.step || 0);
@@ -992,11 +1284,13 @@
     let activeStock = "NVDA";
     let activePrice = 0;
     let activeTimeframe = "1M";
+    let activeChartMode = "area";
     let activeDayDate = null;
     let activeBriefContext = null;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
-    let chartObj = null;
+    let lwChart = null;
+    let lwSeries = null;
     let isSyncingNews = false;
     let multiSelectMode = false;
     let selectedStarredIds = new Set();
@@ -1034,7 +1328,7 @@
     }
 
     function saveAllCalculators(all, triggerAutoPush = true) {
-      localStorage.setItem(CALC_KEY, JSON.stringify(all && typeof raw === "object" ? all : {}));
+      localStorage.setItem(CALC_KEY, JSON.stringify(all && typeof all === "object" ? all : {}));
       if (triggerAutoPush) maybeAutoPushSync();
     }
 
@@ -1055,81 +1349,113 @@
       return clean;
     }
 
-    function getStockMeta(symbol) {
-      const sym = (symbol || "NVDA").trim().toUpperCase();
-      return catalog.find((c) => c.symbol === sym) || {
-        symbol: sym,
-        name: `${sym} Equity`,
-        domain: "",
-        sector: "North American Equity",
-        founded: "-",
-        founders: "-",
-        leaders: "-",
-        history: "ยังไม่มีข้อมูลสรุปธุรกิจในรายการตั้งต้น สามารถตรวจสอบงบการเงินและข่าวเพิ่มเติมได้ตามแหล่งข้อมูลที่ใช้อยู่",
-        driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
-        price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0]
-      };
+    function openCompanyHistoryDrawer(symbol) {
+      const info = getStockMeta(symbol);
+      document.getElementById("hist-logo-wrap").innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-10 h-10 rounded-xl");
+      document.getElementById("hist-company-name").textContent = info.name;
+      document.getElementById("hist-symbol-badge").textContent = info.symbol;
+      document.getElementById("hist-subtitle").textContent = `${info.sector} • ก่อตั้ง: ${info.founded} • CEO: ${info.leaders}`;
+      document.getElementById("hist-story-text").textContent = info.fullStory || info.history;
+      document.getElementById("hist-ecosystem-text").textContent = info.ecosystem || "N/A";
+
+      const tlItems = Array.isArray(info.timeline) && info.timeline.length
+        ? info.timeline
+        : [{ year: info.founded || "N/A", event: info.history }];
+
+      document.getElementById("hist-timeline-list").innerHTML = tlItems.map((row) => `
+        <div class="relative">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 absolute -left-[21px] top-1 ring-4 ring-[#090f1c]"></span>
+          <div class="font-num text-xs font-bold text-sky-300">${row.year}</div>
+          <div class="text-xs text-slate-200 mt-0.5 leading-relaxed">${row.event}</div>
+        </div>
+      `).join("");
+
+      const srcList = Array.isArray(info.sources) && info.sources.length ? info.sources : [];
+      document.getElementById("hist-sources-list").innerHTML = srcList.length
+        ? srcList.map((s) => `
+          <div class="flex items-center justify-between gap-2 bg-[#111a2e] border border-slate-800 rounded-lg px-3 py-2">
+            <span class="text-slate-200 truncate">${s.label}</span>
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline shrink-0">
+              เปิดลิงก์ ↗
+            </a>
+          </div>
+        `).join("")
+        : `<div class="text-slate-400">N/A</div>`;
+
+      document.getElementById("company-history-backdrop").classList.remove("hidden");
     }
 
-    // --- HISTORICAL CHART DATA VIA WORKER ---
+    function closeCompanyHistoryDrawer() {
+      document.getElementById("company-history-backdrop").classList.add("hidden");
+    }
+
+    document.getElementById("open-company-history-btn").addEventListener("click", () => openCompanyHistoryDrawer(activeStock));
+    document.getElementById("close-company-history-btn").addEventListener("click", closeCompanyHistoryDrawer);
+    document.getElementById("close-company-history-bottom-btn").addEventListener("click", closeCompanyHistoryDrawer);
+    document.getElementById("company-history-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "company-history-backdrop") closeCompanyHistoryDrawer();
+    });
+
     function timeframeToUnixRange(tf) {
       const nowSec = Math.floor(Date.now() / 1000);
       const daySec = 86400;
       if (tf === "1D") return { from: nowSec - 2 * daySec, to: nowSec, resolution: "15" };
       if (tf === "1W") return { from: nowSec - 8 * daySec, to: nowSec, resolution: "60" };
-      if (tf === "3M") return { from: nowSec - 92 * daySec, to: nowSec, resolution: "D" };
-      if (tf === "YTD") {
-        const startOfYearSec = Math.floor(new Date(new Date().getFullYear(), 0, 1).getTime() / 1000);
-        return { from: startOfYearSec, to: nowSec, resolution: "D" };
-      }
-      return { from: nowSec - 32 * daySec, to: nowSec, resolution: "D" }; // 1M
+      if (tf === "1Y") return { from: nowSec - 366 * daySec, to: nowSec, resolution: "D" };
+      return { from: nowSec - 32 * daySec, to: nowSec, resolution: "D" };
     }
 
-    function normalizeSeriesPayload(data) {
+    function normalizeOhlcPayload(data) {
       if (!data) return null;
 
-      // Format A: { points: [{ label, price }, ...] } or [{ label/date/t, price/c }]
       const arrCandidate = Array.isArray(data)
         ? data
         : (Array.isArray(data.points) ? data.points : (Array.isArray(data.series) ? data.series : null));
 
-      if (arrCandidate && arrCandidate.length) {
-        const parsed = arrCandidate
+      if (arrCandidate && arrCandidate.length >= 2) {
+        const rows = arrCandidate
           .map((pt, idx) => {
-            const val = Number(pt.price ?? pt.c ?? pt.close ?? pt.value ?? pt);
-            if (!Number.isFinite(val) || val <= 0) return null;
-            let lbl = pt.label || pt.date || `P${idx + 1}`;
-            if (!pt.label && !pt.date && pt.t) {
-              const dt = new Date(Number(pt.t) * 1000);
-              if (!Number.isNaN(dt.getTime())) {
-                lbl = `${dt.getMonth() + 1}/${dt.getDate()}`;
+            const close = Number(pt.close ?? pt.c ?? pt.price ?? pt.value ?? pt);
+            if (!Number.isFinite(close) || close <= 0) return null;
+            const open = Number(pt.open ?? pt.o ?? close);
+            const high = Number(pt.high ?? pt.h ?? Math.max(open, close));
+            const low = Number(pt.low ?? pt.l ?? Math.min(open, close));
+
+            let ts = Number(pt.time ?? pt.t);
+            if (!Number.isFinite(ts) || ts <= 0) {
+              if (pt.date) {
+                const parsed = Math.floor(new Date(pt.date).getTime() / 1000);
+                ts = Number.isFinite(parsed) && parsed > 0 ? parsed : (Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400);
+              } else {
+                ts = Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400;
               }
             }
-            return { label: String(lbl), price: val };
+            if (ts > 1e12) ts = Math.floor(ts / 1000);
+
+            return { time: ts, open, high, low, close, value: close };
           })
           .filter(Boolean);
-        if (parsed.length >= 2) return parsed;
+
+        const map = new Map();
+        rows.forEach((r) => map.set(r.time, r));
+        const sorted = [...map.values()].sort((a, b) => a.time - b.time);
+        if (sorted.length >= 2) return sorted;
       }
 
-      // Format B: Finnhub candle style { c: [...], t: [...], s: "ok" }
       if (Array.isArray(data.c) && data.c.length >= 2) {
-        const parsed = data.c
-          .map((cVal, i) => {
-            const val = Number(cVal);
-            if (!Number.isFinite(val) || val <= 0) return null;
-            let lbl = `P${i + 1}`;
-            if (Array.isArray(data.t) && data.t[i]) {
-              const dt = new Date(Number(data.t[i]) * 1000);
-              if (!Number.isNaN(dt.getTime())) {
-                lbl = activeTimeframe === "1D"
-                  ? `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`
-                  : `${dt.getMonth() + 1}/${dt.getDate()}`;
-              }
-            }
-            return { label: lbl, price: val };
-          })
-          .filter(Boolean);
-        if (parsed.length >= 2) return parsed;
+        const map = new Map();
+        data.c.forEach((cVal, i) => {
+          const close = Number(cVal);
+          if (!Number.isFinite(close) || close <= 0) return;
+          const open = Number(Array.isArray(data.o) && data.o[i] != null ? data.o[i] : close);
+          const high = Number(Array.isArray(data.h) && data.h[i] != null ? data.h[i] : Math.max(open, close));
+          const low = Number(Array.isArray(data.l) && data.l[i] != null ? data.l[i] : Math.min(open, close));
+          let ts = Array.isArray(data.t) && data.t[i] ? Number(data.t[i]) : (Math.floor(Date.now() / 1000) - (data.c.length - i) * 86400);
+          if (ts > 1e12) ts = Math.floor(ts / 1000);
+          map.set(ts, { time: ts, open, high, low, close, value: close });
+        });
+        const sorted = [...map.values()].sort((a, b) => a.time - b.time);
+        if (sorted.length >= 2) return sorted;
       }
 
       return null;
@@ -1147,131 +1473,241 @@
           const res = await fetch(url);
           if (!res.ok) continue;
           const json = await res.json();
-          const series = normalizeSeriesPayload(json);
+          const series = normalizeOhlcPayload(json);
           if (series && series.length >= 2) {
             return { points: series, isRealHistory: true };
           }
         } catch (_) {}
       }
 
-      // Fallback when historical endpoint is not enabled or returns no series:
-      // display real current price anchor without fabricating fake historical candles.
       const safePrice = Number(latestPrice) > 0 ? Number(latestPrice) : 0;
+      const nowSec = Math.floor(Date.now() / 1000);
       return {
         points: [
-          { label: "Start", price: safePrice },
-          { label: "Now", price: safePrice }
+          { time: nowSec - 86400, open: safePrice, high: safePrice, low: safePrice, close: safePrice, value: safePrice },
+          { time: nowSec, open: safePrice, high: safePrice, low: safePrice, close: safePrice, value: safePrice }
         ],
         isRealHistory: false
       };
     }
 
-    function renderPriceChart(points, isRealHistory = false, tf = "1M") {
-      const canvas = document.getElementById("priceChart");
-      const ctx = canvas.getContext("2d");
-      if (chartObj) chartObj.destroy();
+    function ensureLightweightChart() {
+      const container = document.getElementById("priceChartContainer");
+      if (!container || typeof LightweightCharts === "undefined") return null;
 
-      const labels = points.map((p) => p.label);
-      const values = points.map((p) => p.price);
-
-      const firstVal = values.find((v) => v > 0) || 0;
-      const lastVal = values[values.length - 1] || 0;
-      const deltaPct = firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
-      const isPositive = deltaPct >= 0;
-
-      const lineColor = isPositive ? "#38bdf8" : "#fb7185";
-      const grad = ctx.createLinearGradient(0, 0, 0, 230);
-      if (isPositive) {
-        grad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
-        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
-      } else {
-        grad.addColorStop(0, "rgba(251, 113, 133, 0.26)");
-        grad.addColorStop(1, "rgba(251, 113, 133, 0.0)");
-      }
-
-      const captionEl = document.getElementById("chart-status-caption");
-      const deltaEl = document.getElementById("chart-range-delta");
-
-      if (isRealHistory) {
-        captionEl.textContent = `ราคาย้อนหลังจริงช่วง ${tf} (${values.length} จุดข้อมูล)`;
-        deltaEl.innerHTML = `ช่วง ${tf}: <span class="${isPositive ? "text-emerald-400" : "text-rose-400"} font-bold">${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}%</span>`;
-      } else {
-        captionEl.textContent = lastVal > 0
-          ? `แสดงราคาล่าสุด $${lastVal.toFixed(2)} (รอ endpoint ราคาย้อนหลังใน Worker)`
-          : "ยังไม่มีข้อมูลราคาย้อนหลัง (ตั้งต้น 0)";
-        deltaEl.textContent = `ช่วง ${tf} • โหมดราคาปัจจุบัน`;
-      }
-
-      chartObj = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: "Price ($)",
-            data: values,
-            borderColor: lineColor,
-            backgroundColor: grad,
-            borderWidth: 2,
-            pointRadius: values.length <= 3 ? 3.5 : 0,
-            pointHoverRadius: 5,
-            pointBackgroundColor: lineColor,
-            fill: true,
-            tension: 0.25
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "rgba(15, 23, 42, 0.95)",
-              titleColor: "#e2e8f0",
-              bodyColor: "#38bdf8",
-              borderColor: "rgba(148, 163, 184, 0.25)",
-              borderWidth: 1,
-              padding: 10,
-              callbacks: {
-                label: (item) => `$${Number(item.raw || 0).toFixed(2)}`
-              }
-            }
+      if (!lwChart) {
+        lwChart = LightweightCharts.createChart(container, {
+          width: container.clientWidth || 600,
+          height: container.clientHeight || 250,
+          layout: {
+            background: { type: "solid", color: "transparent" },
+            textColor: "#94a3b8",
+            fontFamily: "'JetBrains Mono', 'Inter', monospace",
+            fontSize: 11
           },
-          scales: {
-            x: {
-              ticks: { color: "#94a3b8", font: { size: 11 }, maxTicksLimit: 7 },
-              grid: { color: "rgba(148, 163, 184, 0.08)" }
-            },
-            y: {
-              ticks: {
-                color: "#94a3b8",
-                font: { size: 11 },
-                callback: (v) => `$${Number(v).toFixed(0)}`
-              },
-              grid: { color: "rgba(148, 163, 184, 0.08)" }
-            }
+          grid: {
+            vertLines: { color: "rgba(148, 163, 184, 0.07)" },
+            horzLines: { color: "rgba(148, 163, 184, 0.08)" }
+          },
+          rightPriceScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)"
+          },
+          timeScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)",
+            timeVisible: true,
+            secondsVisible: false
+          },
+          crosshair: {
+            vertLine: { color: "rgba(56, 189, 248, 0.45)", style: 1 },
+            horzLine: { color: "rgba(56, 189, 248, 0.45)", style: 1 }
           }
-        }
-      });
+        });
+
+        window.addEventListener("resize", () => {
+          if (lwChart && container.clientWidth > 0) {
+            lwChart.applyOptions({ width: container.clientWidth });
+          }
+        });
+      } else if (container.clientWidth > 0) {
+        lwChart.applyOptions({ width: container.clientWidth });
+      }
+
+      if (lwSeries) {
+        try { lwChart.removeSeries(lwSeries); } catch (_) {}
+        lwSeries = null;
+      }
+
+      return lwChart;
     }
 
-    function setActiveTimeframeButton(tf) {
-      activeTimeframe = tf;
+    function renderPriceChart(points, isRealHistory = false, tf = "1M", mode = "area") {
+      const chart = ensureLightweightChart();
+      const firstPt = points[0] || { close: 0, value: 0 };
+      const lastPt = points[points.length - 1] || { close: 0, value: 0 };
+      const startPrice = Number(firstPt.open ?? firstPt.close ?? firstPt.value ?? 0);
+      const endPrice = Number(lastPt.close ?? lastPt.value ?? 0);
+
+      const deltaPct = startPrice > 0 ? ((endPrice - startPrice) / startPrice) * 100 : 0;
+      const isPositive = deltaPct >= 0;
+
+      const captionEl = document.getElementById("chart-status-caption");
+      const periodChgEl = document.getElementById("chart-period-change");
+      const metaEl = document.getElementById("chart-range-meta");
+
+      if (isRealHistory) {
+        captionEl.textContent = `ข้อมูลย้อนหลังช่วง ${tf} (${points.length} จุดข้อมูล)`;
+        periodChgEl.innerHTML = `ช่วง ${tf} → ปัจจุบัน: <span class="${isPositive ? "text-emerald-400" : "text-rose-400"} font-bold">${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}%</span>`;
+      } else {
+        captionEl.textContent = endPrice > 0
+          ? `แสดงราคาล่าสุด $${endPrice.toFixed(2)} (รอ endpoint ราคาย้อนหลังใน Worker)`
+          : "ยังไม่มีข้อมูลราคาย้อนหลัง (ตั้งต้น 0)";
+        periodChgEl.innerHTML = `ช่วง ${tf} → ปัจจุบัน: <span class="text-slate-400">${endPrice > 0 ? "0.00% (รอประวัติ)" : "N/A"}</span>`;
+      }
+
+      metaEl.textContent = `โหมด: ${mode === "candlestick" ? "Candlestick" : "Area"} • ช่วง ${tf}`;
+
+      if (!chart) return;
+
+      if (mode === "candlestick") {
+        lwSeries = chart.addCandlestickSeries({
+          upColor: "#34d399",
+          downColor: "#fb7185",
+          borderUpColor: "#34d399",
+          borderDownColor: "#fb7185",
+          wickUpColor: "#34d399",
+          wickDownColor: "#fb7185"
+        });
+        lwSeries.setData(points.map((p) => ({
+          time: p.time,
+          open: p.open,
+          high: p.high,
+          low: p.low,
+          close: p.close
+        })));
+      } else {
+        const lineColor = isPositive ? "#38bdf8" : "#fb7185";
+        const topColor = isPositive ? "rgba(56, 189, 248, 0.28)" : "rgba(251, 113, 133, 0.26)";
+        lwSeries = chart.addAreaSeries({
+          lineColor,
+          topColor,
+          bottomColor: "rgba(11, 17, 30, 0.0)",
+          lineWidth: 2
+        });
+        lwSeries.setData(points.map((p) => ({
+          time: p.time,
+          value: p.close ?? p.value
+        })));
+      }
+
+      chart.timeScale().fitContent();
+    }
+
+    function syncChartControlsUI() {
       document.querySelectorAll(".tf-btn").forEach((btn) => {
-        const selected = btn.dataset.tf === tf;
+        const selected = btn.dataset.tf === activeTimeframe;
         btn.className = selected
-          ? "tf-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition"
+          ? "tf-btn px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/35 font-bold transition"
           : "tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+      });
+
+      document.querySelectorAll(".chart-mode-btn").forEach((btn) => {
+        const selected = btn.dataset.mode === activeChartMode;
+        btn.className = selected
+          ? "chart-mode-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition"
+          : "chart-mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
       });
     }
 
     document.querySelectorAll(".tf-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        setActiveTimeframeButton(btn.dataset.tf);
+        activeTimeframe = btn.dataset.tf;
+        syncChartControlsUI();
         const hist = await fetchHistoricalSeries(activeStock, activeTimeframe, activePrice);
-        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe);
+        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
       });
     });
+
+    document.querySelectorAll(".chart-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        activeChartMode = btn.dataset.mode;
+        syncChartControlsUI();
+        const hist = await fetchHistoricalSeries(activeStock, activeTimeframe, activePrice);
+        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
+      });
+    });
+
+    function fmtCompactUsd(rawMillionsOrUnits) {
+      const num = Number(rawMillionsOrUnits);
+      if (!Number.isFinite(num) || num <= 0) return "N/A";
+      const usd = num < 1e7 ? num * 1e6 : num;
+      if (usd >= 1e12) return `$${(usd / 1e12).toFixed(2)}T`;
+      if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
+      if (usd >= 1e6) return `$${(usd / 1e6).toFixed(2)}M`;
+      return `$${usd.toLocaleString()}`;
+    }
+
+    function fmtNumOrNA(val, decimals = 2, prefix = "", suffix = "") {
+      const n = Number(val);
+      if (val === null || val === undefined || val === "" || !Number.isFinite(n)) return "N/A";
+      return `${prefix}${n.toFixed(decimals)}${suffix}`;
+    }
+
+    function populateKeyStatistics(quoteObj, metricObj, hasLiveData) {
+      const m = metricObj || {};
+      const q = quoteObj || {};
+      const statusEl = document.getElementById("stats-live-status");
+      statusEl.textContent = hasLiveData ? "Status: Worker Data" : "Status: N/A (No Data)";
+
+      const prevClose = typeof q.pc === "number" && q.pc > 0 ? `$${q.pc.toFixed(2)}` : "N/A";
+      const openVal = typeof q.o === "number" && q.o > 0 ? `$${q.o.toFixed(2)}` : "N/A";
+      const dayRange = (typeof q.l === "number" && typeof q.h === "number" && q.l > 0 && q.h > 0)
+        ? `$${q.l.toFixed(2)} - $${q.h.toFixed(2)}`
+        : "N/A";
+
+      const w52High = m["52WeekHigh"];
+      const w52Low = m["52WeekLow"];
+      const w52Range = (typeof w52High === "number" && typeof w52Low === "number" && w52High > 0 && w52Low > 0)
+        ? `$${w52Low.toFixed(2)} - $${w52High.toFixed(2)}`
+        : "N/A";
+
+      const ret1Y = typeof m["52WeekPriceReturnDaily"] === "number"
+        ? `${m["52WeekPriceReturnDaily"] >= 0 ? "+" : ""}${m["52WeekPriceReturnDaily"].toFixed(2)}%`
+        : "N/A";
+
+      document.getElementById("st-prev-close").textContent = prevClose;
+      document.getElementById("st-open").textContent = openVal;
+      document.getElementById("st-day-range").textContent = dayRange;
+      document.getElementById("st-52w-range").textContent = w52Range;
+      document.getElementById("st-1y-chg").textContent = ret1Y;
+      document.getElementById("st-beta").textContent = fmtNumOrNA(m.beta, 2);
+
+      document.getElementById("st-mcap").textContent = fmtCompactUsd(m.marketCapitalization);
+      document.getElementById("st-rev").textContent = fmtCompactUsd(m.revenueTTM);
+      document.getElementById("st-netinc").textContent = fmtCompactUsd(m.netIncomeEmployeeTTM ?? m.netIncomeTTM);
+      document.getElementById("st-eps").textContent = typeof m.epsTTM === "number" ? `$${m.epsTTM.toFixed(2)}` : "N/A";
+
+      const divYield = typeof m.dividendYieldIndicatedAnnual === "number"
+        ? `${m.dividendYieldIndicatedAnnual.toFixed(2)}%`
+        : (typeof m.currentDividendYieldTTM === "number" ? `${m.currentDividendYieldTTM.toFixed(2)}%` : "N/A");
+      document.getElementById("st-div-yield").textContent = divYield;
+      document.getElementById("st-rsi").textContent = fmtNumOrNA(m.rsi14 ?? m.rsi, 2);
+
+      const peVal = typeof m.peBasicExclExtraTTM === "number" ? `${m.peBasicExclExtraTTM.toFixed(1)}x` : "N/A";
+      const pbVal = typeof m.pbAnnual === "number" ? `${m.pbAnnual.toFixed(2)}x` : (typeof m.pbQuarterly === "number" ? `${m.pbQuarterly.toFixed(2)}x` : "N/A");
+      const roeVal = typeof m.roeTTM === "number" ? `${m.roeTTM.toFixed(1)}%` : "N/A";
+      const roaVal = typeof m.roaTTM === "number" ? `${m.roaTTM.toFixed(1)}%` : "N/A";
+      const gmVal = typeof m.grossMarginTTM === "number" ? `${m.grossMarginTTM.toFixed(1)}%` : "N/A";
+      const deVal = typeof m["totalDebt/totalEquityQuarterly"] === "number"
+        ? m["totalDebt/totalEquityQuarterly"].toFixed(2)
+        : (typeof m["totalDebt/totalEquityAnnual"] === "number" ? m["totalDebt/totalEquityAnnual"].toFixed(2) : "N/A");
+
+      document.getElementById("st-pe").textContent = peVal;
+      document.getElementById("st-pb").textContent = pbVal;
+      document.getElementById("st-roe").textContent = roeVal;
+      document.getElementById("st-roa").textContent = roaVal;
+      document.getElementById("st-gm").textContent = gmVal;
+      document.getElementById("st-de").textContent = deVal;
+    }
 
     function getLevelMeta(level) {
       const lv = Number(level) || 1;
@@ -1697,7 +2133,12 @@
       if (e.target.id === "briefing-backdrop") closeBriefingDrawer();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && activeBriefContext) closeBriefingDrawer();
+      if (e.key === "Escape") {
+        if (activeBriefContext) closeBriefingDrawer();
+        if (!document.getElementById("company-history-backdrop").classList.contains("hidden")) {
+          closeCompanyHistoryDrawer();
+        }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         const navInp = document.getElementById("nav-ticker-input");
@@ -2066,7 +2507,7 @@
       activeStock = sym;
       loadStockNotes(sym);
       syncCurrentStockWlButton(sym);
-      setActiveTimeframeButton(activeTimeframe);
+      syncChartControlsUI();
 
       const info = getStockMeta(sym);
       document.getElementById("stock-symbol").textContent = info.symbol;
@@ -2076,33 +2517,41 @@
       document.getElementById("c-founders").textContent = info.founders;
       document.getElementById("c-leaders").textContent = info.leaders;
       document.getElementById("c-history").textContent = info.history;
+      document.getElementById("c-ecosystem-preview").textContent = info.ecosystem || "N/A";
+      const firstSrc = Array.isArray(info.sources) && info.sources[0] ? info.sources[0].label : "สรุปประวัติและข้อมูลบริษัท";
+      document.getElementById("c-source-preview").textContent = `แหล่งที่มา: ${firstSrc}`;
 
       const logoWrap = document.getElementById("stock-logo-wrap");
       if (logoWrap) {
         logoWrap.innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-11 h-11 rounded-xl");
       }
 
-      let price = 0, chg = 0, pe = 0, eps = 0, roe = "0.0%", de = "0.00";
+      let price = 0, chg = 0, pe = 0, eps = 0, roe = "N/A", de = "N/A";
       let srcLabel = "ค่าตั้งต้น: 0";
+      let qJson = null, mJson = null, hasLive = false;
 
       try {
         const [qRes, mRes] = await Promise.all([
           fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(sym)}`),
           fetch(`${WORKER_URL}/?action=metrics&symbol=${encodeURIComponent(sym)}`)
         ]);
-        const q = await qRes.json();
-        const m = await mRes.json();
+        qJson = await qRes.json();
+        mJson = await mRes.json();
 
-        if (q && typeof q.c === "number" && q.c > 0) {
-          price = q.c;
-          if (typeof q.dp === "number") chg = q.dp;
-          srcLabel = `ราคาสดผ่าน Worker (${sym})`;
+        if (qJson && typeof qJson.c === "number" && qJson.c > 0) {
+          price = qJson.c;
+          hasLive = true;
+          if (typeof qJson.dp === "number") chg = qJson.dp;
+          srcLabel = `ราคาจาก Worker (${sym})`;
         }
-        if (m && m.metric) {
-          if (typeof m.metric.peBasicExclExtraTTM === "number") pe = m.metric.peBasicExclExtraTTM.toFixed(1);
-          if (typeof m.metric.epsTTM === "number") eps = m.metric.epsTTM;
-          if (typeof m.metric.roeTTM === "number") roe = `${m.metric.roeTTM.toFixed(1)}%`;
-          if (typeof m.metric["totalDebt/totalEquityQuarterly"] === "number") de = m.metric["totalDebt/totalEquityQuarterly"].toFixed(2);
+        if (mJson && mJson.metric) {
+          hasLive = true;
+          if (typeof mJson.metric.peBasicExclExtraTTM === "number") pe = mJson.metric.peBasicExclExtraTTM.toFixed(1);
+          if (typeof mJson.metric.epsTTM === "number") eps = mJson.metric.epsTTM;
+          if (typeof mJson.metric.roeTTM === "number") roe = `${mJson.metric.roeTTM.toFixed(1)}%`;
+          if (typeof mJson.metric["totalDebt/totalEquityQuarterly"] === "number") {
+            de = mJson.metric["totalDebt/totalEquityQuarterly"].toFixed(2);
+          }
         }
       } catch (_) {}
 
@@ -2113,17 +2562,19 @@
       chgEl.textContent = `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`;
       chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md ${chgNum > 0 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : chgNum < 0 ? "bg-rose-500/15 text-rose-400 border border-rose-500/25" : "bg-slate-800/80 text-slate-300"}`;
 
-      document.getElementById("k-pe").textContent = Number(pe) > 0 ? `${pe}x` : "0.0x";
-      document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "$0.00";
+      document.getElementById("k-pe").textContent = Number(pe) > 0 ? `${pe}x` : "N/A";
+      document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "N/A";
       document.getElementById("k-roe").textContent = roe;
       document.getElementById("k-de").textContent = de;
       document.getElementById("stock-source-label").textContent = srcLabel;
+
+      populateKeyStatistics(qJson, mJson?.metric, hasLive);
 
       applySavedCalcInputs(sym, eps, activePrice);
       recomputeCalculators(false);
 
       const hist = await fetchHistoricalSeries(sym, activeTimeframe, activePrice);
-      renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe);
+      renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
     }
 
     function recomputeCalculators(shouldPersist = true) {
@@ -2275,7 +2726,7 @@
           return item;
         }));
         drawCards(updated);
-        badge.textContent = "ราคาสดผ่าน Worker";
+        badge.textContent = "ข้อมูลผ่าน Worker";
       } catch (_) {
         badge.textContent = "ค่าตั้งต้น 0";
       }
