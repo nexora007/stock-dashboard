@@ -1480,43 +1480,6 @@ function timeframeToUnixRange(tf) {
       return null;
     }
 
-function applyLatestPriceToSeries(points, latestPrice, tf = "1M") {
-      const price = Number(latestPrice);
-      if (!Array.isArray(points) || points.length === 0 || !Number.isFinite(price) || price <= 0) {
-        return points;
-      }
-
-      const cloned = points.map((p) => ({ ...p }));
-      const lastIdx = cloned.length - 1;
-      const lastPt = cloned[lastIdx];
-      const nowSec = Math.floor(Date.now() / 1000);
-      const lastTime = Number(lastPt.time) || nowSec;
-
-      const updatedLast = {
-        ...lastPt,
-        time: Math.max(lastTime, nowSec),
-        high: Math.max(Number(lastPt.high ?? lastPt.close ?? price), price),
-        low: Math.min(Number(lastPt.low ?? lastPt.close ?? price), price),
-        close: price,
-        value: price
-      };
-
-      if (tf === "1D" && nowSec > lastTime + 60) {
-        cloned.push({
-          time: nowSec,
-          open: Number(lastPt.close ?? price),
-          high: Math.max(Number(lastPt.close ?? price), price),
-          low: Math.min(Number(lastPt.close ?? price), price),
-          close: price,
-          value: price
-        });
-      } else {
-        cloned[lastIdx] = updatedLast;
-      }
-
-      return cloned;
-    }
-
     async function fetchHistoricalSeries(symbol, tf, latestPrice) {
       const { from, to, resolution, interval, range } = timeframeToUnixRange(tf);
       const qs = `symbol=${encodeURIComponent(symbol)}&tf=${encodeURIComponent(tf)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}&from=${from}&to=${to}&resolution=${resolution}`;
@@ -1532,10 +1495,7 @@ function applyLatestPriceToSeries(points, latestPrice, tf = "1M") {
           const json = await res.json();
           const series = normalizeOhlcPayload(json);
           if (series && series.length >= 2) {
-            return {
-              points: applyLatestPriceToSeries(series, latestPrice, tf),
-              isRealHistory: true
-            };
+            return { points: series, isRealHistory: true };
           }
         } catch (_) {}
       }
@@ -1551,15 +1511,61 @@ function applyLatestPriceToSeries(points, latestPrice, tf = "1M") {
       };
     }
 
-    function renderPriceChart(points, isRealHistory = false, tf = "1M", mode = "area", latestPrice = null) {
+    function ensureLightweightChart() {
+      const container = document.getElementById("priceChartContainer");
+      if (!container || typeof LightweightCharts === "undefined") return null;
+
+      if (!lwChart) {
+        lwChart = LightweightCharts.createChart(container, {
+          width: container.clientWidth || 600,
+          height: container.clientHeight || 250,
+          layout: {
+            background: { type: "solid", color: "transparent" },
+            textColor: "#94a3b8",
+            fontFamily: "'JetBrains Mono', 'Inter', monospace",
+            fontSize: 11
+          },
+          grid: {
+            vertLines: { color: "rgba(148, 163, 184, 0.07)" },
+            horzLines: { color: "rgba(148, 163, 184, 0.08)" }
+          },
+          rightPriceScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)"
+          },
+          timeScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)",
+            timeVisible: true,
+            secondsVisible: false
+          },
+          crosshair: {
+            vertLine: { color: "rgba(56, 189, 248, 0.45)", style: 1 },
+            horzLine: { color: "rgba(56, 189, 248, 0.45)", style: 1 }
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (lwChart && container.clientWidth > 0) {
+            lwChart.applyOptions({ width: container.clientWidth });
+          }
+        });
+      } else if (container.clientWidth > 0) {
+        lwChart.applyOptions({ width: container.clientWidth });
+      }
+
+      if (lwSeries) {
+        try { lwChart.removeSeries(lwSeries); } catch (_) {}
+        lwSeries = null;
+      }
+
+      return lwChart;
+    }
+
+    function renderPriceChart(points, isRealHistory = false, tf = "1M", mode = "area") {
       const chart = ensureLightweightChart();
       const firstPt = points[0] || { close: 0, value: 0 };
       const lastPt = points[points.length - 1] || { close: 0, value: 0 };
       const startPrice = Number(firstPt.open ?? firstPt.close ?? firstPt.value ?? 0);
-      const parsedLatest = Number(latestPrice);
-      const endPrice = Number.isFinite(parsedLatest) && parsedLatest > 0
-        ? parsedLatest
-        : Number(lastPt.close ?? lastPt.value ?? 0);
+      const endPrice = Number(lastPt.close ?? lastPt.value ?? 0);
 
       const deltaPct = startPrice > 0 ? ((endPrice - startPrice) / startPrice) * 100 : 0;
       const isPositive = deltaPct >= 0;
@@ -1570,7 +1576,7 @@ function applyLatestPriceToSeries(points, latestPrice, tf = "1M") {
 
       if (isRealHistory) {
         captionEl.textContent = `ข้อมูลย้อนหลังช่วง ${tf} (${points.length} จุดข้อมูล)`;
-        periodChgEl.innerHTML = `ช่วง ${tf} → ปัจจุบัน: <span class="${isPositive ? "text-emerald-400" : "text-rose-400"}">${isPositive ? "+" : ""}${deltaPct.toFixed(2)}%</span>`;
+        periodChgEl.innerHTML = `ช่วง ${tf} → ปัจจุบัน: <span class="${isPositive ? "text-emerald-400" : "text-rose-400"} font-bold">${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}%</span>`;
       } else {
         captionEl.textContent = endPrice > 0
           ? `แสดงราคาล่าสุด $${endPrice.toFixed(2)} (รอ endpoint ราคาย้อนหลังใน Worker)`
