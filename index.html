@@ -10,39 +10,84 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-base: #0b111e;
+      --bg-elevated: rgba(17, 26, 46, 0.72);
+      --bg-card-solid: #111a2e;
+      --bg-input: rgba(9, 15, 28, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.28);
+    }
+
     body {
       font-family: 'IBM Plex Sans Thai', 'Inter', sans-serif;
-      background-color: #080c14;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 800px 420px at 12% 0%, rgba(56, 189, 248, 0.09), transparent 70%),
+        radial-gradient(ellipse 700px 380px at 88% 12%, rgba(45, 212, 191, 0.07), transparent 72%),
+        radial-gradient(ellipse 650px 420px at 50% 100%, rgba(59, 130, 246, 0.06), transparent 75%);
       color: #e2e8f0;
+      overflow-x: hidden;
     }
+
     .font-num {
       font-family: 'JetBrains Mono', 'Inter', monospace;
       font-variant-numeric: tabular-nums;
     }
+
+    .glass-panel {
+      background: var(--bg-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px -16px rgba(2, 6, 23, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .glass-panel-accent {
+      background: linear-gradient(155deg, rgba(20, 31, 56, 0.78) 0%, rgba(13, 20, 36, 0.76) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 16px 40px -18px rgba(14, 165, 233, 0.22), inset 0 1px 0 0 rgba(125, 211, 252, 0.08);
+    }
+
+    .ambient-orb {
+      pointer-events: none;
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      z-index: 0;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-[#080c14] text-slate-200 min-h-screen flex flex-col selection:bg-sky-500/25 selection:text-sky-200">
+<body class="text-slate-200 min-h-screen flex flex-col relative selection:bg-sky-500/25 selection:text-sky-200">
+
+  <!-- Soft Ambient Glows (สบายตา ไม่รบกวนการอ่าน) -->
+  <div class="ambient-orb w-96 h-96 bg-sky-500/10 -top-24 -left-24"></div>
+  <div class="ambient-orb w-80 h-80 bg-teal-400/10 top-1/3 -right-24"></div>
+  <div class="ambient-orb w-96 h-80 bg-indigo-500/10 bottom-0 left-1/3"></div>
 
   <!-- GLOBAL TOP NAVIGATION BAR -->
-  <header id="app-header" class="bg-[#0c111b]/95 backdrop-blur border-b border-slate-800/80 sticky top-0 z-40">
+  <header id="app-header" class="bg-[#0e1627]/80 backdrop-blur-md border-b border-slate-700/40 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 md:px-6 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4 md:gap-6 min-w-0">
         <a href="#gate" class="flex items-center gap-2.5 shrink-0 group">
-          <span class="w-7 h-7 rounded-md bg-sky-400 text-slate-950 font-extrabold text-xs flex items-center justify-center">
+          <span class="w-7 h-7 rounded-md bg-sky-400 text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-sm shadow-sky-400/30">
             NX
           </span>
           <div class="leading-tight">
             <span class="font-extrabold text-base tracking-tight text-white group-hover:text-sky-400 transition">NEXORA</span>
-            <span class="text-[10px] text-slate-500 block -mt-0.5 hidden sm:block">ทำไว้ใช้เอง</span>
+            <span class="text-[10px] text-slate-400 block -mt-0.5 hidden sm:block">Equity & Event Workspace</span>
           </div>
         </a>
 
         <!-- Global Quick Search (Ctrl+K) -->
         <div class="relative hidden lg:block w-64" id="nav-search-box">
-          <div class="flex items-center gap-2 bg-[#080c14] border border-slate-800 focus-within:border-sky-500/70 rounded-lg px-3 py-1.5 text-xs transition">
-            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex items-center gap-2 bg-[var(--bg-input)] border border-slate-700/60 focus-within:border-sky-400/80 rounded-lg px-3 py-1.5 text-xs transition">
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
             <input id="nav-ticker-input" type="text" placeholder="ค้นหาหุ้น (Ctrl+K)..." autocomplete="off"
@@ -50,7 +95,7 @@
             <span class="font-num text-[10px] text-slate-500">⌘K</span>
           </div>
           <div id="nav-suggestions"
-            class="hidden absolute left-0 right-0 mt-1.5 bg-[#101622] border border-slate-700/80 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 divide-y divide-slate-800/80">
+            class="hidden absolute left-0 right-0 mt-1.5 glass-panel border-slate-700/80 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 divide-y divide-slate-800/80">
           </div>
         </div>
 
@@ -68,12 +113,12 @@
       </div>
 
       <div class="flex items-center gap-2.5 text-xs shrink-0">
-        <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#080c14] border border-slate-800 text-slate-400">
+        <span id="header-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">
           <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="header-sync-dot"></span>
           <span id="header-sync-code-text">ยังไม่ตั้งรหัสซิงก์</span>
         </span>
         <a href="#stock"
-          class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-3.5 py-1.5 rounded-lg transition">
+          class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-3.5 py-1.5 rounded-lg transition shadow-sm shadow-sky-500/20">
           เปิดหน้าหุ้น
         </a>
       </div>
@@ -81,68 +126,68 @@
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 w-full">
+  <main class="flex-1 w-full relative z-10">
 
     <!-- VIEW 1: LANDING / QUICK LAUNCH -->
-    <section id="view-gate" class="view-section min-h-[calc(100vh-7.5rem)] flex items-center py-10 md:py-16 border-b border-slate-800/70">
+    <section id="view-gate" class="view-section min-h-[calc(100vh-7.5rem)] flex items-center py-10 md:py-16 border-b border-slate-800/60">
       <div class="max-w-7xl mx-auto px-4 md:px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
         <!-- Left Hero Copy -->
         <div class="lg:col-span-7 space-y-5">
-          <div class="text-xs font-semibold tracking-wide text-sky-400 uppercase">
-            NEXORA • PERSONAL EQUITY LOG
+          <div class="text-xs font-semibold tracking-wider text-sky-400 uppercase">
+            NEXORA • PERSONAL EQUITY & EVENT WORKSPACE
           </div>
 
           <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-white tracking-tight leading-[1.14]">
-            จดการบ้านหุ้น<br />
-            <span class="text-sky-400">ตามข่าวและจังหวะที่ดูอยู่</span>
+            วิเคราะห์หุ้น จดมุมมอง<br />
+            <span class="text-sky-400">และติดตามปฏิทินข่าวในที่เดียว</span>
           </h1>
 
-          <p class="text-sm md:text-base text-slate-400 max-w-xl leading-relaxed">
-            ที่รวมตัวเลขคำนวณมูลค่า ขนาดไม้ แผน DCA โน้ตแยกตามหุ้น และปฏิทินข่าว/กำหนดการแบบไม่รก ใช้รหัสเดียวซิงก์ข้อมูลระหว่างคอมกับมือถือได้
+          <p class="text-sm md:text-base text-slate-300/90 max-w-xl leading-relaxed">
+            ศูนย์รวมข้อมูลหุ้น กราฟราคา เครื่องมือคำนวณมูลค่า ขนาดความเสี่ยง แผน DCA โน้ตการบ้านแยกตามหุ้น และปฏิทินข่าว/กำหนดการ พร้อมซิงก์ข้อมูลข้ามอุปกรณ์ด้วยรหัสเดียว
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#stock"
-              class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-lg transition">
+              class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm px-5 py-2.5 rounded-lg transition shadow-md shadow-sky-500/20">
               เข้าหน้าวิเคราะห์หุ้น →
             </a>
             <a href="#watchlist"
-              class="bg-[#101622] hover:bg-slate-800/80 border border-slate-700/80 text-slate-200 font-semibold text-sm px-5 py-2.5 rounded-lg transition">
+              class="glass-panel hover:border-sky-400/40 text-slate-200 font-semibold text-sm px-5 py-2.5 rounded-lg transition">
               เปิด Watchlist & ปฏิทิน
             </a>
           </div>
 
-          <!-- Compact Feature Strip (not heavy boxed cards) -->
+          <!-- Compact Feature Strip -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 border-t border-slate-800/80 max-w-xl text-xs">
-            <div>
-              <div class="font-bold text-slate-200">Valuation & Position</div>
-              <div class="text-slate-500 mt-0.5">คำนวณ Fair Value, MOS, PEG และขนาดความเสี่ยง</div>
+            <div class="glass-panel rounded-xl p-3">
+              <div class="font-bold text-slate-100">Valuation & Position</div>
+              <div class="text-slate-400 mt-0.5">คำนวณ Fair Value, MOS, PEG และขนาดความเสี่ยง</div>
             </div>
-            <div>
-              <div class="font-bold text-slate-200">News & Starred Log</div>
-              <div class="text-slate-500 mt-0.5">แยกข่าวรายวันกับคลังดาวที่เก็บไว้อ่านซ้ำ</div>
+            <div class="glass-panel rounded-xl p-3">
+              <div class="font-bold text-slate-100">News & Starred Log</div>
+              <div class="text-slate-400 mt-0.5">แยกข่าวรายวันกับคลังดาวที่เก็บไว้อ่านซ้ำ</div>
             </div>
-            <div>
-              <div class="font-bold text-slate-200">Cross-Device Sync</div>
-              <div class="text-slate-500 mt-0.5">รหัสเดียวดึง/อัปโหลดข้อมูลทั้งชุดได้ทันที</div>
+            <div class="glass-panel rounded-xl p-3">
+              <div class="font-bold text-slate-100">Cross-Device Sync</div>
+              <div class="text-slate-400 mt-0.5">รหัสเดียวดึง/อัปโหลดข้อมูลทั้งชุดได้ทันที</div>
             </div>
           </div>
         </div>
 
         <!-- Right Panel: Quick Stock Picker + Workspace Sync -->
         <div class="lg:col-span-5">
-          <div class="bg-[#101622] border border-slate-800 rounded-2xl p-6 space-y-6">
+          <div class="glass-panel-accent rounded-2xl p-6 space-y-6">
             <!-- Quick Stock Search -->
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-white">เลือกหุ้นที่กำลังดู</h2>
-                <span class="text-[11px] text-slate-500">US / Global</span>
+                <h2 class="text-sm font-bold text-white">เลือกหุ้นที่ต้องการวิเคราะห์</h2>
+                <span class="text-[11px] text-slate-400">US / Global</span>
               </div>
 
               <div class="relative" id="gate-search-box">
-                <div class="flex items-center gap-2 bg-[#080c14] border border-slate-700/90 focus-within:border-sky-400 rounded-lg px-3.5 py-2 transition">
-                  <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="flex items-center gap-2 bg-[var(--bg-input)] border border-slate-700/70 focus-within:border-sky-400 rounded-lg px-3.5 py-2 transition">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                   </svg>
                   <input id="gate-ticker-input" type="text" placeholder="เช่น NVDA, MU, AAPL, TSM..." autocomplete="off"
@@ -154,7 +199,7 @@
                 </div>
 
                 <div id="gate-suggestions"
-                  class="hidden absolute left-0 right-0 mt-1.5 bg-[#101622] border border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-800/80">
+                  class="hidden absolute left-0 right-0 mt-1.5 glass-panel border-slate-700 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-800/80">
                 </div>
               </div>
 
@@ -162,33 +207,33 @@
             </div>
 
             <!-- Cross-Device Full Workspace Sync Box -->
-            <div class="pt-5 border-t border-slate-800 space-y-3">
+            <div class="pt-5 border-t border-slate-700/50 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <h3 class="text-sm font-bold text-white">รหัสซิงก์ข้อมูล (คอม ↔ มือถือ)</h3>
-                  <p class="text-[11px] text-slate-500">ซิงก์ Watchlist, ปฏิทิน, คลังดาว, โน้ต และตัวเลขคำนวณ</p>
+                  <p class="text-[11px] text-slate-400">ซิงก์ Watchlist, ปฏิทิน, คลังดาว, โน้ต และตัวเลขคำนวณ</p>
                 </div>
-                <span id="gate-sync-badge" class="text-[11px] px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                <span id="gate-sync-badge" class="text-[11px] px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/70">
                   ยังไม่ตั้งรหัส
                 </span>
               </div>
 
               <div class="space-y-2.5 text-xs">
                 <input id="gate-sync-code-input" type="text" placeholder="ตั้งรหัส เช่น potter-web-01"
-                  class="w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none" />
+                  class="w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-3.5 py-2 text-white placeholder-slate-500 focus:outline-none" />
 
                 <div class="grid grid-cols-2 gap-2">
                   <button id="gate-sync-pull-btn" type="button"
-                    class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 px-3 rounded-lg transition">
+                    class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold py-2 px-3 rounded-lg transition">
                     ↓ ดึงข้อมูล
                   </button>
                   <button id="gate-sync-push-btn" type="button"
-                    class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold py-2 px-3 rounded-lg transition">
+                    class="bg-slate-800/85 hover:bg-slate-700/80 border border-slate-600/60 text-slate-100 font-semibold py-2 px-3 rounded-lg transition">
                     ↑ อัปโหลดขึ้นรหัสนี้
                   </button>
                 </div>
 
-                <label class="inline-flex items-center gap-2 text-slate-400 cursor-pointer select-none pt-0.5">
+                <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer select-none pt-0.5">
                   <input id="gate-sync-auto-toggle" type="checkbox" class="rounded accent-sky-400" />
                   <span>ซิงก์อัตโนมัติเมื่อมีการแก้ไข</span>
                 </label>
@@ -203,37 +248,37 @@
     <!-- VIEW 2: STOCK ANALYSIS WORKSPACE -->
     <section id="view-stock" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
       <!-- Stock Header -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="glass-panel-accent rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div id="stock-logo-wrap" class="w-10 h-10 rounded-lg bg-[#080c14] border border-slate-800 flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div id="stock-logo-wrap" class="w-11 h-11 rounded-xl bg-[var(--bg-input)] border border-slate-700/70 flex items-center justify-center overflow-hidden shrink-0"></div>
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
               <h2 id="stock-name" class="text-lg md:text-xl font-bold text-white">NVIDIA Corporation</h2>
-              <span id="stock-symbol" class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/25">NVDA</span>
-              <span id="stock-sector" class="text-xs text-slate-400">Semiconductors</span>
+              <span id="stock-symbol" class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">NVDA</span>
+              <span id="stock-sector" class="text-xs text-slate-300/80">Semiconductors</span>
             </div>
-            <div class="text-xs text-slate-500 mt-1" id="stock-source-label">กำลังโหลดข้อมูล...</div>
+            <div class="text-xs text-slate-400 mt-1" id="stock-source-label">กำลังโหลดข้อมูล...</div>
           </div>
         </div>
 
         <div class="flex items-center gap-4 flex-wrap">
           <div class="text-right">
-            <div class="text-[11px] text-slate-500">ราคาล่าสุด</div>
+            <div class="text-[11px] text-slate-400">ราคาล่าสุด</div>
             <div id="stock-price" class="font-num text-2xl md:text-3xl font-bold text-white">$0.00</div>
           </div>
-          <span id="stock-change" class="font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">0.00%</span>
+          <span id="stock-change" class="font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300">0.00%</span>
           <button id="toggle-current-wl-btn" type="button"
-            class="text-xs px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-medium transition">
+            class="text-xs px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 font-medium transition">
             + ใน Watchlist
           </button>
-          <a href="#gate" class="text-xs px-3 py-2 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition">
+          <a href="#gate" class="text-xs px-3 py-2 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800/80 border border-slate-700/70 text-slate-200 transition">
             เปลี่ยนหุ้น
           </a>
         </div>
       </div>
 
-      <!-- Key Ratios: Clean single strip with dividers -->
-      <div class="bg-[#101622] border border-slate-800 rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+      <!-- Key Ratios: Glass strip with subtle dividers -->
+      <div class="glass-panel rounded-xl grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-700/50">
         <div class="p-4">
           <div class="text-xs text-slate-400">P/E Ratio (TTM)</div>
           <div id="k-pe" class="font-num text-xl font-bold text-white mt-1">0.0x</div>
@@ -254,94 +299,112 @@
 
       <!-- Chart + Company Info -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 bg-[#101622] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-3">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h3 class="text-sm font-semibold text-white">กราฟแนวโน้มราคา (Price Trend)</h3>
-              <span class="text-[11px] text-slate-500">ตั้งต้นเป็น 0 จนกว่าจะมีข้อมูล</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-semibold text-white">กราฟแนวโน้มราคา (Price Chart)</h3>
+                <p id="chart-status-caption" class="text-[11px] text-slate-400 mt-0.5">กำลังดึงข้อมูลราคาย้อนหลัง...</p>
+              </div>
+
+              <!-- Timeframe Switcher -->
+              <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-lg p-0.5 text-[11px] font-num">
+                <button type="button" data-tf="1D" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1D</button>
+                <button type="button" data-tf="1W" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">1W</button>
+                <button type="button" data-tf="1M" class="tf-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition">1M</button>
+                <button type="button" data-tf="3M" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">3M</button>
+                <button type="button" data-tf="YTD" class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">YTD</button>
+              </div>
             </div>
-            <canvas id="priceChart" height="210"></canvas>
+
+            <div class="relative h-[230px]">
+              <canvas id="priceChart"></canvas>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-3">* ไม่ใส่ตัวเลขราคาสมมติย้อนหลัง เพื่อไม่ให้ปนกับข้อมูลจริง</p>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800/70">
+            <span id="chart-range-delta" class="font-num">ช่วงเวลา: 1M</span>
+            <span>ดึงข้อมูลผ่าน Cloudflare Worker (ไม่มีการปั้นราคาสมมติ)</span>
+          </div>
         </div>
 
-        <div class="lg:col-span-6 bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-700/50 pb-3">
             <h3 class="text-sm font-semibold text-white">ข้อมูลบริษัท</h3>
-            <span id="c-founded-pill" class="font-num text-xs px-2.5 py-0.5 rounded bg-[#080c14] border border-slate-800 text-slate-400">-</span>
+            <span id="c-founded-pill" class="font-num text-xs px-2.5 py-0.5 rounded bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">-</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="bg-[#080c14] border border-slate-800/80 rounded-xl p-3">
-              <div class="text-slate-500">ผู้ร่วมก่อตั้ง</div>
-              <div id="c-founders" class="font-semibold text-slate-200 mt-1">-</div>
+            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
+              <div class="text-slate-400">ผู้ร่วมก่อตั้ง</div>
+              <div id="c-founders" class="font-semibold text-slate-100 mt-1">-</div>
             </div>
-            <div class="bg-[#080c14] border border-slate-800/80 rounded-xl p-3">
-              <div class="text-slate-500">ผู้นำ / CEO</div>
+            <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3">
+              <div class="text-slate-400">ผู้นำ / CEO</div>
               <div id="c-leaders" class="font-semibold text-sky-400 mt-1">-</div>
             </div>
           </div>
 
-          <div class="bg-[#080c14] border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-            <div class="text-xs font-medium text-slate-300">ทำเงินจากอะไร / ภาพรวมธุรกิจ</div>
+          <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-medium text-slate-200">โมเดลรายได้และภาพรวมธุรกิจ</div>
             <p id="c-history" class="text-xs text-slate-400 leading-relaxed">-</p>
           </div>
         </div>
       </div>
 
-      <!-- CALCULATORS -->
+      <!-- CALCULATORS (Subtle Glassmorphism) -->
       <div class="space-y-3">
         <div>
-          <h3 class="text-base font-bold text-white">ตารางคำนวณมูลค่า ขนาดไม้ และ DCA</h3>
-          <p class="text-xs text-slate-500">แก้ตัวเลขตามมุมมองตัวเองได้เลย ระบบจำค่าแยกตามหุ้น</p>
+          <h3 class="text-base font-bold text-white">ชุดเครื่องมือคำนวณมูลค่า ขนาดความเสี่ยง และ DCA</h3>
+          <p class="text-xs text-slate-400">ปรับสมมติฐานตามมุมมองของคุณได้เลย ระบบบันทึกรายหุ้นให้อัตโนมัติ</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <!-- Calc 1 -->
-          <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
               1. มูลค่าเหมาะสม & สมมติฐาน
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div>
-                <label class="text-slate-400 block mb-1">EPS คาดการณ์ ($)</label>
+                <label class="text-slate-300 block mb-1">EPS คาดการณ์ ($)</label>
                 <input id="calc-eps" type="number" step="0.01" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">P/E เป้าหมาย (เท่า)</label>
+                <label class="text-slate-300 block mb-1">P/E เป้าหมาย (เท่า)</label>
                 <input id="calc-pe" type="number" step="0.5" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">โตเฉลี่ย %/ปี (Growth)</label>
+                <label class="text-slate-300 block mb-1">โตเฉลี่ย %/ปี (Growth)</label>
                 <input id="calc-growth" type="number" step="1" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">Margin of Safety (%)</label>
+                <label class="text-slate-300 block mb-1">Margin of Safety (%)</label>
                 <input id="calc-mos" type="number" step="1" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="bg-[#080c14] border border-slate-800 rounded-xl p-2">
+              <div class="bg-[var(--bg-input)] border border-rose-500/25 rounded-xl p-2">
                 <div class="text-rose-400 font-medium">Bear (-25%)</div>
                 <div id="out-bear" class="font-num font-bold text-white mt-0.5">$0.00</div>
               </div>
-              <div class="bg-[#080c14] border border-sky-500/40 rounded-xl p-2">
+              <div class="bg-[var(--bg-input)] border border-sky-400/40 rounded-xl p-2">
                 <div class="text-sky-400 font-medium">Base Fair</div>
                 <div id="out-fair" class="font-num font-bold text-white mt-0.5">$0.00</div>
               </div>
-              <div class="bg-[#080c14] border border-slate-800 rounded-xl p-2">
+              <div class="bg-[var(--bg-input)] border border-emerald-500/25 rounded-xl p-2">
                 <div class="text-emerald-400 font-medium">Bull (+25%)</div>
                 <div id="out-bull" class="font-num font-bold text-white mt-0.5">$0.00</div>
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-800/80 text-xs space-y-1.5">
+            <div class="pt-2 border-t border-slate-700/50 text-xs space-y-1.5">
               <div class="flex justify-between">
                 <span class="text-slate-400">ราคาเผื่อ MOS:</span>
                 <span id="out-mos-price" class="font-num font-bold text-emerald-400">$0.00</span>
@@ -362,35 +425,35 @@
           </div>
 
           <!-- Calc 2 -->
-          <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
-              2. ขนาดไม้ & ความเสี่ยง (Position & R:R)
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
+              2. ขนาดตำแหน่ง & ความเสี่ยง (Position & R:R)
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 text-xs">
               <div>
-                <label class="text-slate-400 block mb-1">ขนาดพอร์ต (เงินทุน)</label>
+                <label class="text-slate-300 block mb-1">ขนาดพอร์ต (เงินทุน)</label>
                 <input id="pos-cap" type="number" step="100" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">ยอมรับความเสี่ยง/ไม้ (%)</label>
+                <label class="text-slate-300 block mb-1">ยอมรับความเสี่ยง/ไม้ (%)</label>
                 <input id="pos-risk" type="number" step="0.1" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">ราคาเข้าซื้อ (Entry)</label>
+                <label class="text-slate-300 block mb-1">ราคาเข้าซื้อ (Entry)</label>
                 <input id="pos-entry" type="number" step="0.01" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">จุดตัดขาดทุน (Stop Loss)</label>
+                <label class="text-slate-300 block mb-1">จุดตัดขาดทุน (Stop Loss)</label>
                 <input id="pos-stop" type="number" step="0.01" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2.5 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-800/80 text-xs space-y-2">
+            <div class="pt-2 border-t border-slate-700/50 text-xs space-y-2">
               <div class="flex justify-between">
                 <span class="text-slate-400">ขาดทุนสูงสุดที่รับได้/ไม้:</span>
                 <span id="out-max-loss" class="font-num font-bold text-rose-400">0</span>
@@ -411,30 +474,30 @@
           </div>
 
           <!-- Calc 3 -->
-          <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div class="text-sm font-bold text-sky-400 border-b border-slate-800 pb-2">
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="text-sm font-bold text-sky-400 border-b border-slate-700/50 pb-2">
               3. แผน DCA ทบต้น
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div>
-                <label class="text-slate-400 block mb-1">ออม/เดือน</label>
+                <label class="text-slate-300 block mb-1">ออม/เดือน</label>
                 <input id="dca-monthly" type="number" step="500" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">ระยะเวลา (ปี)</label>
+                <label class="text-slate-300 block mb-1">ระยะเวลา (ปี)</label>
                 <input id="dca-years" type="number" min="1" max="40" value="1"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
               <div>
-                <label class="text-slate-400 block mb-1">ผลตอบแทน %/ปี</label>
+                <label class="text-slate-300 block mb-1">ผลตอบแทน %/ปี</label>
                 <input id="dca-rate" type="number" step="0.5" value="0"
-                  class="calc-persist-input w-full bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
+                  class="calc-persist-input w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-2 py-1.5 font-num text-sm text-white focus:outline-none" />
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-800/80 text-xs space-y-2">
+            <div class="pt-2 border-t border-slate-700/50 text-xs space-y-2">
               <div class="flex justify-between">
                 <span class="text-slate-400">เงินต้นสะสมทั้งหมด:</span>
                 <span id="out-dca-principal" class="font-num font-semibold text-slate-200">0</span>
@@ -453,30 +516,30 @@
       </div>
 
       <!-- PERSONAL RESEARCH NOTES -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/50 pb-3">
           <div>
-            <h3 class="text-sm font-bold text-white">โน้ตหุ้น <span id="note-sym-label" class="font-num text-sky-400">NVDA</span></h3>
-            <p class="text-xs text-slate-500">เซฟอัตโนมัติในเครื่อง</p>
+            <h3 class="text-sm font-bold text-white">บันทึกการวิเคราะห์ <span id="note-sym-label" class="font-num text-sky-400">NVDA</span></h3>
+            <p class="text-xs text-slate-400">บันทึกอัตโนมัติในเครื่องและซิงก์ได้ตามรหัสโปรไฟล์</p>
           </div>
-          <span id="note-status-text" class="text-xs text-slate-500">พร้อมใช้งาน</span>
+          <span id="note-status-text" class="text-xs text-slate-400">พร้อมใช้งาน</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
-            <label class="text-slate-300 font-medium block mb-1">จุดเด่น / ความได้เปรียบ (Moat)</label>
-            <textarea id="n-moat" rows="3" placeholder="จดสิ่งที่ทำให้บริษัทนี้ได้เปรียบคู่แข่ง..."
-              class="w-full bg-[#080c14] border border-slate-800 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none"></textarea>
+            <label class="text-slate-200 font-medium block mb-1">จุดแข็ง / ความได้เปรียบเชิงแข่งขัน (Moat)</label>
+            <textarea id="n-moat" rows="3" placeholder="บันทึกจุดแข็งหรือความได้เปรียบของธุรกิจ..."
+              class="w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
           </div>
           <div>
-            <label class="text-slate-300 font-medium block mb-1">จุดที่ต้องระวัง / ความเสี่ยง</label>
-            <textarea id="n-risk" rows="3" placeholder="จดความเสี่ยงหรือจุดที่ทำให้มุมมองเปลี่ยน..."
-              class="w-full bg-[#080c14] border border-slate-800 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none"></textarea>
+            <label class="text-slate-200 font-medium block mb-1">ปัจจัยเสี่ยง / จุดที่ต้องติดตาม</label>
+            <textarea id="n-risk" rows="3" placeholder="บันทึกความเสี่ยงหรือสมมติฐานที่ต้องเฝ้าระวัง..."
+              class="w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
           </div>
           <div>
-            <label class="text-slate-300 font-medium block mb-1">แผนดูต่อ / จังหวะเข้า</label>
-            <textarea id="n-plan" rows="3" placeholder="จดแผนเข้าซื้อหรือรอดูงบ/ตัวเลขไหน..."
-              class="w-full bg-[#080c14] border border-slate-800 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none"></textarea>
+            <label class="text-slate-200 font-medium block mb-1">แผนการเข้าซื้อและเงื่อนไขติดตาม</label>
+            <textarea id="n-plan" rows="3" placeholder="บันทึกกรอบราคา แผนทยอยสะสม หรือ catalyst ที่รอ..."
+              class="w-full bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
           </div>
         </div>
       </div>
@@ -485,30 +548,30 @@
     <!-- VIEW 3: WATCHLIST & NEWS / EVENT CALENDAR -->
     <section id="view-watchlist" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
       <!-- Editable Watchlist Section -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
           <div>
-            <h2 class="text-lg font-bold text-white">Watchlist</h2>
-            <p class="text-xs text-slate-500">
-              กดที่หุ้นเพื่อเปิดหน้าวิเคราะห์ • เพิ่มหรือลบหุ้นได้ตามต้องการ
+            <h2 class="text-lg font-bold text-white">Watchlist หุ้นที่ติดตาม</h2>
+            <p class="text-xs text-slate-400">
+              คลิกที่หุ้นเพื่อเปิดหน้าวิเคราะห์ • เพิ่มหรือลบรายชื่อหุ้นได้ตามต้องการ
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span id="wl-count-badge" class="font-num text-xs px-2.5 py-1 rounded-md bg-[#080c14] border border-slate-800 text-slate-300">0 หุ้น</span>
-            <span id="wl-live-badge" class="text-xs px-2.5 py-1 rounded-md bg-[#080c14] border border-slate-800 text-sky-400">กำลังอัปเดตราคา...</span>
+            <span id="wl-count-badge" class="font-num text-xs px-2.5 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-200">0 หุ้น</span>
+            <span id="wl-live-badge" class="text-xs px-2.5 py-1 rounded-md bg-sky-500/10 border border-sky-400/25 text-sky-300">กำลังอัปเดตราคา...</span>
           </div>
         </div>
 
         <form id="add-watchlist-form" class="flex flex-wrap items-center gap-2 text-xs">
           <input id="wl-add-input" type="text" placeholder="เพิ่มตัวย่อ เช่น AMD, AVGO, KO, JPM..."
-            class="bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none uppercase w-60" />
+            class="bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none uppercase w-60" />
           <button type="submit"
             class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-3.5 py-2 rounded-lg transition">
             + เพิ่มหุ้น
           </button>
           <button id="reset-watchlist-btn" type="button"
-            class="bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-slate-300 px-3 py-2 rounded-lg transition">
-            รีเซ็ต
+            class="bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-slate-300 px-3 py-2 rounded-lg transition">
+            รีเซ็ตค่าเริ่มต้น
           </button>
         </form>
 
@@ -516,31 +579,31 @@
       </div>
 
       <!-- FULL WORKSPACE CROSS-DEVICE SYNC BAR -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-4 md:p-5 space-y-3">
+      <div class="glass-panel-accent rounded-2xl p-4 md:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm md:text-base font-bold text-white">ซิงก์ข้อมูลข้ามเครื่อง (คอม ↔ มือถือ)</h3>
-            <p class="text-xs text-slate-500">
-              ใช้รหัสเดียวกับหน้าแรกสำหรับดึงหรืออัปโหลดข้อมูลทั้งหมด
+            <h3 class="text-sm md:text-base font-bold text-white">ซิงก์ข้อมูลข้ามเครื่อง (คอมพิวเตอร์ ↔ มือถือ)</h3>
+            <p class="text-xs text-slate-300/80">
+              ใช้รหัสเดียวกันกับหน้าหลักเพื่อดึงหรืออัปโหลดข้อมูลทั้งหมดในระบบ
             </p>
           </div>
-          <span id="sync-status-badge" class="text-xs px-2.5 py-1 rounded-md bg-[#080c14] border border-slate-800 text-slate-300">
+          <span id="sync-status-badge" class="text-xs px-2.5 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/70 text-slate-200">
             ยังไม่ได้ตั้งรหัสซิงก์
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <input id="sync-code-input" type="text" placeholder="รหัสโปรไฟล์ เช่น potter-web-01"
-            class="bg-[#080c14] border border-slate-700/90 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none w-60" />
+            class="bg-[var(--bg-input)] border border-slate-700/70 focus:border-sky-400 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none w-60" />
           <button id="sync-pull-btn" type="button"
             class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold px-3.5 py-2 rounded-lg transition">
             ↓ ดึงข้อมูล
           </button>
           <button id="sync-push-btn" type="button"
-            class="bg-[#080c14] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold px-3.5 py-2 rounded-lg transition">
+            class="bg-slate-800/85 hover:bg-slate-700/80 border border-slate-600/60 text-slate-100 font-semibold px-3.5 py-2 rounded-lg transition">
             ↑ อัปโหลดขึ้นรหัสนี้
           </button>
-          <label class="inline-flex items-center gap-1.5 text-slate-400 ml-1 cursor-pointer select-none">
+          <label class="inline-flex items-center gap-1.5 text-slate-300 ml-1 cursor-pointer select-none">
             <input id="sync-auto-push-toggle" type="checkbox" class="rounded accent-sky-400" />
             <span>ซิงก์อัตโนมัติ</span>
           </label>
@@ -548,47 +611,47 @@
       </div>
 
       <!-- MONTHLY CALENDAR -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div class="glass-panel rounded-2xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/50 pb-4">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-lg font-bold text-white">ปฏิทินข่าว & กำหนดการ</h2>
-              <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded bg-[#080c14] border border-slate-800 text-slate-400">
+              <h2 class="text-lg font-bold text-white">ปฏิทินข่าว & กำหนดการสำคัญ</h2>
+              <span id="auto-news-status" class="text-xs px-2.5 py-0.5 rounded bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">
                 เก็บเดือนล่าสุด + เดือนก่อนหน้า
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">
-              กดวันที่เพื่อดูรายการ • กดดาวเพื่อเก็บไว้ในคลังดาว
+            <p class="text-xs text-slate-400 mt-0.5">
+              คลิกวันที่เพื่อดูรายการข่าวและกำหนดการ • กดปุ่มดาวเพื่อเก็บไว้ในคลังดาว
             </p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <button id="jump-today-btn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
+              class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-sky-400/40 text-sky-300 text-xs font-semibold transition">
               วันนี้
             </button>
             <button id="sync-auto-news-btn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700 text-sky-400 text-xs font-semibold transition">
-              ↻ ดึงข่าวใหม่
+              class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-sky-300 text-xs font-semibold transition">
+              ↻ อัปเดตข่าว
             </button>
-            <button id="prev-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-xs font-medium">
-              ← ก่อนหน้า
+            <button id="prev-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-xs font-medium">
+              ← เดือนก่อนหน้า
             </button>
-            <div id="cal-month-title" class="font-num text-sm font-bold text-white min-w-[140px] text-center">
+            <div id="cal-month-title" class="font-num text-sm font-bold text-white min-w-[145px] text-center">
               NOVEMBER 2026
             </div>
-            <button id="next-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-xs font-medium">
-              ถัดไป →
+            <button id="next-month-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-xs font-medium">
+              เดือนถัดไป →
             </button>
           </div>
         </div>
 
         <!-- Legend & JSON IO -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#080c14] border border-slate-800/80 rounded-xl px-4 py-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-input)] border border-slate-800/90 rounded-xl px-4 py-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
               <span class="w-3 h-3 rounded border-2 border-sky-400 inline-block"></span>
-              <span class="text-slate-300">วันนี้</span>
+              <span class="text-slate-200">วันนี้</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></span>
@@ -605,10 +668,10 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="export-cal-btn" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            <button id="export-cal-btn" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
               Export JSON
             </button>
-            <label class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
+            <label class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition">
               Import JSON
               <input id="import-cal-input" type="file" accept=".json" class="hidden" />
             </label>
@@ -616,7 +679,7 @@
         </div>
 
         <!-- Weekday Headers -->
-        <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500">
+        <div class="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-400">
           <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
         </div>
 
@@ -625,23 +688,23 @@
       </div>
 
       <!-- STARRED & CUSTOM ITEMS -->
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-3">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-lg font-bold text-white">คลังดาว & รายการที่จดเอง</h2>
-              <span id="starred-count-badge" class="font-num text-xs px-2.5 py-0.5 rounded-md bg-[#080c14] border border-slate-800 text-amber-300">
+              <h2 class="text-lg font-bold text-white">คลังดาว & รายการที่บันทึกเอง</h2>
+              <span id="starred-count-badge" class="font-num text-xs px-2.5 py-0.5 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-amber-300">
                 0 รายการ
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">
-              แยกไว้ไม่ปนกับข่าวที่ดึงมาอัตโนมัติ และไม่ถูกลบเวลาเปลี่ยนเดือน
+            <p class="text-xs text-slate-400 mt-0.5">
+              แยกเก็บรายการสำคัญไม่ให้ปะปนกับข่าวอัตโนมัติและไม่ถูกลบเมื่อเปลี่ยนเดือน
             </p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap text-xs">
             <button id="toggle-multiselect-btn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-medium transition">
+              class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-slate-200 font-medium transition">
               เลือกหลายรายการ
             </button>
             <button id="delete-selected-starred-btn" type="button"
@@ -649,17 +712,17 @@
               ลบที่เลือก (<span id="selected-starred-count" class="font-num">0</span>)
             </button>
             <button id="clear-group-starred-btn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-rose-400 font-medium transition">
+              class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-rose-400 font-medium transition">
               ล้างตามกลุ่ม...
             </button>
           </div>
         </div>
 
         <!-- Group Clear Selector Bar -->
-        <div id="clear-group-panel" class="hidden bg-[#080c14] border border-rose-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div id="clear-group-panel" class="hidden bg-[var(--bg-input)] border border-rose-500/35 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-slate-300 font-semibold">เลือกกลุ่มที่จะล้าง:</span>
-            <select id="clear-group-mode" class="bg-[#101622] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400">
+            <span class="text-slate-200 font-semibold">เลือกกลุ่มที่ต้องการล้าง:</span>
+            <select id="clear-group-mode" class="bg-[#111a2e] border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-400">
               <option value="global_copy">สำเนาข่าวที่กดดาวไว้</option>
               <option value="custom">รายการที่เขียน/สร้างเอง</option>
               <option value="all">ทั้งหมดในคลังดาว</option>
@@ -668,7 +731,7 @@
           <div class="flex items-center gap-2">
             <button id="confirm-clear-group-btn" type="button"
               class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-semibold transition">
-              ยืนยันล้าง
+              ยืนยันการล้าง
             </button>
             <button id="cancel-clear-group-btn" type="button"
               class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
@@ -677,16 +740,16 @@
           </div>
         </div>
 
-        <div id="starred-feed-list" class="divide-y divide-slate-800/80 border border-slate-800/80 rounded-xl bg-[#080c14]/70 overflow-hidden"></div>
+        <div id="starred-feed-list" class="divide-y divide-slate-800/80 border border-slate-800/80 rounded-xl bg-[var(--bg-input)] overflow-hidden"></div>
       </div>
     </section>
 
     <!-- VIEW 4: DAY NEWS & EVENTS DETAIL PAGE -->
     <section id="view-day-news" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
-      <div class="bg-[#101622] border border-slate-800 rounded-2xl p-5 md:p-6 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div class="glass-panel rounded-2xl p-5 md:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/50 pb-4">
           <div class="flex items-center gap-3">
-            <a href="#watchlist" class="px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-300">
+            <a href="#watchlist" class="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200">
               ← กลับปฏิทิน
             </a>
             <div>
@@ -696,57 +759,57 @@
                   วันนี้
                 </span>
               </div>
-              <p class="text-xs text-slate-500">กดรายการเพื่อดูสรุปย่อ หรือกดดาวเก็บไว้ในคลัง</p>
+              <p class="text-xs text-slate-400">คลิกที่รายการเพื่อดูสรุปย่อ หรือกดดาวเพื่อเก็บไว้ในคลังดาว</p>
             </div>
           </div>
-          <span id="day-highest-badge" class="text-xs font-semibold px-3 py-1 rounded-md bg-[#080c14] border border-slate-800 text-slate-400">
+          <span id="day-highest-badge" class="text-xs font-semibold px-3 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-300">
             ยังไม่มีรายการ
           </span>
         </div>
 
         <div id="day-news-items" class="space-y-3"></div>
 
-        <form id="add-day-news-form" class="bg-[#080c14] border border-slate-800 rounded-xl p-4 md:p-5 space-y-4">
-          <div class="text-sm font-bold text-sky-400">เพิ่มข่าวหรือกำหนดการลงวันนี้ (เก็บลงคลังดาวให้ด้วย)</div>
+        <form id="add-day-news-form" class="bg-[var(--bg-input)] border border-slate-700/60 rounded-xl p-4 md:p-5 space-y-4">
+          <div class="text-sm font-bold text-sky-400">เพิ่มข่าวหรือกำหนดการลงวันนี้ (บันทึกลงคลังดาวให้อัตโนมัติ)</div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div>
-              <label class="text-slate-400 block mb-1">ประเภท</label>
-              <select id="news-kind-input" class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
+              <label class="text-slate-300 block mb-1">ประเภท</label>
+              <select id="news-kind-input" class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
                 <option value="news">NEWS — ข่าว</option>
                 <option value="event">EVENT — กำหนดการ / เหตุการณ์</option>
               </select>
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">ระดับความสำคัญ (1-3)</label>
-              <select id="news-level-input" class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
+              <label class="text-slate-300 block mb-1">ระดับความสำคัญ (1-3)</label>
+              <select id="news-level-input" class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-sky-400">
                 <option value="1">ระดับ 1 — เหลือง (เบา)</option>
                 <option value="2">ระดับ 2 — ส้ม (กลาง)</option>
                 <option value="3">ระดับ 3 — แดง (แรง)</option>
               </select>
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">แท็ก / หุ้น</label>
+              <label class="text-slate-300 block mb-1">แท็ก / หุ้น</label>
               <input id="news-ticker-input" type="text" placeholder="เช่น NVDA, FED, MACRO"
-                class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400 uppercase" />
+                class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 uppercase" />
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">ลิงก์ข่าว/กำหนดการ</label>
+              <label class="text-slate-300 block mb-1">ลิงก์ข่าวหรือกำหนดการ</label>
               <input id="news-url-input" type="url" placeholder="https://..."
-                class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+                class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div>
-              <label class="text-slate-400 block mb-1">หัวข้อ</label>
-              <input id="news-title-input" type="text" required placeholder="เช่น งบไตรมาส / ประชุม / กำหนดการ..."
-                class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+              <label class="text-slate-300 block mb-1">หัวข้อ</label>
+              <input id="news-title-input" type="text" required placeholder="เช่น รายงานผลประกอบการ / ประชุม / กำหนดการ..."
+                class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
             </div>
             <div>
-              <label class="text-slate-400 block mb-1">โน้ตสั้นๆ (ไม่บังคับ)</label>
-              <input id="news-summary-input" type="text" placeholder="สรุปสั้นๆ ไว้ดูเอง..."
-                class="w-full bg-[#101622] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-sky-400" />
+              <label class="text-slate-300 block mb-1">สรุปย่อหรือบันทึกเพิ่มเติม (ไม่บังคับ)</label>
+              <input id="news-summary-input" type="text" placeholder="สรุปสั้นๆ ไว้ทบทวน..."
+                class="w-full bg-[#111a2e] border border-slate-700 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
             </div>
           </div>
 
@@ -762,84 +825,84 @@
   </main>
 
   <!-- BRIEFING DRAWER -->
-  <div id="briefing-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-[2px] z-50 hidden flex justify-end">
+  <div id="briefing-backdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex justify-end">
     <aside id="briefing-drawer"
-      class="w-full max-w-xl bg-[#101622] border-l border-slate-800 h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-6 shadow-2xl">
+      class="w-full max-w-xl glass-panel-accent border-l border-slate-700/60 h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between gap-6 shadow-2xl">
       <div class="space-y-5">
-        <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-700/50 pb-4">
           <div class="space-y-1.5 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="brief-kind-badge" class="font-num text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">
+              <span id="brief-kind-badge" class="font-num text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">
                 NEWS
               </span>
               <span id="brief-level-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-yellow-400/15 text-yellow-300">
                 Level 1
               </span>
-              <div id="brief-ticker-wrap" class="inline-flex items-center gap-1.5 bg-[#080c14] border border-slate-800 rounded px-2 py-0.5"></div>
-              <span id="brief-source-label" class="text-xs text-slate-500">Source</span>
+              <div id="brief-ticker-wrap" class="inline-flex items-center gap-1.5 bg-[var(--bg-input)] border border-slate-700/70 rounded px-2 py-0.5"></div>
+              <span id="brief-source-label" class="text-xs text-slate-400">Source</span>
             </div>
             <h3 id="brief-headline" class="text-base md:text-lg font-bold text-white leading-snug">
               Headline
             </h3>
-            <div id="brief-date-label" class="font-num text-[11px] text-slate-500">YYYY-MM-DD</div>
+            <div id="brief-date-label" class="font-num text-[11px] text-slate-400">YYYY-MM-DD</div>
           </div>
 
           <button id="close-briefing-btn" type="button"
-            class="px-2.5 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 shrink-0">
+            class="px-2.5 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 shrink-0">
             ปิด (ESC)
           </button>
         </div>
 
-        <div class="bg-[#080c14] border border-slate-800/90 rounded-xl p-4 space-y-2">
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
-            1. สรุปประเด็น // Summary
+            1. สรุปสาระสำคัญ // Summary
           </div>
           <p id="brief-summary-en" class="text-sm text-slate-100 leading-relaxed font-medium">-</p>
           <p id="brief-summary-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <div class="bg-[#080c14] border border-slate-800/90 rounded-xl p-4 space-y-2">
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
-            2. น้ำหนักผลกระทบ // Impact
+            2. การประเมินผลกระทบ // Impact
           </div>
           <p id="brief-impact-en" class="text-sm text-slate-100 leading-relaxed font-medium">-</p>
           <p id="brief-impact-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <div class="bg-[#080c14] border border-slate-800/90 rounded-xl p-4 space-y-2">
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">
-            3. จุดที่เชื่อมโยง // Focus
+            3. จุดเชื่อมโยงที่ควรติดตาม // Focus
           </div>
           <p id="brief-affects-en" class="text-sm text-slate-100 leading-relaxed font-medium">-</p>
           <p id="brief-affects-th" class="text-xs text-slate-400 leading-relaxed pt-1 border-t border-slate-800/70">-</p>
         </div>
 
-        <div class="bg-[#080c14] border border-slate-800/90 rounded-xl p-4 space-y-2">
+        <div class="bg-[var(--bg-input)] border border-slate-800/90 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between">
             <label for="brief-custom-note" class="text-xs font-bold text-slate-200">
-              โน้ตของตัวเองสำหรับรายการนี้
+              บันทึกส่วนตัวสำหรับรายการนี้
             </label>
-            <span id="brief-note-saved" class="text-[11px] text-slate-500">เซฟอัตโนมัติ</span>
+            <span id="brief-note-saved" class="text-[11px] text-slate-400">บันทึกอัตโนมัติ</span>
           </div>
           <textarea id="brief-custom-note" rows="3"
-            placeholder="จดมุมมองหรือสิ่งที่อยากเช็กต่อ..."
-            class="w-full bg-[#101622] border border-slate-700/90 focus:border-sky-400 rounded-lg p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
+            placeholder="จดมุมมองหรือสิ่งที่ต้องตรวจสอบเพิ่มเติม..."
+            class="w-full bg-[#111a2e] border border-slate-700/80 focus:border-sky-400 rounded-lg p-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none"></textarea>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
-        <span class="text-[11px] text-slate-500">สรุปจากข้อมูลข่าวและระดับความสำคัญ</span>
+      <div class="pt-3 border-t border-slate-700/50 flex items-center justify-between gap-3">
+        <span class="text-[11px] text-slate-400">สรุปจากข้อมูลข่าวและระดับความสำคัญ</span>
         <a id="brief-external-link" href="#" target="_blank" rel="noopener noreferrer"
           class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition">
-          เปิดลิงก์เต็ม ↗
+          เปิดแหล่งข้อมูลเต็ม ↗
         </a>
       </div>
     </aside>
   </div>
 
   <!-- FOOTER -->
-  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 bg-[#080c14]">
-    NEXORA • โน้ตและปฏิทินติดตามหุ้นส่วนตัว ไม่ใช่คำแนะนำการลงทุน
+  <footer class="border-t border-slate-800/70 py-4 text-center text-xs text-slate-400 bg-[#0b111e]/80 backdrop-blur-sm relative z-10">
+    NEXORA • ระบบบันทึกการวิเคราะห์หุ้นและปฏิทินติดตามข้อมูลส่วนตัว (ไม่ใช่คำแนะนำการลงทุน)
   </footer>
 
   <script>
@@ -855,27 +918,26 @@
     const DEFAULT_WATCHLIST = ["NVDA", "MU", "AAPL", "MSFT"];
 
     const catalog = [
-      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ขายชิป GPU และระบบซอฟต์แวร์ CUDA ที่ใช้กันหนักใน Data Center กับงานเทรน/รัน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผลิตหน่วยความจำ DRAM, NAND และ HBM ซึ่งเป็นตัวแปรสำคัญตามรอบวงจรชิปและดีมานด์ AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "ฮาร์ดแวร์และระบบนิเวศ iPhone, Mac, iPad, Wearables ต่อยอดด้วยรายได้จาก Services ที่สม่ำเสมอ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ซอฟต์แวร์องค์กร Office/Windows ผสานกับคลาวด์ Azure และบริการ AI ที่ฝังอยู่ในระบบงานลูกค้า", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "ซีพียู Ryzen, EPYC และจีพียูตระกูล Instinct สำหรับฝั่งคอนซูเมอร์และเซิร์ฟเวอร์", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "ชิปเครือข่ายความเร็วสูง ชิปสั่งทำเฉพาะ (Custom AI ASIC) และซอฟต์แวร์องค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "GOOGL", name: "Alphabet Inc.", domain: "abc.xyz", sector: "Search, Cloud & AI (US)", founded: "1998", founders: "Larry Page, Sergey Brin", leaders: "Sundar Pichai (CEO)", history: "รายได้หลักจาก Search และ YouTube โฆษณา พร้อม Google Cloud และโครงสร้าง AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "META", name: "Meta Platforms, Inc.", domain: "meta.com", sector: "Social & AI (US)", founded: "2004", founders: "Mark Zuckerberg และผู้ร่วมก่อตั้ง", leaders: "Mark Zuckerberg (CEO)", history: "แพลตฟอร์ม Facebook, Instagram, WhatsApp ที่ทำเงินจากโฆษณาและใช้ AI ปรับการยิงแอด", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "AMZN", name: "Amazon.com, Inc.", domain: "amazon.com", sector: "E-Commerce & Cloud (US)", founded: "1994", founders: "Jeff Bezos", leaders: "Andy Jassy (CEO)", history: "อีคอมเมิร์ซ โลจิสติกส์ โฆษณา และคลาวด์ AWS ที่เป็นหัวใจทำกำไรของกลุ่ม", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "TSLA", name: "Tesla, Inc.", domain: "tesla.com", sector: "EV, Energy & Autonomy (US)", founded: "2003", founders: "Martin Eberhard, Marc Tarpenning, Elon Musk", leaders: "Elon Musk (CEO)", history: "รถยนต์ไฟฟ้า แบตเตอรี่/กักเก็บพลังงาน Megapack รวมถึงซอฟต์แวร์ขับขี่อัตโนมัติ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "TSM", name: "Taiwan Semiconductor (TSMC)", domain: "tsmc.com", sector: "Foundry (TW/US)", founded: "1987", founders: "Morris Chang", leaders: "C.C. Wei (CEO)", history: "รับจ้างผลิตชิปขั้นสูงให้แบรนด์ชั้นนำทั่วโลก ความได้เปรียบอยู่ที่สเกลและเทคโนโลยีการผลิต", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "ASML", name: "ASML Holding N.V.", domain: "asml.com", sector: "Chip Equipment (NL/US)", founded: "1984", founders: "Philips & ASM International", leaders: "Christophe Fouquet (CEO)", history: "ผู้ผลิตเครื่องพิมพ์วงจรชิปแสง EUV ที่โรงหล่อชิปชั้นนำต้องพึ่งพาในการผลิตชิปเล็ก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "PLTR", name: "Palantir Technologies Inc.", domain: "palantir.com", sector: "Enterprise & Defense AI (US)", founded: "2003", founders: "Peter Thiel, Alex Karp, Stephen Cohen", leaders: "Alex Karp (CEO)", history: "ซอฟต์แวร์รวมและวิเคราะห์ข้อมูลสำหรับภาครัฐและองค์กรธุรกิจ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "แบรนด์เครื่องดื่มที่เน้นขายหัวเชื้อและระบบ Bottling กระจายทั่วโลก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "COST", name: "Costco Wholesale Corporation", domain: "costco.com", sector: "Retail Membership (US)", founded: "1983", founders: "James Sinegal, Jeffrey Brotman", leaders: "Ron Vachris (CEO)", history: "ค้าปลีกคลังสินค้าแบบสมาชิก เน้นขายปริมาณมาก ราคาต่อหน่วยคุ้ม และรายได้ค่าสมาชิก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "V", name: "Visa Inc.", domain: "visa.com", sector: "Payments Network (US)", founded: "1958", founders: "Dee Hock (BankAmericard)", leaders: "Ryan McInerney (CEO)", history: "เครือข่ายประมวลผลการชำระเงินระดับโลก กินค่าธรรมเนียมตามวอลลุ่มการใช้จ่าย", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "ธนาคารรายใหญ่ของสหรัฐฯ มีทั้งสินเชื่อรายย่อย วาณิชธนกิจ และบริหารสินทรัพย์", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
-      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มเปิดร้านค้าออนไลน์และจัดการระบบขายหน้าร้าน/หลังบ้านให้ผู้ค้า", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] }
+      { symbol: "NVDA", name: "NVIDIA Corporation", domain: "nvidia.com", sector: "Semiconductors (US)", founded: "1993", founders: "Jensen Huang, Chris Malachowsky, Curtis Priem", leaders: "Jensen Huang (CEO)", history: "ออกแบบหน่วยประมวลผลกราฟิก (GPU) และแพลตฟอร์มซอฟต์แวร์ CUDA สำหรับ Data Center, AI และงานประมวลผลสมรรถนะสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "MU", name: "Micron Technology, Inc.", domain: "micron.com", sector: "Memory & Storage (US)", founded: "1978", founders: "Ward Parkinson, Joe Parkinson, Dennis Wilson, Doug Pitman", leaders: "Sanjay Mehrotra (CEO)", history: "ผู้ผลิตหน่วยความจำ DRAM, NAND และ HBM ซึ่งเป็นปัจจัยสำคัญตามวัฏจักรอุตสาหกรรมหน่วยความจำและความต้องการด้าน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AAPL", name: "Apple Inc.", domain: "apple.com", sector: "Consumer Tech (US)", founded: "1976", founders: "Steve Jobs, Steve Wozniak, Ronald Wayne", leaders: "Tim Cook (CEO)", history: "พัฒนาฮาร์ดแวร์และระบบนิเวศ iPhone, Mac, iPad, Wearables ควบคู่กับรายได้จากกลุ่ม Services ที่มีความต่อเนื่อง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "MSFT", name: "Microsoft Corporation", domain: "microsoft.com", sector: "Cloud & AI (US)", founded: "1975", founders: "Bill Gates, Paul Allen", leaders: "Satya Nadella (CEO)", history: "ผู้นำด้านซอฟต์แวร์องค์กรและระบบปฏิบัติการ ผสานบริการคลาวด์ Azure และโซลูชัน AI สำหรับภาคธุรกิจ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AMD", name: "Advanced Micro Devices, Inc.", domain: "amd.com", sector: "Semiconductors (US)", founded: "1969", founders: "Jerry Sanders และผู้ร่วมก่อตั้ง", leaders: "Lisa Su (CEO)", history: "พัฒนาซีพียู Ryzen, EPYC และจีพียูตระกูล Instinct สำหรับคอมพิวเตอร์ส่วนบุคคล ศูนย์ข้อมูล และงาน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AVGO", name: "Broadcom Inc.", domain: "broadcom.com", sector: "Networking & AI (US)", founded: "1961", founders: "Henry Samueli, Henry Nicholas", leaders: "Hock Tan (CEO)", history: "จำหน่ายชิปเชื่อมต่อเครือข่ายความเร็วสูง ชิปสั่งทำเฉพาะสำหรับ AI (Custom ASIC) และซอฟต์แวร์โครงสร้างพื้นฐานองค์กร", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "GOOGL", name: "Alphabet Inc.", domain: "abc.xyz", sector: "Search, Cloud & AI (US)", founded: "1998", founders: "Larry Page, Sergey Brin", leaders: "Sundar Pichai (CEO)", history: "สร้างรายได้หลักจากโฆษณาบน Search และ YouTube พร้อมขยายการเติบโตใน Google Cloud และโครงสร้างพื้นฐาน AI", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "META", name: "Meta Platforms, Inc.", domain: "meta.com", sector: "Social & AI (US)", founded: "2004", founders: "Mark Zuckerberg และผู้ร่วมก่อตั้ง", leaders: "Mark Zuckerberg (CEO)", history: "ดำเนินธุรกิจแพลตฟอร์มสังคมออนไลน์ Facebook, Instagram, WhatsApp สร้างรายได้จากโฆษณาและนำ AI มาเพิ่มประสิทธิภาพระบบโฆษณา", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "AMZN", name: "Amazon.com, Inc.", domain: "amazon.com", sector: "E-Commerce & Cloud (US)", founded: "1994", founders: "Jeff Bezos", leaders: "Andy Jassy (CEO)", history: "ดำเนินธุรกิจอีคอมเมิร์ซ โลจิสติกส์ โฆษณาดิจิทัล และบริการคลาวด์ AWS ซึ่งเป็นแหล่งกำไรสำคัญของกลุ่ม", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "TSLA", name: "Tesla, Inc.", domain: "tesla.com", sector: "EV, Energy & Autonomy (US)", founded: "2003", founders: "Martin Eberhard, Marc Tarpenning, Elon Musk", leaders: "Elon Musk (CEO)", history: "พัฒนาและผลิตยานยนต์ไฟฟ้า ระบบกักเก็บพลังงาน และเทคโนโลยีระบบขับขี่อัตโนมัติ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "TSM", name: "Taiwan Semiconductor (TSMC)", domain: "tsmc.com", sector: "Foundry (TW/US)", founded: "1987", founders: "Morris Chang", leaders: "C.C. Wei (CEO)", history: "ผู้รับจ้างผลิตเซมิคอนดักเตอร์รายใหญ่ของโลก มีความได้เปรียบด้านขนาดการผลิตและเทคโนโลยีโหนดขั้นสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "ASML", name: "ASML Holding N.V.", domain: "asml.com", sector: "Chip Equipment (NL/US)", founded: "1984", founders: "Philips & ASM International", leaders: "Christophe Fouquet (CEO)", history: "ผู้ผลิตเครื่องมือลิโธกราฟีรวมถึงระบบ EUV ที่จำเป็นสำหรับการผลิตชิปขั้นสูง", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "PLTR", name: "Palantir Technologies Inc.", domain: "palantir.com", sector: "Enterprise & Defense AI (US)", founded: "2003", founders: "Peter Thiel, Alex Karp, Stephen Cohen", leaders: "Alex Karp (CEO)", history: "พัฒนาแพลตฟอร์มซอฟต์แวร์บูรณาการและวิเคราะห์ข้อมูลสำหรับหน่วยงานภาครัฐและองค์กรขนาดใหญ่", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "KO", name: "The Coca-Cola Company", domain: "coca-colacompany.com", sector: "Beverages (US)", founded: "1892", founders: "Asa Griggs Candler", leaders: "James Quincey (CEO)", history: "ธุรกิจเครื่องดื่มระดับโลกที่เน้นการจำหน่ายหัวเชื้อและทำงานร่วมกับเครือข่ายผู้ผลิตและจัดจำหน่ายในแต่ละภูมิภาค", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "COST", name: "Costco Wholesale Corporation", domain: "costco.com", sector: "Retail Membership (US)", founded: "1983", founders: "James Sinegal, Jeffrey Brotman", leaders: "Ron Vachris (CEO)", history: "ธุรกิจค้าปลีกคลังสินค้าแบบสมาชิก เน้นปริมาณการขาย ราคาคุ้มค่า และรายได้ค่าธรรมเนียมสมาชิก", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "V", name: "Visa Inc.", domain: "visa.com", sector: "Payments Network (US)", founded: "1958", founders: "Dee Hock (BankAmericard)", leaders: "Ryan McInerney (CEO)", history: "ผู้ให้บริการเครือข่ายการชำระเงินระดับโลก มีรายได้หลักจากค่าธรรมเนียมตามปริมาณธุรกรรม", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "JPM", name: "JPMorgan Chase & Co.", domain: "jpmorganchase.com", sector: "Banking (US)", founded: "1799 / 2000", founders: "Aaron Burr / J.P. Morgan", leaders: "Jamie Dimon (CEO)", history: "สถาบันการเงินขนาดใหญ่ในสหรัฐอเมริกา ครอบคลุมธนาคารรายย่อย ธนาคารเพื่อการลงทุน และบริหารสินทรัพย์", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] },
+      { symbol: "SHOP", name: "Shopify Inc.", domain: "shopify.com", sector: "Commerce Tech (CA/US)", founded: "2006", founders: "Tobias Lütke, Daniel Weinand, Scott Lake", leaders: "Tobias Lütke (CEO)", history: "แพลตฟอร์มโครงสร้างพื้นฐานด้านอีคอมเมิร์ซและการจัดการร้านค้าสำหรับผู้ประกอบการ", driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น", price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0] }
     ];
 
-    // Subtle company logo helper with multi-source fallback (Clearbit -> Google Favicon -> Initials)
     function handleLogoError(imgEl) {
       const step = Number(imgEl.dataset.step || 0);
       const domain = imgEl.dataset.domain || "";
@@ -912,24 +974,24 @@
       `;
     }
 
-    // Renders a subtle ticker tag + logo only when the ticker matches a known catalog company
     function renderNewsTickerBadgeHtml(rawTicker) {
       const t = (rawTicker || "").trim().toUpperCase();
       if (!t) return "";
       const matched = catalog.find((c) => c.symbol === t);
       if (matched) {
         return `
-          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#101622] border border-slate-800">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#111a2e] border border-slate-700/70">
             ${renderCompanyLogoHtml(matched, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}
-            <span class="font-num text-xs font-bold text-sky-400">${t}</span>
+            <span class="font-num text-xs font-bold text-sky-300">${t}</span>
           </span>
         `;
       }
-      return `<span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-[#101622] border border-slate-800 text-sky-400">${t}</span>`;
+      return `<span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-[#111a2e] border border-slate-700/70 text-sky-300">${t}</span>`;
     }
 
     let activeStock = "NVDA";
     let activePrice = 0;
+    let activeTimeframe = "1M";
     let activeDayDate = null;
     let activeBriefContext = null;
     let calYear = new Date().getFullYear();
@@ -972,7 +1034,7 @@
     }
 
     function saveAllCalculators(all, triggerAutoPush = true) {
-      localStorage.setItem(CALC_KEY, JSON.stringify(all && typeof all === "object" ? all : {}));
+      localStorage.setItem(CALC_KEY, JSON.stringify(all && typeof raw === "object" ? all : {}));
       if (triggerAutoPush) maybeAutoPushSync();
     }
 
@@ -1003,11 +1065,213 @@
         founded: "-",
         founders: "-",
         leaders: "-",
-        history: "ยังไม่มีข้อมูลสรุปธุรกิจในรายการตั้งต้น ดูงบและข่าวเพิ่มเติมจากแหล่งข้อมูลที่ใช้อยู่ได้เลย",
+        history: "ยังไม่มีข้อมูลสรุปธุรกิจในรายการตั้งต้น สามารถตรวจสอบงบการเงินและข่าวเพิ่มเติมได้ตามแหล่งข้อมูลที่ใช้อยู่",
         driver: "ติดตามราคาและข่าวความเคลื่อนไหวของหุ้น",
         price: 0, changePct: 0, pe: 0, eps: 0, roe: "0.0%", de: "0.00", series: [0, 0, 0, 0, 0, 0, 0]
       };
     }
+
+    // --- HISTORICAL CHART DATA VIA WORKER ---
+    function timeframeToUnixRange(tf) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const daySec = 86400;
+      if (tf === "1D") return { from: nowSec - 2 * daySec, to: nowSec, resolution: "15" };
+      if (tf === "1W") return { from: nowSec - 8 * daySec, to: nowSec, resolution: "60" };
+      if (tf === "3M") return { from: nowSec - 92 * daySec, to: nowSec, resolution: "D" };
+      if (tf === "YTD") {
+        const startOfYearSec = Math.floor(new Date(new Date().getFullYear(), 0, 1).getTime() / 1000);
+        return { from: startOfYearSec, to: nowSec, resolution: "D" };
+      }
+      return { from: nowSec - 32 * daySec, to: nowSec, resolution: "D" }; // 1M
+    }
+
+    function normalizeSeriesPayload(data) {
+      if (!data) return null;
+
+      // Format A: { points: [{ label, price }, ...] } or [{ label/date/t, price/c }]
+      const arrCandidate = Array.isArray(data)
+        ? data
+        : (Array.isArray(data.points) ? data.points : (Array.isArray(data.series) ? data.series : null));
+
+      if (arrCandidate && arrCandidate.length) {
+        const parsed = arrCandidate
+          .map((pt, idx) => {
+            const val = Number(pt.price ?? pt.c ?? pt.close ?? pt.value ?? pt);
+            if (!Number.isFinite(val) || val <= 0) return null;
+            let lbl = pt.label || pt.date || `P${idx + 1}`;
+            if (!pt.label && !pt.date && pt.t) {
+              const dt = new Date(Number(pt.t) * 1000);
+              if (!Number.isNaN(dt.getTime())) {
+                lbl = `${dt.getMonth() + 1}/${dt.getDate()}`;
+              }
+            }
+            return { label: String(lbl), price: val };
+          })
+          .filter(Boolean);
+        if (parsed.length >= 2) return parsed;
+      }
+
+      // Format B: Finnhub candle style { c: [...], t: [...], s: "ok" }
+      if (Array.isArray(data.c) && data.c.length >= 2) {
+        const parsed = data.c
+          .map((cVal, i) => {
+            const val = Number(cVal);
+            if (!Number.isFinite(val) || val <= 0) return null;
+            let lbl = `P${i + 1}`;
+            if (Array.isArray(data.t) && data.t[i]) {
+              const dt = new Date(Number(data.t[i]) * 1000);
+              if (!Number.isNaN(dt.getTime())) {
+                lbl = activeTimeframe === "1D"
+                  ? `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`
+                  : `${dt.getMonth() + 1}/${dt.getDate()}`;
+              }
+            }
+            return { label: lbl, price: val };
+          })
+          .filter(Boolean);
+        if (parsed.length >= 2) return parsed;
+      }
+
+      return null;
+    }
+
+    async function fetchHistoricalSeries(symbol, tf, latestPrice) {
+      const { from, to, resolution } = timeframeToUnixRange(tf);
+      const endpoints = [
+        `${WORKER_URL}/?action=history&symbol=${encodeURIComponent(symbol)}&range=${encodeURIComponent(tf)}&from=${from}&to=${to}&resolution=${resolution}`,
+        `${WORKER_URL}/?action=candle&symbol=${encodeURIComponent(symbol)}&range=${encodeURIComponent(tf)}&from=${from}&to=${to}&resolution=${resolution}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const series = normalizeSeriesPayload(json);
+          if (series && series.length >= 2) {
+            return { points: series, isRealHistory: true };
+          }
+        } catch (_) {}
+      }
+
+      // Fallback when historical endpoint is not enabled or returns no series:
+      // display real current price anchor without fabricating fake historical candles.
+      const safePrice = Number(latestPrice) > 0 ? Number(latestPrice) : 0;
+      return {
+        points: [
+          { label: "Start", price: safePrice },
+          { label: "Now", price: safePrice }
+        ],
+        isRealHistory: false
+      };
+    }
+
+    function renderPriceChart(points, isRealHistory = false, tf = "1M") {
+      const canvas = document.getElementById("priceChart");
+      const ctx = canvas.getContext("2d");
+      if (chartObj) chartObj.destroy();
+
+      const labels = points.map((p) => p.label);
+      const values = points.map((p) => p.price);
+
+      const firstVal = values.find((v) => v > 0) || 0;
+      const lastVal = values[values.length - 1] || 0;
+      const deltaPct = firstVal > 0 ? ((lastVal - firstVal) / firstVal) * 100 : 0;
+      const isPositive = deltaPct >= 0;
+
+      const lineColor = isPositive ? "#38bdf8" : "#fb7185";
+      const grad = ctx.createLinearGradient(0, 0, 0, 230);
+      if (isPositive) {
+        grad.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+      } else {
+        grad.addColorStop(0, "rgba(251, 113, 133, 0.26)");
+        grad.addColorStop(1, "rgba(251, 113, 133, 0.0)");
+      }
+
+      const captionEl = document.getElementById("chart-status-caption");
+      const deltaEl = document.getElementById("chart-range-delta");
+
+      if (isRealHistory) {
+        captionEl.textContent = `ราคาย้อนหลังจริงช่วง ${tf} (${values.length} จุดข้อมูล)`;
+        deltaEl.innerHTML = `ช่วง ${tf}: <span class="${isPositive ? "text-emerald-400" : "text-rose-400"} font-bold">${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}%</span>`;
+      } else {
+        captionEl.textContent = lastVal > 0
+          ? `แสดงราคาล่าสุด $${lastVal.toFixed(2)} (รอ endpoint ราคาย้อนหลังใน Worker)`
+          : "ยังไม่มีข้อมูลราคาย้อนหลัง (ตั้งต้น 0)";
+        deltaEl.textContent = `ช่วง ${tf} • โหมดราคาปัจจุบัน`;
+      }
+
+      chartObj = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Price ($)",
+            data: values,
+            borderColor: lineColor,
+            backgroundColor: grad,
+            borderWidth: 2,
+            pointRadius: values.length <= 3 ? 3.5 : 0,
+            pointHoverRadius: 5,
+            pointBackgroundColor: lineColor,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.95)",
+              titleColor: "#e2e8f0",
+              bodyColor: "#38bdf8",
+              borderColor: "rgba(148, 163, 184, 0.25)",
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: (item) => `$${Number(item.raw || 0).toFixed(2)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#94a3b8", font: { size: 11 }, maxTicksLimit: 7 },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            },
+            y: {
+              ticks: {
+                color: "#94a3b8",
+                font: { size: 11 },
+                callback: (v) => `$${Number(v).toFixed(0)}`
+              },
+              grid: { color: "rgba(148, 163, 184, 0.08)" }
+            }
+          }
+        }
+      });
+    }
+
+    function setActiveTimeframeButton(tf) {
+      activeTimeframe = tf;
+      document.querySelectorAll(".tf-btn").forEach((btn) => {
+        const selected = btn.dataset.tf === tf;
+        btn.className = selected
+          ? "tf-btn px-2.5 py-1 rounded-md bg-sky-400 text-slate-950 font-bold transition"
+          : "tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition";
+      });
+    }
+
+    document.querySelectorAll(".tf-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        setActiveTimeframeButton(btn.dataset.tf);
+        const hist = await fetchHistoricalSeries(activeStock, activeTimeframe, activePrice);
+        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe);
+      });
+    });
 
     function getLevelMeta(level) {
       const lv = Number(level) || 1;
@@ -1015,8 +1279,8 @@
         return {
           lv: 3, label: "Lv.3 แรง", enBadge: "Level 3 // High Impact",
           dotClass: "bg-rose-500",
-          badgeClass: "bg-rose-500/15 text-rose-400 border border-rose-500/30",
-          cellBorder: "border-rose-500/60 bg-rose-500/5"
+          badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/30",
+          cellBorder: "border-rose-500/60 bg-rose-500/10"
         };
       }
       if (lv === 2) {
@@ -1024,14 +1288,14 @@
           lv: 2, label: "Lv.2 กลาง", enBadge: "Level 2 // Moderate Impact",
           dotClass: "bg-orange-400",
           badgeClass: "bg-orange-500/15 text-orange-300 border border-orange-500/30",
-          cellBorder: "border-orange-400/60 bg-orange-500/5"
+          cellBorder: "border-orange-400/60 bg-orange-500/10"
         };
       }
       return {
         lv: 1, label: "Lv.1 เบา", enBadge: "Level 1 // Low Impact",
         dotClass: "bg-yellow-400",
         badgeClass: "bg-yellow-400/15 text-yellow-300 border border-yellow-400/30",
-        cellBorder: "border-yellow-400/50 bg-yellow-400/5"
+        cellBorder: "border-yellow-400/50 bg-yellow-400/10"
       };
     }
 
@@ -1039,7 +1303,7 @@
       if (kind === "event") {
         return { key: "event", tag: "EVENT", thLabel: "กำหนดการ", cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30" };
       }
-      return { key: "news", tag: "NEWS", thLabel: "ข่าว", cls: "bg-sky-500/15 text-sky-400 border border-sky-500/30" };
+      return { key: "news", tag: "NEWS", thLabel: "ข่าว", cls: "bg-sky-500/15 text-sky-300 border border-sky-400/30" };
     }
 
     function classifyNewsImpact(headline, summary, ticker) {
@@ -1080,13 +1344,13 @@
       let impactTh = "";
       if (lv === 3) {
         impactEn = "Level 3 (Red): High volatility or estimate impact potential.";
-        impactTh = "ระดับ 3 (สีแดง) — มีโอกาสเขย่าราคาหรือเปลี่ยนมุมมองได้ชัด";
+        impactTh = "ระดับ 3 (สีแดง) — มีโอกาสส่งผลต่อราคาหุ้นหรือประมาณการอย่างมีนัยสำคัญ";
       } else if (lv === 2) {
         impactEn = "Level 2 (Orange): Moderate relevance to sector or theme tracking.";
-        impactTh = "ระดับ 2 (สีส้ม) — ใช้ดูประกอบกลุ่มหรือธีมที่ตามอยู่";
+        impactTh = "ระดับ 2 (สีส้ม) — เหมาะสำหรับใช้ติดตามประกอบกลุ่มอุตสาหกรรมหรือธีมที่สนใจ";
       } else {
         impactEn = "Level 1 (Yellow): Light background update.";
-        impactTh = "ระดับ 1 (สีเหลือง) — ข้อมูลทั่วไป ไว้ดูประกอบบริบท";
+        impactTh = "ระดับ 1 (สีเหลือง) — ข้อมูลทั่วไป สำหรับติดตามบริบทโดยรวม";
       }
 
       const lower = `${title} ${rawSummary} ${ticker}`.toLowerCase();
@@ -1097,17 +1361,17 @@
         dimsTh.push(`แท็ก: ${ticker} (${sectorName})`);
       } else {
         dimsEn.push("Broad Market / Macro");
-        dimsTh.push("ภาพรวมตลาดและมหภาค");
+        dimsTh.push("ภาพรวมตลาดและเศรษฐกิจมหภาค");
       }
       if (lower.includes("fed") || lower.includes("rate") || lower.includes("inflation") || lower.includes("cpi") || lower.includes("macro")) {
         dimsEn.push("Rates & Multiples");
-        dimsTh.push("ดอกเบี้ย สภาพคล่อง และ Valuation");
+        dimsTh.push("อัตราดอกเบี้ย สภาพคล่อง และมูลค่าหุ้น");
       } else if (lower.includes("gold") || lower.includes("btc") || lower.includes("bitcoin") || lower.includes("crypto")) {
         dimsEn.push("Risk & Flows");
-        dimsTh.push("บรรยากาศเสี่ยงและกระแสเงิน");
+        dimsTh.push("ภาวะการรับความเสี่ยงและกระแสเงินทุน");
       } else {
         dimsEn.push("Fundamentals & Timing");
-        dimsTh.push("ปัจจัยพื้นฐานและจังหวะ");
+        dimsTh.push("ปัจจัยพื้นฐานและจังหวะการติดตาม");
       }
 
       return {
@@ -1249,7 +1513,7 @@
     }
 
     function updateSyncBadges(text, isOk = true) {
-      const okCls = "text-xs px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30";
+      const okCls = "text-xs px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30";
       const errCls = "text-xs px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
 
       const b1 = document.getElementById("sync-status-badge");
@@ -1261,7 +1525,7 @@
       if (b2) {
         b2.textContent = text;
         b2.className = isOk
-          ? "text-[11px] px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30"
+          ? "text-[11px] px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30"
           : "text-[11px] px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
       }
       const hdrText = document.getElementById("header-sync-code-text");
@@ -1394,8 +1658,8 @@
       const matchedStock = catalog.find((c) => c.symbol === t);
       const tickerWrap = document.getElementById("brief-ticker-wrap");
       tickerWrap.innerHTML = matchedStock
-        ? `${renderCompanyLogoHtml(matchedStock, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}<span class="font-num text-xs font-bold text-sky-400">${t}</span>`
-        : `<span class="font-num text-xs font-bold text-sky-400">${t}</span>`;
+        ? `${renderCompanyLogoHtml(matchedStock, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}<span class="font-num text-xs font-bold text-sky-300">${t}</span>`
+        : `<span class="font-num text-xs font-bold text-sky-300">${t}</span>`;
 
       document.getElementById("brief-source-label").textContent = ev.source || "Feed";
       document.getElementById("brief-headline").textContent = ev.title || "";
@@ -1409,7 +1673,7 @@
       document.getElementById("brief-affects-th").textContent = brief.affectsTh;
 
       document.getElementById("brief-custom-note").value = ev.customNote || "";
-      document.getElementById("brief-note-saved").textContent = "เซฟอัตโนมัติ";
+      document.getElementById("brief-note-saved").textContent = "บันทึกอัตโนมัติ";
 
       const extLink = document.getElementById("brief-external-link");
       if (ev.url) {
@@ -1467,7 +1731,7 @@
       });
       if (changedStarred) saveStarredFeed(starred);
 
-      document.getElementById("brief-note-saved").textContent = "เซฟแล้ว";
+      document.getElementById("brief-note-saved").textContent = "บันทึกแล้ว";
     });
 
     function formatDateKey(y, m, d) {
@@ -1494,7 +1758,7 @@
       }
 
       isSyncingNews = true;
-      if (statusEl) statusEl.textContent = "กำลังดึงข่าว...";
+      if (statusEl) statusEl.textContent = "กำลังอัปเดตข่าว...";
 
       try {
         const wlSymbols = loadWatchlist().slice(0, 6);
@@ -1557,7 +1821,7 @@
             : "เก็บเดือนล่าสุด + เดือนก่อนหน้า";
         }
       } catch (_) {
-        if (statusEl) statusEl.textContent = "ใช้ข้อมูลที่เก็บไว้ในเครื่อง";
+        if (statusEl) statusEl.textContent = "แสดงข้อมูลที่บันทึกไว้ในเครื่อง";
       } finally {
         isSyncingNews = false;
         if (parseHash().route === "watchlist") {
@@ -1586,7 +1850,7 @@
       document.querySelectorAll(".top-nav-link").forEach((a) => {
         const isCurrent = a.dataset.route === viewId || (viewId === "day-news" && a.dataset.route === "watchlist");
         a.className = isCurrent
-          ? "top-nav-link px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-400 font-semibold whitespace-nowrap transition"
+          ? "top-nav-link px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/25 font-semibold whitespace-nowrap transition"
           : "top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 whitespace-nowrap transition";
       });
     }
@@ -1624,13 +1888,13 @@
         const inWl = wl.includes(c.symbol);
         return `
           <button type="button" data-sym="${c.symbol}"
-            class="gate-chip bg-[#080c14] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/60 rounded-xl px-2.5 py-2 text-left transition">
+            class="gate-chip bg-[var(--bg-input)] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/60 rounded-xl px-2.5 py-2 text-left transition">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5 min-w-0">
                 ${renderCompanyLogoHtml(c, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}
-                <span class="font-num text-xs font-bold text-sky-400">${c.symbol}</span>
+                <span class="font-num text-xs font-bold text-sky-300">${c.symbol}</span>
               </div>
-              <span class="text-[9px] text-slate-500">${inWl ? "WL" : ""}</span>
+              <span class="text-[9px] text-slate-400">${inWl ? "WL" : ""}</span>
             </div>
             <div class="text-[11px] font-medium text-slate-300 truncate mt-1">${c.name}</div>
           </button>
@@ -1665,10 +1929,10 @@
           <button type="button" data-sym="${c.symbol}" class="sug-pick-item w-full px-3.5 py-2.5 text-left hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               ${renderCompanyLogoHtml(c, "w-4 h-4", "w-5 h-5 rounded-sm")}
-              <span class="font-num font-bold text-sky-400">${c.symbol}</span>
+              <span class="font-num font-bold text-sky-300">${c.symbol}</span>
               <span class="text-slate-200 truncate">${c.name}</span>
             </div>
-            <span class="text-slate-500 shrink-0">${c.sector}</span>
+            <span class="text-slate-400 shrink-0">${c.sector}</span>
           </button>
         `).join("");
 
@@ -1722,33 +1986,6 @@
       renderGateChips();
     });
 
-    function renderPriceChart(values) {
-      const ctx = document.getElementById("priceChart").getContext("2d");
-      if (chartObj) chartObj.destroy();
-      chartObj = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: values.map((_, i) => `P${i + 1}`),
-          datasets: [{
-            label: "Price ($)",
-            data: values,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.10)",
-            borderWidth: 2,
-            fill: true,
-            tension: 0.25
-          }]
-        },
-        options: {
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "#1e293b" } },
-            y: { ticks: { color: "#94a3b8", font: { size: 11 } }, grid: { color: "#1e293b" } }
-          }
-        }
-      });
-    }
-
     function loadStockNotes(symbol) {
       document.getElementById("note-sym-label").textContent = symbol;
       const all = loadAllNotes();
@@ -1756,7 +1993,7 @@
       document.getElementById("n-moat").value = item.moat || "";
       document.getElementById("n-risk").value = item.risk || "";
       document.getElementById("n-plan").value = item.plan || "";
-      document.getElementById("note-status-text").textContent = item.updatedAt ? `เซฟล่าสุด ${item.updatedAt}` : "พร้อมใช้งาน";
+      document.getElementById("note-status-text").textContent = item.updatedAt ? `บันทึกล่าสุด ${item.updatedAt}` : "พร้อมใช้งาน";
     }
 
     function saveStockNotes() {
@@ -1769,7 +2006,7 @@
         updatedAt: nowStr
       };
       saveAllNotes(all);
-      document.getElementById("note-status-text").textContent = `เซฟอัตโนมัติ ${nowStr}`;
+      document.getElementById("note-status-text").textContent = `บันทึกอัตโนมัติ ${nowStr}`;
     }
 
     ["n-moat", "n-risk", "n-plan"].forEach((id) => {
@@ -1829,6 +2066,7 @@
       activeStock = sym;
       loadStockNotes(sym);
       syncCurrentStockWlButton(sym);
+      setActiveTimeframeButton(activeTimeframe);
 
       const info = getStockMeta(sym);
       document.getElementById("stock-symbol").textContent = info.symbol;
@@ -1841,7 +2079,7 @@
 
       const logoWrap = document.getElementById("stock-logo-wrap");
       if (logoWrap) {
-        logoWrap.innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-10 h-10 rounded-lg");
+        logoWrap.innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-11 h-11 rounded-xl");
       }
 
       let price = 0, chg = 0, pe = 0, eps = 0, roe = "0.0%", de = "0.00";
@@ -1873,7 +2111,7 @@
       const chgEl = document.getElementById("stock-change");
       const chgNum = Number(chg) || 0;
       chgEl.textContent = `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`;
-      chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md ${chgNum > 0 ? "bg-emerald-500/15 text-emerald-400" : chgNum < 0 ? "bg-rose-500/15 text-rose-400" : "bg-slate-800 text-slate-300"}`;
+      chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md ${chgNum > 0 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : chgNum < 0 ? "bg-rose-500/15 text-rose-400 border border-rose-500/25" : "bg-slate-800/80 text-slate-300"}`;
 
       document.getElementById("k-pe").textContent = Number(pe) > 0 ? `${pe}x` : "0.0x";
       document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "$0.00";
@@ -1882,10 +2120,10 @@
       document.getElementById("stock-source-label").textContent = srcLabel;
 
       applySavedCalcInputs(sym, eps, activePrice);
-
-      const series = activePrice > 0 ? [0, 0, 0, 0, 0, 0, activePrice] : info.series;
-      renderPriceChart(series);
       recomputeCalculators(false);
+
+      const hist = await fetchHistoricalSeries(sym, activeTimeframe, activePrice);
+      renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe);
     }
 
     function recomputeCalculators(shouldPersist = true) {
@@ -1981,20 +2219,20 @@
         grid.innerHTML = list.map((item) => {
           const chg = item.changePct || 0;
           return `
-            <div class="bg-[#080c14] border border-slate-800 hover:border-sky-500/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
+            <div class="bg-[var(--bg-input)] border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
               <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-left space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     ${renderCompanyLogoHtml(item, "w-4 h-4", "w-5 h-5 rounded-sm")}
-                    <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">${item.symbol}</span>
+                    <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${item.symbol}</span>
                   </div>
-                  <span class="font-num text-xs font-semibold ${chg > 0 ? "text-emerald-400" : chg < 0 ? "text-rose-400" : "text-slate-500"}">
+                  <span class="font-num text-xs font-semibold ${chg > 0 ? "text-emerald-400" : chg < 0 ? "text-rose-400" : "text-slate-400"}">
                     ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%
                   </span>
                 </div>
                 <div class="text-sm font-bold text-white truncate">${item.name}</div>
                 <div class="font-num text-xl font-bold text-white">$${(item.price || 0).toFixed(2)}</div>
-                <p class="text-[11px] text-slate-500 line-clamp-2">${item.driver}</p>
+                <p class="text-[11px] text-slate-400 line-clamp-2">${item.driver}</p>
               </button>
 
               <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
@@ -2075,7 +2313,7 @@
 
       let cells = "";
       for (let i = 0; i < firstDayIndex; i++) {
-        cells += `<div class="h-24 rounded-xl bg-[#080c14]/40 border border-slate-800/40"></div>`;
+        cells += `<div class="h-24 rounded-xl bg-[var(--bg-input)]/40 border border-slate-800/40"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -2085,10 +2323,10 @@
         const maxLv = items.length ? Math.max(...items.map((x) => Number(x.level) || 1)) : 0;
         const lvMeta = maxLv > 0 ? getLevelMeta(maxLv) : null;
 
-        const baseStyle = lvMeta ? lvMeta.cellBorder : "bg-[#080c14] border-slate-800/80 hover:bg-slate-800/40";
+        const baseStyle = lvMeta ? lvMeta.cellBorder : "bg-[var(--bg-input)] border-slate-800/80 hover:bg-slate-800/40";
         const todayStyle = isToday
           ? "border-2 !border-sky-400"
-          : "border hover:border-sky-500/70";
+          : "border hover:border-sky-400/70";
 
         cells += `
           <button type="button" data-date="${dateKey}"
@@ -2108,7 +2346,7 @@
                 return `
                   <div class="flex items-center gap-1 text-[10px] truncate text-slate-300">
                     <span class="w-1.5 h-1.5 rounded-full ${m.dotClass} shrink-0"></span>
-                    <span class="font-num text-[9px] ${ev.kind === "event" ? "text-amber-300" : "text-sky-400"} shrink-0">[${k.tag}]</span>
+                    <span class="font-num text-[9px] ${ev.kind === "event" ? "text-amber-300" : "text-sky-300"} shrink-0">[${k.tag}]</span>
                     <span class="truncate">${ev.title}</span>
                   </div>
                 `;
@@ -2143,11 +2381,11 @@
 
       if (multiSelectMode) {
         toggleBtn.textContent = "ยกเลิกโหมดเลือก";
-        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-semibold transition";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold transition";
         delSelectedBtn.classList.remove("hidden");
       } else {
         toggleBtn.textContent = "เลือกหลายรายการ";
-        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-[#080c14] hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-medium transition";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-slate-200 text-xs font-medium transition";
         delSelectedBtn.classList.add("hidden");
       }
       selCountEl.textContent = String(selectedStarredIds.size);
@@ -2155,8 +2393,8 @@
       const container = document.getElementById("starred-feed-list");
       if (!list.length) {
         container.innerHTML = `
-          <div class="p-6 text-center text-xs text-slate-500">
-            ยังไม่มีรายการในคลังดาว — กดดาวที่ข่าว/กำหนดการ หรือเพิ่มรายการใหม่ไว้ดูซ้ำได้
+          <div class="p-6 text-center text-xs text-slate-400">
+            ยังไม่มีรายการในคลังดาว — กดปุ่มดาวที่ข่าวหรือกำหนดการ หรือเพิ่มรายการใหม่ไว้ติดตามซ้ำได้
           </div>
         `;
         return;
@@ -2167,7 +2405,7 @@
         const kindMeta = getKindMeta(item.kind);
         const isChecked = selectedStarredIds.has(item.id);
         const originLabel = item.originType === "custom"
-          ? "จดเอง"
+          ? "บันทึกเอง"
           : (item.originType === "global_copy" ? "ข่าวติดดาว" : "ติดดาว");
 
         return `
@@ -2184,18 +2422,18 @@
                   <span class="font-num text-[11px] text-amber-300 font-semibold">${item.date || "-"}</span>
                   <span class="font-num text-[10px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag}</span>
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${meta.badgeClass}">${meta.label}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-[#101622] border border-slate-800 text-slate-400">${originLabel}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded bg-[#111a2e] border border-slate-700/70 text-slate-300">${originLabel}</span>
                   ${renderNewsTickerBadgeHtml(item.ticker)}
                 </div>
                 <div class="text-sm font-semibold text-white truncate">${item.title}</div>
-                ${item.summary ? `<p class="text-xs text-slate-500 line-clamp-1">${item.summary}</p>` : ""}
+                ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-1">${item.summary}</p>` : ""}
               </div>
             </div>
 
             <div class="stop-prop flex items-center gap-2 shrink-0">
               <button type="button" data-id="${item.id}"
-                class="unstar-btn text-xs px-2.5 py-1.5 rounded-lg bg-[#101622] hover:bg-slate-800 text-amber-300 border border-slate-700/80 transition">
-                ★ เอาออก
+                class="unstar-btn text-xs px-2.5 py-1.5 rounded-lg bg-[#111a2e] hover:bg-slate-800 text-amber-300 border border-slate-700/70 transition">
+                ★ นำออก
               </button>
             </div>
           </div>
@@ -2223,7 +2461,7 @@
 
       container.querySelectorAll(".unstar-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!confirm("ยืนยันนำรายการนี้ออกจากคลังดาวใช่ไหม?")) return;
+          if (!confirm("ยืนยันการนำรายการนี้ออกจากคลังดาวหรือไม่?")) return;
           const next = loadStarredFeed().filter((x) => x.id !== btn.dataset.id);
           selectedStarredIds.delete(btn.dataset.id);
           saveStarredFeed(next);
@@ -2241,7 +2479,7 @@
 
     document.getElementById("delete-selected-starred-btn").addEventListener("click", () => {
       if (!selectedStarredIds.size) return;
-      if (!confirm(`ยืนยันลบรายการที่เลือกทั้งหมด ${selectedStarredIds.size} รายการใช่ไหม?`)) return;
+      if (!confirm(`ยืนยันการลบรายการที่เลือกทั้งหมด ${selectedStarredIds.size} รายการหรือไม่?`)) return;
       const next = loadStarredFeed().filter((x) => !selectedStarredIds.has(x.id));
       selectedStarredIds.clear();
       multiSelectMode = false;
@@ -2265,7 +2503,7 @@
         custom: "รายการที่เขียน/สร้างเอง",
         all: "ทั้งหมดในคลังดาว"
       };
-      if (!confirm(`ยืนยันล้างกลุ่ม "${labelMap[mode] || mode}" ใช่ไหม?`)) return;
+      if (!confirm(`ยืนยันการล้างกลุ่ม "${labelMap[mode] || mode}" หรือไม่?`)) return;
 
       const current = loadStarredFeed();
       let next = current;
@@ -2311,13 +2549,13 @@
         badge.className = `text-xs font-semibold px-3 py-1 rounded-md ${meta.badgeClass}`;
       } else {
         badge.textContent = "ยังไม่มีรายการ";
-        badge.className = "text-xs font-semibold px-3 py-1 rounded-md bg-[#080c14] border border-slate-800 text-slate-400";
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-300";
       }
 
       const listEl = document.getElementById("day-news-items");
       if (!items.length) {
         listEl.innerHTML = `
-          <div class="bg-[#080c14] border border-dashed border-slate-800 rounded-xl p-6 text-center text-xs text-slate-500">
+          <div class="bg-[var(--bg-input)] border border-dashed border-slate-700/70 rounded-xl p-6 text-center text-xs text-slate-400">
             ยังไม่มีข่าวหรือกำหนดการสำหรับวันที่ ${dateKey}
           </div>
         `;
@@ -2330,22 +2568,22 @@
         const starred = isItemStarred(dateKey, ev);
         return `
           <div data-idx="${idx}"
-            class="news-card-item cursor-pointer bg-[#080c14] hover:bg-slate-800/40 border border-slate-800 hover:border-sky-500/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
+            class="news-card-item cursor-pointer bg-[var(--bg-input)] hover:bg-slate-800/40 border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
             <div class="space-y-1.5 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-num text-[11px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag} • ${kindMeta.thLabel}</span>
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded ${meta.badgeClass}">${meta.label}</span>
                 ${renderNewsTickerBadgeHtml(ev.ticker)}
-                ${ev.source ? `<span class="text-[11px] text-slate-500">${ev.source}</span>` : ""}
+                ${ev.source ? `<span class="text-[11px] text-slate-400">${ev.source}</span>` : ""}
                 <span class="text-[11px] text-sky-400 font-medium">ดูสรุป →</span>
               </div>
               <div class="text-sm font-semibold text-white">${ev.title}</div>
               ${ev.summary ? `<p class="text-xs text-slate-400 line-clamp-2">${ev.summary}</p>` : ""}
               ${ev.url
                 ? `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="stop-prop inline-flex items-center gap-1 text-xs text-sky-400 hover:underline break-all">
-                    เปิดลิงก์ ↗
+                    เปิดแหล่งข้อมูล ↗
                   </a>`
-                : `<div class="text-[11px] text-slate-600">ไม่มีลิงก์แนบ</div>`}
+                : `<div class="text-[11px] text-slate-500">ไม่มีลิงก์แนบ</div>`}
             </div>
 
             <div class="stop-prop flex items-center gap-2 shrink-0 flex-wrap">
@@ -2353,16 +2591,16 @@
                 class="star-toggle-btn text-xs px-2.5 py-1.5 rounded-lg border transition ${
                   starred
                     ? "bg-amber-500/20 text-amber-300 border-amber-500/40 font-semibold"
-                    : "bg-[#101622] hover:bg-slate-800 text-slate-300 border-slate-700/80"
+                    : "bg-[#111a2e] hover:bg-slate-800 text-slate-200 border-slate-700/70"
                 }">
                 ${starred ? "★ ติดดาวแล้ว" : "☆ เก็บดาว"}
               </button>
-              <select data-idx="${idx}" class="change-level-select bg-[#101622] border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+              <select data-idx="${idx}" class="change-level-select bg-[#111a2e] border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
                 <option value="1" ${Number(ev.level) === 1 ? "selected" : ""}>Lv.1 เหลือง</option>
                 <option value="2" ${Number(ev.level) === 2 ? "selected" : ""}>Lv.2 ส้ม</option>
                 <option value="3" ${Number(ev.level) === 3 ? "selected" : ""}>Lv.3 แดง</option>
               </select>
-              <button type="button" data-idx="${idx}" class="del-news-btn text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition">
+              <button type="button" data-idx="${idx}" class="del-news-btn text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition">
                 ลบ
               </button>
             </div>
@@ -2390,7 +2628,7 @@
           if (!ev) return;
 
           if (isItemStarred(dateKey, ev)) {
-            if (!confirm("ยืนยันนำรายการนี้ออกจากคลังดาวใช่ไหม?")) return;
+            if (!confirm("ยืนยันการนำรายการนี้ออกจากคลังดาวหรือไม่?")) return;
             removeFromStarredByMatch(dateKey, ev);
           } else {
             addToStarredFeed(dateKey, ev, ev.source === "Global" ? "global_copy" : "starred_local");
