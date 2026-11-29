@@ -1396,13 +1396,43 @@
       if (e.target.id === "company-history-backdrop") closeCompanyHistoryDrawer();
     });
 
-    function timeframeToUnixRange(tf) {
+function timeframeToUnixRange(tf) {
       const nowSec = Math.floor(Date.now() / 1000);
       const daySec = 86400;
-      if (tf === "1D") return { from: nowSec - 2 * daySec, to: nowSec, resolution: "15" };
-      if (tf === "1W") return { from: nowSec - 8 * daySec, to: nowSec, resolution: "60" };
-      if (tf === "1Y") return { from: nowSec - 366 * daySec, to: nowSec, resolution: "D" };
-      return { from: nowSec - 32 * daySec, to: nowSec, resolution: "D" };
+      if (tf === "1D") {
+        return {
+          from: nowSec - 3 * daySec,
+          to: nowSec,
+          resolution: "15",
+          interval: "15m",
+          range: "5d"
+        };
+      }
+      if (tf === "1W") {
+        return {
+          from: nowSec - 10 * daySec,
+          to: nowSec,
+          resolution: "60",
+          interval: "1h",
+          range: "1mo"
+        };
+      }
+      if (tf === "1Y") {
+        return {
+          from: nowSec - 370 * daySec,
+          to: nowSec,
+          resolution: "D",
+          interval: "1d",
+          range: "1y"
+        };
+      }
+      return {
+        from: nowSec - 35 * daySec,
+        to: nowSec,
+        resolution: "D",
+        interval: "1d",
+        range: "1mo"
+      };
     }
 
     function normalizeOhlcPayload(data) {
@@ -1410,7 +1440,11 @@
 
       const arrCandidate = Array.isArray(data)
         ? data
-        : (Array.isArray(data.points) ? data.points : (Array.isArray(data.series) ? data.series : null));
+        : (Array.isArray(data.points)
+            ? data.points
+            : (Array.isArray(data.series)
+                ? data.series
+                : (Array.isArray(data.candles) ? data.candles : null)));
 
       if (arrCandidate && arrCandidate.length >= 2) {
         const rows = arrCandidate
@@ -1421,11 +1455,13 @@
             const high = Number(pt.high ?? pt.h ?? Math.max(open, close));
             const low = Number(pt.low ?? pt.l ?? Math.min(open, close));
 
-            let ts = Number(pt.time ?? pt.t);
+            let ts = Number(pt.time ?? pt.t ?? pt.timestamp);
             if (!Number.isFinite(ts) || ts <= 0) {
-              if (pt.date) {
-                const parsed = Math.floor(new Date(pt.date).getTime() / 1000);
-                ts = Number.isFinite(parsed) && parsed > 0 ? parsed : (Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400);
+              if (pt.date || pt.datetime) {
+                const parsed = Math.floor(new Date(pt.date || pt.datetime).getTime() / 1000);
+                ts = Number.isFinite(parsed) && parsed > 0
+                  ? parsed
+                  : (Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400);
               } else {
                 ts = Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400;
               }
@@ -1450,7 +1486,9 @@
           const open = Number(Array.isArray(data.o) && data.o[i] != null ? data.o[i] : close);
           const high = Number(Array.isArray(data.h) && data.h[i] != null ? data.h[i] : Math.max(open, close));
           const low = Number(Array.isArray(data.l) && data.l[i] != null ? data.l[i] : Math.min(open, close));
-          let ts = Array.isArray(data.t) && data.t[i] ? Number(data.t[i]) : (Math.floor(Date.now() / 1000) - (data.c.length - i) * 86400);
+          let ts = Array.isArray(data.t) && data.t[i]
+            ? Number(data.t[i])
+            : (Math.floor(Date.now() / 1000) - (data.c.length - i) * 86400);
           if (ts > 1e12) ts = Math.floor(ts / 1000);
           map.set(ts, { time: ts, open, high, low, close, value: close });
         });
@@ -1462,10 +1500,11 @@
     }
 
     async function fetchHistoricalSeries(symbol, tf, latestPrice) {
-      const { from, to, resolution } = timeframeToUnixRange(tf);
+      const { from, to, resolution, interval, range } = timeframeToUnixRange(tf);
+      const qs = `symbol=${encodeURIComponent(symbol)}&tf=${encodeURIComponent(tf)}&range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}&from=${from}&to=${to}&resolution=${resolution}`;
       const endpoints = [
-        `${WORKER_URL}/?action=history&symbol=${encodeURIComponent(symbol)}&range=${encodeURIComponent(tf)}&from=${from}&to=${to}&resolution=${resolution}`,
-        `${WORKER_URL}/?action=candle&symbol=${encodeURIComponent(symbol)}&range=${encodeURIComponent(tf)}&from=${from}&to=${to}&resolution=${resolution}`
+        `${WORKER_URL}/?action=history&${qs}`,
+        `${WORKER_URL}/?action=candle&${qs}`
       ];
 
       for (const url of endpoints) {
