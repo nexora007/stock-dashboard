@@ -272,7 +272,6 @@
         </div>
       </div>
 
-
       <!-- Chart + Company Profile -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-3">
@@ -632,7 +631,6 @@
         </div>
       </div>
     </section>
-
     <!-- VIEW 3: WATCHLIST & NEWS / EVENT CALENDAR -->
     <section id="view-watchlist" class="view-section hidden max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-6">
       <div class="glass-panel rounded-2xl p-5 space-y-4">
@@ -904,7 +902,8 @@
         </form>
       </div>
     </section>
-<!-- VIEW 5: NEXORA TRADINGVIEW-STYLE CHART WORKSPACE -->
+
+    <!-- VIEW 5: NEXORA TRADINGVIEW-STYLE CHART WORKSPACE -->
     <section id="view-chart" class="view-section hidden max-w-[1440px] mx-auto px-4 md:px-6 py-5 space-y-4">
       <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border border-slate-700/60">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -1003,6 +1002,7 @@
         </aside>
       </div>
     </section>
+
   </main>
 
   <!-- COMPANY FULL HISTORY & TIMELINE DRAWER -->
@@ -1478,7 +1478,7 @@
       if (e.target.id === "company-history-backdrop") closeCompanyHistoryDrawer();
     });
 
-function timeframeToUnixRange(tf) {
+    function timeframeToUnixRange(tf) {
       const cleanTf = String(tf || "1M").trim().toUpperCase();
       const nowSec = Math.floor(Date.now() / 1000);
       const daySec = 86400;
@@ -1781,7 +1781,6 @@ function timeframeToUnixRange(tf) {
 
       chart.timeScale().fitContent();
     }
-
     function syncChartControlsUI() {
       document.querySelectorAll(".tf-btn").forEach((btn) => {
         const selected = btn.dataset.tf === activeTimeframe;
@@ -1798,251 +1797,412 @@ function timeframeToUnixRange(tf) {
       });
     }
 
+    async function refreshChartForActiveStock(latestPrice = activePrice) {
+      syncChartControlsUI();
+      const { points, isRealHistory } = await fetchHistoricalSeries(activeStock, activeTimeframe, latestPrice);
+      renderPriceChart(points, isRealHistory, activeTimeframe, activeChartMode);
+    }
+
     document.querySelectorAll(".tf-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        activeTimeframe = btn.dataset.tf;
-        syncChartControlsUI();
-        const hist = await fetchHistoricalSeries(activeStock, activeTimeframe, activePrice);
-        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
+        activeTimeframe = btn.dataset.tf || "1M";
+        await refreshChartForActiveStock(activePrice);
       });
     });
 
     document.querySelectorAll(".chart-mode-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        activeChartMode = btn.dataset.mode;
-        syncChartControlsUI();
-        const hist = await fetchHistoricalSeries(activeStock, activeTimeframe, activePrice);
-        renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
+        activeChartMode = btn.dataset.mode === "candlestick" ? "candlestick" : "area";
+        await refreshChartForActiveStock(activePrice);
       });
     });
 
-    function fmtCompactUsd(rawMillionsOrUnits) {
-      const num = Number(rawMillionsOrUnits);
-      if (!Number.isFinite(num) || num <= 0) return "N/A";
-      const usd = num < 1e7 ? num * 1e6 : num;
-      if (usd >= 1e12) return `$${(usd / 1e12).toFixed(2)}T`;
-      if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
-      if (usd >= 1e6) return `$${(usd / 1e6).toFixed(2)}M`;
-      return `$${usd.toLocaleString()}`;
-    }
-
-    function fmtNumOrNA(val, decimals = 2, prefix = "", suffix = "") {
+    function fmtNum(val, dec = 2) {
       const n = Number(val);
-      if (val === null || val === undefined || val === "" || !Number.isFinite(n)) return "N/A";
-      return `${prefix}${n.toFixed(decimals)}${suffix}`;
+      if (!Number.isFinite(n)) return "-";
+      return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
     }
 
-    function populateKeyStatistics(quoteObj, metricObj, hasLiveData) {
-      const m = metricObj || {};
-      const q = quoteObj || {};
-      const statusEl = document.getElementById("stats-live-status");
-      statusEl.textContent = hasLiveData ? "Status: Worker Data" : "Status: N/A (No Data)";
-
-      const prevClose = typeof q.pc === "number" && q.pc > 0 ? `$${q.pc.toFixed(2)}` : "N/A";
-      const openVal = typeof q.o === "number" && q.o > 0 ? `$${q.o.toFixed(2)}` : "N/A";
-      const dayRange = (typeof q.l === "number" && typeof q.h === "number" && q.l > 0 && q.h > 0)
-        ? `$${q.l.toFixed(2)} - $${q.h.toFixed(2)}`
-        : "N/A";
-
-      const w52High = m["52WeekHigh"];
-      const w52Low = m["52WeekLow"];
-      const w52Range = (typeof w52High === "number" && typeof w52Low === "number" && w52High > 0 && w52Low > 0)
-        ? `$${w52Low.toFixed(2)} - $${w52High.toFixed(2)}`
-        : "N/A";
-
-      const ret1Y = typeof m["52WeekPriceReturnDaily"] === "number"
-        ? `${m["52WeekPriceReturnDaily"] >= 0 ? "+" : ""}${m["52WeekPriceReturnDaily"].toFixed(2)}%`
-        : "N/A";
-
-      document.getElementById("st-prev-close").textContent = prevClose;
-      document.getElementById("st-open").textContent = openVal;
-      document.getElementById("st-day-range").textContent = dayRange;
-      document.getElementById("st-52w-range").textContent = w52Range;
-      document.getElementById("st-1y-chg").textContent = ret1Y;
-      document.getElementById("st-beta").textContent = fmtNumOrNA(m.beta, 2);
-
-      document.getElementById("st-mcap").textContent = fmtCompactUsd(m.marketCapitalization);
-      document.getElementById("st-rev").textContent = fmtCompactUsd(m.revenueTTM);
-      document.getElementById("st-netinc").textContent = fmtCompactUsd(m.netIncomeEmployeeTTM ?? m.netIncomeTTM);
-      document.getElementById("st-eps").textContent = typeof m.epsTTM === "number" ? `$${m.epsTTM.toFixed(2)}` : "N/A";
-
-      const divYield = typeof m.dividendYieldIndicatedAnnual === "number"
-        ? `${m.dividendYieldIndicatedAnnual.toFixed(2)}%`
-        : (typeof m.currentDividendYieldTTM === "number" ? `${m.currentDividendYieldTTM.toFixed(2)}%` : "N/A");
-      document.getElementById("st-div-yield").textContent = divYield;
-      document.getElementById("st-rsi").textContent = fmtNumOrNA(m.rsi14 ?? m.rsi, 2);
-
-      const peVal = typeof m.peBasicExclExtraTTM === "number" ? `${m.peBasicExclExtraTTM.toFixed(1)}x` : "N/A";
-      const pbVal = typeof m.pbAnnual === "number" ? `${m.pbAnnual.toFixed(2)}x` : (typeof m.pbQuarterly === "number" ? `${m.pbQuarterly.toFixed(2)}x` : "N/A");
-      const roeVal = typeof m.roeTTM === "number" ? `${m.roeTTM.toFixed(1)}%` : "N/A";
-      const roaVal = typeof m.roaTTM === "number" ? `${m.roaTTM.toFixed(1)}%` : "N/A";
-      const gmVal = typeof m.grossMarginTTM === "number" ? `${m.grossMarginTTM.toFixed(1)}%` : "N/A";
-      const deVal = typeof m["totalDebt/totalEquityQuarterly"] === "number"
-        ? m["totalDebt/totalEquityQuarterly"].toFixed(2)
-        : (typeof m["totalDebt/totalEquityAnnual"] === "number" ? m["totalDebt/totalEquityAnnual"].toFixed(2) : "N/A");
-
-      document.getElementById("st-pe").textContent = peVal;
-      document.getElementById("st-pb").textContent = pbVal;
-      document.getElementById("st-roe").textContent = roeVal;
-      document.getElementById("st-roa").textContent = roaVal;
-      document.getElementById("st-gm").textContent = gmVal;
-      document.getElementById("st-de").textContent = deVal;
+    function fmtCompact(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n === 0) return "N/A";
+      const abs = Math.abs(n);
+      if (abs >= 1e12) return `${(n / 1e12).toFixed(2)}T`;
+      if (abs >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+      if (abs >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+      if (abs >= 1e3) return `${(n / 1e3).toFixed(2)}K`;
+      return n.toFixed(2);
     }
 
-    function getLevelMeta(level) {
-      const lv = Number(level) || 1;
-      if (lv === 3) {
-        return {
-          lv: 3, label: "Lv.3 แรง", enBadge: "Level 3 // High Impact",
-          dotClass: "bg-rose-500",
-          badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/30",
-          cellBorder: "border-rose-500/60 bg-rose-500/10"
-        };
-      }
-      if (lv === 2) {
-        return {
-          lv: 2, label: "Lv.2 กลาง", enBadge: "Level 2 // Moderate Impact",
-          dotClass: "bg-orange-400",
-          badgeClass: "bg-orange-500/15 text-orange-300 border border-orange-500/30",
-          cellBorder: "border-orange-400/60 bg-orange-500/10"
-        };
-      }
-      return {
-        lv: 1, label: "Lv.1 เบา", enBadge: "Level 1 // Low Impact",
-        dotClass: "bg-yellow-400",
-        badgeClass: "bg-yellow-400/15 text-yellow-300 border border-yellow-400/30",
-        cellBorder: "border-yellow-400/50 bg-yellow-400/10"
-      };
+    function fmtStatNumber(val, dec = 2, prefix = "", suffix = "") {
+      if (val === null || val === undefined || val === "") return "N/A";
+      const n = Number(val);
+      if (!Number.isFinite(n)) return String(val);
+      return `${prefix}${n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })}${suffix}`;
     }
 
-    function getKindMeta(kind) {
-      if (kind === "event") {
-        return { key: "event", tag: "EVENT", thLabel: "กำหนดการ", cls: "bg-amber-500/15 text-amber-300 border border-amber-500/30" };
-      }
-      return { key: "news", tag: "NEWS", thLabel: "ข่าว", cls: "bg-sky-500/15 text-sky-300 border border-sky-400/30" };
+    function fmtStatPercent(val, dec = 2, signed = false) {
+      if (val === null || val === undefined || val === "") return "N/A";
+      const n = Number(val);
+      if (!Number.isFinite(n)) return String(val);
+      const pct = Math.abs(n) <= 1 ? n * 100 : n;
+      const sign = signed && pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(dec)}%`;
     }
 
-    function classifyNewsImpact(headline, summary, ticker) {
-      const text = `${headline || ""} ${summary || ""}`.toLowerCase();
-      const highImpactWords = [
-        "earnings", "guidance", "q1", "q2", "q3", "q4", "revenue", "profit", "loss",
-        "fed", "fomc", "interest rate", "inflation", "cpi", "jobs", "nonfarm",
-        "sec", "antitrust", "lawsuit", "investigation", "fda", "approval",
-        "acquisition", "acquire", "merger", "buyout", "layoff", "downgrade", "upgrade", "tariff"
-      ];
-      const mediumImpactWords = [
-        "chip", "ai", "semiconductor", "memory", "hbm", "dram", "cloud", "data center",
-        "supply chain", "production", "demand", "forecast", "analyst", "price target",
-        "market", "wall street", "nasdaq", "s&p", "treasury", "yield"
-      ];
-      if (highImpactWords.some((w) => text.includes(w))) return 3;
-      if (mediumImpactWords.some((w) => text.includes(w)) || Boolean(ticker)) return 2;
-      return 1;
-    }
-
-    function buildBilingualBrief(ev) {
-      const title = (ev.title || "").trim();
-      const rawSummary = (ev.summary || "").trim();
-      const ticker = (ev.ticker || "MKT").trim().toUpperCase();
-      const lv = Number(ev.level) || 1;
-      const isEvent = ev.kind === "event";
-      const stockInfo = catalog.find((c) => c.symbol === ticker);
-      const sectorName = stockInfo ? stockInfo.sector : "Market / Schedule / Macro";
-
-      const summaryEn = rawSummary
-        ? `${title} — ${rawSummary}`
-        : `${title}. ${isEvent ? "Scheduled event" : "News item"} under ${ticker} (${sectorName}).`;
-      const summaryTh = rawSummary
-        ? `"${title}" — ${rawSummary}`
-        : `${isEvent ? "กำหนดการ" : "ข่าว"} "${title}" แท็ก ${ticker} (${sectorName})`;
-
-      let impactEn = "";
-      let impactTh = "";
-      if (lv === 3) {
-        impactEn = "Level 3 (Red): High volatility or estimate impact potential.";
-        impactTh = "ระดับ 3 (สีแดง) — มีโอกาสส่งผลต่อราคาหุ้นหรือประมาณการอย่างมีนัยสำคัญ";
-      } else if (lv === 2) {
-        impactEn = "Level 2 (Orange): Moderate relevance to sector or theme tracking.";
-        impactTh = "ระดับ 2 (สีส้ม) — เหมาะสำหรับใช้ติดตามประกอบกลุ่มอุตสาหกรรมหรือธีมที่สนใจ";
-      } else {
-        impactEn = "Level 1 (Yellow): Light background update.";
-        impactTh = "ระดับ 1 (สีเหลือง) — ข้อมูลทั่วไป สำหรับติดตามบริบทโดยรวม";
-      }
-
-      const lower = `${title} ${rawSummary} ${ticker}`.toLowerCase();
-      const dimsEn = [];
-      const dimsTh = [];
-      if (ticker && ticker !== "MKT") {
-        dimsEn.push(`Tag: ${ticker} (${sectorName})`);
-        dimsTh.push(`แท็ก: ${ticker} (${sectorName})`);
-      } else {
-        dimsEn.push("Broad Market / Macro");
-        dimsTh.push("ภาพรวมตลาดและเศรษฐกิจมหภาค");
-      }
-      if (lower.includes("fed") || lower.includes("rate") || lower.includes("inflation") || lower.includes("cpi") || lower.includes("macro")) {
-        dimsEn.push("Rates & Multiples");
-        dimsTh.push("อัตราดอกเบี้ย สภาพคล่อง และมูลค่าหุ้น");
-      } else if (lower.includes("gold") || lower.includes("btc") || lower.includes("bitcoin") || lower.includes("crypto")) {
-        dimsEn.push("Risk & Flows");
-        dimsTh.push("ภาวะการรับความเสี่ยงและกระแสเงินทุน");
-      } else {
-        dimsEn.push("Fundamentals & Timing");
-        dimsTh.push("ปัจจัยพื้นฐานและจังหวะการติดตาม");
-      }
-
-      return {
-        summaryEn, summaryTh, impactEn, impactTh,
-        affectsEn: dimsEn.join(" • "),
-        affectsTh: dimsTh.join(" • ")
-      };
-    }
-
-    function parseYearMonthFromDateKey(dateKey) {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ""));
-      if (!m) return null;
-      return { year: Number(m[1]), monthIndex: Number(m[2]) - 1 };
-    }
-
-    function pruneStaleMonthlyCalendar(calObj) {
-      const now = new Date();
-      const currentOrdinal = now.getFullYear() * 12 + now.getMonth();
-      const minKeepOrdinal = currentOrdinal - 1;
-      const cleaned = {};
-
-      Object.keys(calObj || {}).forEach((dateKey) => {
-        const ym = parseYearMonthFromDateKey(dateKey);
-        if (!ym) return;
-        const itemOrdinal = ym.year * 12 + ym.monthIndex;
-        if (itemOrdinal >= minKeepOrdinal) {
-          const list = Array.isArray(calObj[dateKey]) ? calObj[dateKey] : [];
-          if (list.length) cleaned[dateKey] = list;
+    function pickFirst(obj, keys) {
+      if (!obj || typeof obj !== "object") return undefined;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+          return obj[k];
         }
-      });
-
-      return cleaned;
+      }
+      return undefined;
     }
 
-    function loadCalendarData() {
+    function renderKeyStatistics(quoteData, metricsData, currentPrice) {
+      const q = quoteData && typeof quoteData === "object" ? quoteData : {};
+      const m = metricsData && typeof metricsData === "object" ? metricsData : {};
+      const src = { ...q, ...(m.metric && typeof m.metric === "object" ? m.metric : {}), ...m };
+
+      const prevClose = pickFirst(src, ["pc", "previousClose", "prevClose", "regularMarketPreviousClose"]);
+      const openPrice = pickFirst(src, ["o", "open", "regularMarketOpen"]);
+      const dayLow = pickFirst(src, ["l", "low", "dayLow", "regularMarketDayLow"]);
+      const dayHigh = pickFirst(src, ["h", "high", "dayHigh", "regularMarketDayHigh"]);
+      const w52Low = pickFirst(src, ["52WeekLow", "fiftyTwoWeekLow", "w52Low", "week52Low"]);
+      const w52High = pickFirst(src, ["52WeekHigh", "fiftyTwoWeekHigh", "w52High", "week52High"]);
+      const y1Chg = pickFirst(src, ["52WeekPriceReturnDaily", "1yChange", "oneYearReturn", "return1Y", "ytdReturn"]);
+      const beta = pickFirst(src, ["beta", "beta3Y", "beta5Y"]);
+      const mcap = pickFirst(src, ["marketCap", "marketCapitalization", "mcap"]);
+      const rev = pickFirst(src, ["revenueTTM", "totalRevenue", "revenue"]);
+      const netInc = pickFirst(src, ["netIncomeTTM", "netIncome"]);
+      const eps = pickFirst(src, ["epsTTM", "trailingEps", "eps", "epsAnnual"]);
+      const divYield = pickFirst(src, ["dividendYieldIndicatedAnnual", "dividendYield", "divYield"]);
+      const rsi = pickFirst(src, ["rsi14", "rsi"]);
+      const pe = pickFirst(src, ["peTTM", "peBasicExclExtraTTM", "trailingPE", "pe"]);
+      const pb = pickFirst(src, ["pbQuarterly", "pbAnnual", "priceToBook", "pb"]);
+      const roe = pickFirst(src, ["roeTTM", "roeRfy", "returnOnEquity"]);
+      const roa = pickFirst(src, ["roaTTM", "roaRfy", "returnOnAssets"]);
+      const gm = pickFirst(src, ["grossMarginTTM", "grossMargin5Y", "grossMargins"]);
+      const de = pickFirst(src, ["totalDebtToEquityQuarterly", "totalDebtToEquityAnnual", "debtToEquity"]);
+
+      document.getElementById("st-prev-close").textContent = fmtStatNumber(prevClose, 2, "$");
+      document.getElementById("st-open").textContent = fmtStatNumber(openPrice, 2, "$");
+
+      if (dayLow !== undefined && dayHigh !== undefined && Number.isFinite(Number(dayLow)) && Number.isFinite(Number(dayHigh))) {
+        document.getElementById("st-day-range").textContent = `$${Number(dayLow).toFixed(2)} - $${Number(dayHigh).toFixed(2)}`;
+      } else {
+        document.getElementById("st-day-range").textContent = "N/A";
+      }
+
+      if (w52Low !== undefined && w52High !== undefined && Number.isFinite(Number(w52Low)) && Number.isFinite(Number(w52High))) {
+        document.getElementById("st-52w-range").textContent = `$${Number(w52Low).toFixed(2)} - $${Number(w52High).toFixed(2)}`;
+      } else {
+        document.getElementById("st-52w-range").textContent = "N/A";
+      }
+
+      document.getElementById("st-1y-chg").textContent = fmtStatPercent(y1Chg, 2, true);
+      document.getElementById("st-beta").textContent = fmtStatNumber(beta, 2);
+      document.getElementById("st-mcap").textContent = mcap !== undefined ? `$${fmtCompact(mcap)}` : "N/A";
+      document.getElementById("st-rev").textContent = rev !== undefined ? `$${fmtCompact(rev)}` : "N/A";
+      document.getElementById("st-netinc").textContent = netInc !== undefined ? `$${fmtCompact(netInc)}` : "N/A";
+      document.getElementById("st-eps").textContent = fmtStatNumber(eps, 2, "$");
+      document.getElementById("st-div-yield").textContent = fmtStatPercent(divYield, 2, false);
+      document.getElementById("st-rsi").textContent = fmtStatNumber(rsi, 1);
+      document.getElementById("st-pe").textContent = fmtStatNumber(pe, 2, "", "x");
+      document.getElementById("st-pb").textContent = fmtStatNumber(pb, 2, "", "x");
+      document.getElementById("st-roe").textContent = fmtStatPercent(roe, 2, false);
+      document.getElementById("st-roa").textContent = fmtStatPercent(roa, 2, false);
+      document.getElementById("st-gm").textContent = fmtStatPercent(gm, 2, false);
+      document.getElementById("st-de").textContent = fmtStatNumber(de, 2);
+
+      const hasMetrics = Object.keys(metricsData || {}).length > 0;
+      const hasQuote = Number(currentPrice) > 0 || prevClose !== undefined;
+      document.getElementById("stats-live-status").textContent = hasMetrics
+        ? "Quote + Metrics Loaded"
+        : (hasQuote ? "Quote Loaded (Metrics N/A)" : "Status: N/A");
+    }
+
+    function getDefaultCalcForSymbol(symbol) {
+      const sym = String(symbol || "").toUpperCase();
+      if (sym === "NVDA") {
+        return {
+          eps: 4.50, pe: 32, growth: 18, mos: 20,
+          cap: 100000, risk: 1.0, entry: 0, stop: 0,
+          monthly: 5000, years: 5, rate: 15
+        };
+      }
+      return {
+        eps: 0, pe: 0, growth: 0, mos: 0,
+        cap: 0, risk: 0, entry: 0, stop: 0,
+        monthly: 0, years: 1, rate: 0
+      };
+    }
+
+    function loadCalcForSymbol(symbol) {
+      const sym = String(symbol || activeStock).toUpperCase();
+      const all = loadAllCalculators();
+      const defaults = getDefaultCalcForSymbol(sym);
+      const saved = all[sym] && typeof all[sym] === "object" ? all[sym] : {};
+      const data = { ...defaults, ...saved };
+
+      document.getElementById("calc-eps").value = data.eps ?? 0;
+      document.getElementById("calc-pe").value = data.pe ?? 0;
+      document.getElementById("calc-growth").value = data.growth ?? 0;
+      document.getElementById("calc-mos").value = data.mos ?? 0;
+
+      document.getElementById("pos-cap").value = data.cap ?? 0;
+      document.getElementById("pos-risk").value = data.risk ?? 0;
+      document.getElementById("pos-entry").value = data.entry ?? 0;
+      document.getElementById("pos-stop").value = data.stop ?? 0;
+
+      document.getElementById("dca-monthly").value = data.monthly ?? 0;
+      document.getElementById("dca-years").value = data.years ?? 1;
+      document.getElementById("dca-rate").value = data.rate ?? 0;
+
+      recalcAll(false);
+    }
+
+    function persistCurrentCalc() {
+      const sym = String(activeStock || "NVDA").toUpperCase();
+      const all = loadAllCalculators();
+      all[sym] = {
+        eps: Number(document.getElementById("calc-eps").value) || 0,
+        pe: Number(document.getElementById("calc-pe").value) || 0,
+        growth: Number(document.getElementById("calc-growth").value) || 0,
+        mos: Number(document.getElementById("calc-mos").value) || 0,
+        cap: Number(document.getElementById("pos-cap").value) || 0,
+        risk: Number(document.getElementById("pos-risk").value) || 0,
+        entry: Number(document.getElementById("pos-entry").value) || 0,
+        stop: Number(document.getElementById("pos-stop").value) || 0,
+        monthly: Number(document.getElementById("dca-monthly").value) || 0,
+        years: Math.max(1, Number(document.getElementById("dca-years").value) || 1),
+        rate: Number(document.getElementById("dca-rate").value) || 0
+      };
+      saveAllCalculators(all, true);
+    }
+
+    function recalcAll(shouldPersist = true) {
+      const eps = Number(document.getElementById("calc-eps").value) || 0;
+      const pe = Number(document.getElementById("calc-pe").value) || 0;
+      const growth = Number(document.getElementById("calc-growth").value) || 0;
+      const mos = Math.min(90, Math.max(0, Number(document.getElementById("calc-mos").value) || 0));
+
+      const fair = eps * pe;
+      const bear = fair * 0.75;
+      const bull = fair * 1.25;
+      const mosPrice = fair * (1 - mos / 100);
+
+      document.getElementById("out-bear").textContent = `$${fmtNum(bear)}`;
+      document.getElementById("out-fair").textContent = `$${fmtNum(fair)}`;
+      document.getElementById("out-bull").textContent = `$${fmtNum(bull)}`;
+      document.getElementById("out-mos-price").textContent = `$${fmtNum(mosPrice)}`;
+
+      const upsideEl = document.getElementById("out-upside");
+      if (activePrice > 0 && fair > 0) {
+        const diff = ((fair - activePrice) / activePrice) * 100;
+        upsideEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%`;
+        upsideEl.className = `font-num font-bold ${diff >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      } else {
+        upsideEl.textContent = "0.0%";
+        upsideEl.className = "font-num font-bold text-slate-400";
+      }
+
+      document.getElementById("out-peg").textContent = growth > 0 ? `${(pe / growth).toFixed(2)}x` : "0.00x";
+      document.getElementById("out-ey").textContent = pe > 0 ? `${((1 / pe) * 100).toFixed(1)}%` : "0.0%";
+
+      const cap = Number(document.getElementById("pos-cap").value) || 0;
+      const riskPct = Number(document.getElementById("pos-risk").value) || 0;
+      const entry = Number(document.getElementById("pos-entry").value) || 0;
+      const stop = Number(document.getElementById("pos-stop").value) || 0;
+
+      const maxLoss = cap * (riskPct / 100);
+      const riskPerShare = Math.abs(entry - stop);
+      const shares = riskPerShare > 0 ? Math.floor(maxLoss / riskPerShare) : 0;
+      const stopDistPct = entry > 0 ? (riskPerShare / entry) * 100 : 0;
+      const rewardPerShare = fair > 0 && entry > 0 ? Math.max(0, fair - entry) : 0;
+      const rr = riskPerShare > 0 ? rewardPerShare / riskPerShare : 0;
+
+      document.getElementById("out-max-loss").textContent = fmtNum(maxLoss, 0);
+      document.getElementById("out-shares").textContent = `${shares.toLocaleString("en-US")} หุ้น`;
+      document.getElementById("out-stop-pct").textContent = `${stopDistPct.toFixed(1)}%`;
+      document.getElementById("out-rr").textContent = rr > 0 ? `1 : ${rr.toFixed(2)}` : "0.00";
+
+      const monthly = Number(document.getElementById("dca-monthly").value) || 0;
+      const years = Math.max(1, Number(document.getElementById("dca-years").value) || 1);
+      const annualRate = (Number(document.getElementById("dca-rate").value) || 0) / 100;
+      const months = years * 12;
+      const r = annualRate / 12;
+
+      let fv = 0;
+      if (r > 0) {
+        fv = monthly * (((Math.pow(1 + r, months) - 1) / r) * (1 + r));
+      } else {
+        fv = monthly * months;
+      }
+      const principal = monthly * months;
+      const gain = fv - principal;
+
+      document.getElementById("out-dca-principal").textContent = fmtNum(principal, 0);
+      document.getElementById("out-dca-gain").textContent = fmtNum(gain, 0);
+      document.getElementById("out-dca-fv").textContent = fmtNum(fv, 0);
+
+      if (shouldPersist) persistCurrentCalc();
+    }
+
+    document.querySelectorAll(".calc-persist-input").forEach((inp) => {
+      inp.addEventListener("input", () => recalcAll(true));
+    });
+
+    function loadNotesFor(symbol) {
+      const all = loadAllNotes();
+      const n = all[symbol] || { moat: "", risk: "", plan: "" };
+      document.getElementById("note-sym-label").textContent = symbol;
+      document.getElementById("n-moat").value = n.moat || "";
+      document.getElementById("n-risk").value = n.risk || "";
+      document.getElementById("n-plan").value = n.plan || "";
+      document.getElementById("note-status-text").textContent = "บันทึกอัตโนมัติในเครื่อง";
+    }
+
+    function saveNotesFor(symbol) {
+      const all = loadAllNotes();
+      all[symbol] = {
+        moat: document.getElementById("n-moat").value,
+        risk: document.getElementById("n-risk").value,
+        plan: document.getElementById("n-plan").value,
+        updatedAt: new Date().toISOString()
+      };
+      saveAllNotes(all, true);
+      document.getElementById("note-status-text").textContent = "บันทึกแล้ว";
+    }
+
+    ["n-moat", "n-risk", "n-plan"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => saveNotesFor(activeStock));
+    });
+
+    async function fetchMetricsSafely(symbol) {
+      const endpoints = [
+        `${WORKER_URL}/?action=metrics&symbol=${encodeURIComponent(symbol)}`,
+        `${WORKER_URL}/?action=fundamentals&symbol=${encodeURIComponent(symbol)}`
+      ];
+      for (const url of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const json = await res.json();
+          if (json && typeof json === "object") return json;
+        } catch (_) {
+          clearTimeout(timer);
+        }
+      }
+      return null;
+    }
+
+    async function loadStockData(symbol) {
+      activeStock = (symbol || "NVDA").trim().toUpperCase();
+      const info = getStockMeta(activeStock);
+
+      document.getElementById("stock-logo-wrap").innerHTML = renderCompanyLogoHtml(info, "w-7 h-7", "w-11 h-11 rounded-xl");
+      document.getElementById("stock-name").textContent = info.name;
+      document.getElementById("stock-symbol").textContent = info.symbol;
+      document.getElementById("stock-sector").textContent = info.sector;
+      document.getElementById("stock-source-label").textContent = `กำลังดึงข้อมูลจาก ${WORKER_URL}...`;
+
+      document.getElementById("c-founded-pill").textContent = `ก่อตั้ง: ${info.founded || "N/A"}`;
+      document.getElementById("c-founders").textContent = info.founders || "N/A";
+      document.getElementById("c-leaders").textContent = info.leaders || "N/A";
+      document.getElementById("c-history").textContent = info.history || "N/A";
+      document.getElementById("c-ecosystem-preview").textContent = info.ecosystem || "N/A";
+      document.getElementById("c-source-preview").textContent = `แหล่งอ้างอิง: ${info.sources?.[0]?.label || "ข้อมูลบริษัท"}`;
+
+      updateCurrentWatchlistButton();
+      loadNotesFor(activeStock);
+      loadCalcForSymbol(activeStock);
+      renderKeyStatistics(null, null, 0);
+
+      let quoteObj = null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(activeStock)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        quoteObj = data;
+        const price = Number(data.c ?? data.price ?? data.regularMarketPrice);
+        const pct = Number(data.dp ?? data.changePercent ?? data.regularMarketChangePercent);
+
+        if (Number.isFinite(price) && price > 0) {
+          activePrice = price;
+          document.getElementById("stock-price").textContent = `$${price.toFixed(2)}`;
+          const pos = Number.isFinite(pct) ? pct >= 0 : true;
+          const badge = document.getElementById("stock-change");
+          badge.textContent = Number.isFinite(pct)
+            ? `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`
+            : "LIVE";
+          badge.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md ${
+            pos ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
+          }`;
+          document.getElementById("stock-source-label").textContent = "เชื่อมต่อข้อมูลราคาสำเร็จ";
+        } else {
+          activePrice = 0;
+          document.getElementById("stock-price").textContent = "$0.00";
+          document.getElementById("stock-source-label").textContent = "ยังไม่พบราคาจาก Worker";
+        }
+      } catch (_) {
+        clearTimeout(timer);
+        activePrice = 0;
+        document.getElementById("stock-price").textContent = "$0.00";
+        document.getElementById("stock-source-label").textContent = "ไม่สามารถดึงราคาสดได้ในขณะนี้";
+      }
+
+      const metricsObj = await fetchMetricsSafely(activeStock);
+      renderKeyStatistics(quoteObj, metricsObj, activePrice);
+      recalcAll(false);
+      await refreshChartForActiveStock(activePrice);
+    }
+
+    function updateCurrentWatchlistButton() {
+      const btn = document.getElementById("toggle-current-wl-btn");
+      if (!btn) return;
+      const wl = loadWatchlist();
+      const exists = wl.includes(activeStock);
+      btn.textContent = exists ? "✓ อยู่ใน Watchlist" : "+ ใน Watchlist";
+      btn.className = exists
+        ? "text-xs px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-semibold transition"
+        : "text-xs px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 font-medium transition";
+    }
+
+    document.getElementById("toggle-current-wl-btn").addEventListener("click", () => {
+      const wl = loadWatchlist();
+      if (wl.includes(activeStock)) {
+        saveWatchlist(wl.filter((s) => s !== activeStock), true);
+      } else {
+        saveWatchlist([...wl, activeStock], true);
+      }
+      updateCurrentWatchlistButton();
+    });
+
+    function loadCalendar() {
       try {
         const raw = JSON.parse(localStorage.getItem(CALENDAR_KEY) || "{}");
-        const pruned = pruneStaleMonthlyCalendar(raw);
-        if (JSON.stringify(raw) !== JSON.stringify(pruned)) {
-          localStorage.setItem(CALENDAR_KEY, JSON.stringify(pruned));
-        }
-        return pruned;
+        return raw && typeof raw === "object" ? raw : {};
       } catch (_) {
         return {};
       }
     }
 
-    function saveCalendarData(data, triggerAutoPush = true) {
-      const pruned = pruneStaleMonthlyCalendar(data);
-      localStorage.setItem(CALENDAR_KEY, JSON.stringify(pruned));
+    function saveCalendar(cal, triggerAutoPush = true) {
+      localStorage.setItem(CALENDAR_KEY, JSON.stringify(cal && typeof cal === "object" ? cal : {}));
       if (triggerAutoPush) maybeAutoPushSync();
-      return pruned;
     }
 
-    function loadStarredFeed() {
+    function loadStarred() {
       try {
         const raw = JSON.parse(localStorage.getItem(STARRED_KEY) || "[]");
         return Array.isArray(raw) ? raw : [];
@@ -2051,249 +2211,361 @@ function timeframeToUnixRange(tf) {
       }
     }
 
-    function saveStarredFeed(list, triggerAutoPush = true) {
-      const arr = Array.isArray(list) ? list : [];
-      localStorage.setItem(STARRED_KEY, JSON.stringify(arr));
+    function saveStarred(list, triggerAutoPush = true) {
+      localStorage.setItem(STARRED_KEY, JSON.stringify(Array.isArray(list) ? list : []));
       if (triggerAutoPush) maybeAutoPushSync();
-      return arr;
-    }
-
-    function isItemStarred(dateKey, ev) {
-      const list = loadStarredFeed();
-      return list.some((s) =>
-        (ev.id && s.sourceId === ev.id) ||
-        (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || ""))
-      );
-    }
-
-    function addToStarredFeed(dateKey, ev, originType = "starred_local") {
-      const list = loadStarredFeed();
-      const exists = list.some((s) =>
-        (ev.id && s.sourceId === ev.id) ||
-        (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || ""))
-      );
-      if (exists) return;
-
-      const isGlobal = Boolean(ev.isGlobal || ev.source === "Global");
-      const entry = {
-        id: genId(),
-        sourceId: ev.id || "",
-        date: dateKey,
-        kind: ev.kind === "event" ? "event" : "news",
-        level: Number(ev.level) || 1,
-        ticker: (ev.ticker || "").trim().toUpperCase(),
-        title: ev.title || "",
-        summary: ev.summary || "",
-        url: ev.url || "",
-        source: ev.source || "Saved",
-        originType: originType === "custom" ? "custom" : (isGlobal ? "global_copy" : "starred_local"),
-        customNote: ev.customNote || "",
-        savedAt: new Date().toISOString()
-      };
-      list.unshift(entry);
-      saveStarredFeed(list);
-    }
-
-    function removeFromStarredByMatch(dateKey, ev) {
-      const list = loadStarredFeed().filter((s) =>
-        !((ev.id && s.sourceId === ev.id) ||
-          (s.date === dateKey && s.title === ev.title && (s.url || "") === (ev.url || "")))
-      );
-      saveStarredFeed(list);
     }
 
     function getSyncCode() {
-      return (localStorage.getItem(SYNC_CODE_KEY) || "").trim().toLowerCase();
-    }
-
-    function syncAllCodeInputs(clean) {
-      const inp1 = document.getElementById("sync-code-input");
-      const inp2 = document.getElementById("gate-sync-code-input");
-      if (inp1 && inp1.value !== clean) inp1.value = clean;
-      if (inp2 && inp2.value !== clean) inp2.value = clean;
-    }
-
-    function syncAllAutoToggles(isChecked) {
-      const t1 = document.getElementById("sync-auto-push-toggle");
-      const t2 = document.getElementById("gate-sync-auto-toggle");
-      if (t1) t1.checked = isChecked;
-      if (t2) t2.checked = isChecked;
+      return (localStorage.getItem(SYNC_CODE_KEY) || "").trim();
     }
 
     function setSyncCode(code) {
-      const clean = String(code || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32);
-      localStorage.setItem(SYNC_CODE_KEY, clean);
-      syncAllCodeInputs(clean);
-      updateSyncBadges(clean ? `รหัส: ${clean}` : "ยังไม่ตั้งรหัส", true);
-      return clean;
+      const clean = (code || "").trim();
+      if (clean) localStorage.setItem(SYNC_CODE_KEY, clean);
+      else localStorage.removeItem(SYNC_CODE_KEY);
+      renderSyncCodeUi();
     }
 
-    function updateSyncBadges(text, isOk = true) {
-      const okCls = "text-xs px-2.5 py-1 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30";
-      const errCls = "text-xs px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
+    function isAutoPushEnabled() {
+      return localStorage.getItem(SYNC_AUTO_PUSH_KEY) === "1";
+    }
 
-      const b1 = document.getElementById("sync-status-badge");
-      if (b1) {
-        b1.textContent = text;
-        b1.className = isOk ? okCls : errCls;
-      }
-      const b2 = document.getElementById("gate-sync-badge");
-      if (b2) {
-        b2.textContent = text;
-        b2.className = isOk
-          ? "text-[11px] px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30"
-          : "text-[11px] px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30";
-      }
-      const hdrText = document.getElementById("header-sync-code-text");
-      const hdrDot = document.getElementById("header-sync-dot");
-      if (hdrText) hdrText.textContent = text;
-      if (hdrDot) {
-        hdrDot.className = `w-1.5 h-1.5 rounded-full ${isOk && getSyncCode() ? "bg-emerald-400" : "bg-slate-500"}`;
+    function setAutoPushEnabled(enabled) {
+      localStorage.setItem(SYNC_AUTO_PUSH_KEY, enabled ? "1" : "0");
+      document.querySelectorAll("#sync-auto-push-toggle, #gate-sync-auto-toggle").forEach((el) => {
+        el.checked = Boolean(enabled);
+      });
+    }
+
+    function renderSyncCodeUi() {
+      const code = getSyncCode();
+      const autoOn = isAutoPushEnabled();
+
+      document.querySelectorAll("#sync-code-input, #gate-sync-code-input").forEach((inp) => {
+        if (inp.value !== code) inp.value = code;
+      });
+      document.querySelectorAll("#sync-auto-push-toggle, #gate-sync-auto-toggle").forEach((el) => {
+        el.checked = autoOn;
+      });
+
+      const dot = document.getElementById("header-sync-dot");
+      const headerText = document.getElementById("header-sync-code-text");
+      const gateBadge = document.getElementById("gate-sync-badge");
+      const wlBadge = document.getElementById("sync-status-badge");
+
+      if (code) {
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        if (headerText) headerText.textContent = `ซิงก์: ${code}`;
+        if (gateBadge) {
+          gateBadge.textContent = `รหัส: ${code}`;
+          gateBadge.className = "text-[11px] px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35";
+        }
+        if (wlBadge) {
+          wlBadge.textContent = `รหัสซิงก์: ${code}`;
+          wlBadge.className = "text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/35";
+        }
+      } else {
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-slate-500";
+        if (headerText) headerText.textContent = "ยังไม่ตั้งรหัสซิงก์";
+        if (gateBadge) {
+          gateBadge.textContent = "ยังไม่ตั้งรหัส";
+          gateBadge.className = "text-[11px] px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/70";
+        }
+        if (wlBadge) {
+          wlBadge.textContent = "ยังไม่ได้ตั้งรหัสซิงก์";
+          wlBadge.className = "text-xs px-2.5 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/70 text-slate-200";
+        }
       }
     }
 
-    function collectFullWorkspacePayload(code) {
-      persistCurrentStockCalcInputs();
+    function setAllSyncBadges(text) {
+      const wlBadge = document.getElementById("sync-status-badge");
+      const gateBadge = document.getElementById("gate-sync-badge");
+      if (wlBadge) wlBadge.textContent = text;
+      if (gateBadge) gateBadge.textContent = text;
+    }
+
+    function buildFullWorkspaceBundle() {
       return {
-        code,
-        calendar: loadCalendarData(),
-        starred: loadStarredFeed(),
+        version: 3,
+        exportedAt: new Date().toISOString(),
         watchlist: loadWatchlist(),
+        calendar: loadCalendar(),
+        starred: loadStarred(),
         notes: loadAllNotes(),
         calculators: loadAllCalculators()
       };
     }
 
-    async function pushSyncData(sourceInputId = "sync-code-input") {
-      const rawVal = document.getElementById(sourceInputId)?.value || getSyncCode();
-      const code = setSyncCode(rawVal);
-      if (!code) {
-        updateSyncBadges("กรุณากรอกรหัสซิงก์ก่อน", false);
-        return;
+    function applyImportedWorkspaceBundle(bundle) {
+      if (!bundle || typeof bundle !== "object") return false;
+      const hasAnyField =
+        Array.isArray(bundle.watchlist) ||
+        (bundle.calendar && typeof bundle.calendar === "object") ||
+        Array.isArray(bundle.starred) ||
+        (bundle.notes && typeof bundle.notes === "object") ||
+        (bundle.calculators && typeof bundle.calculators === "object");
+
+      if (!hasAnyField) return false;
+
+      if (Array.isArray(bundle.watchlist) && bundle.watchlist.length) {
+        saveWatchlist(bundle.watchlist, false);
       }
-      updateSyncBadges("กำลังอัปโหลด...", true);
+      if (bundle.calendar && typeof bundle.calendar === "object") {
+        saveCalendar(bundle.calendar, false);
+      }
+      if (Array.isArray(bundle.starred)) {
+        saveStarred(bundle.starred, false);
+      }
+      if (bundle.notes && typeof bundle.notes === "object") {
+        saveAllNotes(bundle.notes, false);
+      }
+      if (bundle.calculators && typeof bundle.calculators === "object") {
+        saveAllCalculators(bundle.calculators, false);
+      }
+
+      selectedStarredIds.clear();
+      renderWatchlistPage();
+      renderCalendar();
+      renderStarredFeed();
+      loadNotesFor(activeStock);
+      loadCalcForSymbol(activeStock);
+      if (activeDayDate) renderDayNewsPage(activeDayDate);
+      return true;
+    }
+
+    async function pushWorkspaceToCloud(explicitCode = "", silent = false) {
+      const code = (explicitCode || getSyncCode() || "").trim();
+      if (!code) {
+        if (!silent) setAllSyncBadges("กรุณาตั้งรหัสซิงก์ก่อน");
+        return false;
+      }
+      setSyncCode(code);
+      if (!silent) setAllSyncBadges("กำลังอัปโหลด...");
+
+      const payload = buildFullWorkspaceBundle();
       try {
-        const res = await fetch(`${WORKER_URL}/?action=sync-push`, {
+        const res = await fetch(`${WORKER_URL}/?action=sync_push&code=${encodeURIComponent(code)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(collectFullWorkspacePayload(code))
+          body: JSON.stringify({ code, data: payload })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Sync push failed");
-        updateSyncBadges(`อัปโหลดขึ้น "${code}" แล้ว`, true);
-      } catch (err) {
-        updateSyncBadges(`อัปโหลดไม่สำเร็จ: ${err.message}`, false);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!silent) setAllSyncBadges(`อัปโหลดแล้ว (${code})`);
+        return true;
+      } catch (_) {
+        if (!silent) setAllSyncBadges("อัปโหลดไม่สำเร็จ (ตรวจสอบ Worker)");
+        return false;
       }
     }
 
-    async function pullSyncData(sourceInputId = "sync-code-input") {
-      const rawVal = document.getElementById(sourceInputId)?.value || getSyncCode();
-      const code = setSyncCode(rawVal);
+    async function pullWorkspaceFromCloud(explicitCode = "", silent = false) {
+      const code = (explicitCode || getSyncCode() || "").trim();
       if (!code) {
-        updateSyncBadges("กรุณากรอกรหัสซิงก์ก่อน", false);
-        return;
+        if (!silent) setAllSyncBadges("กรุณาตั้งรหัสซิงก์ก่อน");
+        return false;
       }
-      updateSyncBadges("กำลังดึงข้อมูล...", true);
+      setSyncCode(code);
+      if (!silent) setAllSyncBadges("กำลังดึงข้อมูล...");
+
       try {
-        const res = await fetch(`${WORKER_URL}/?action=sync-pull&code=${encodeURIComponent(code)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Sync pull failed");
-
-        if (data.calendar && typeof data.calendar === "object") {
-          saveCalendarData(data.calendar, false);
+        const res = await fetch(`${WORKER_URL}/?action=sync_pull&code=${encodeURIComponent(code)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const bundle = json?.data && typeof json.data === "object" ? json.data : json;
+        const ok = applyImportedWorkspaceBundle(bundle);
+        if (!ok) {
+          if (!silent) setAllSyncBadges(`ไม่พบข้อมูลของรหัส "${code}"`);
+          return false;
         }
-        if (Array.isArray(data.starred)) {
-          saveStarredFeed(data.starred, false);
-        }
-        if (Array.isArray(data.watchlist) && data.watchlist.length) {
-          saveWatchlist(data.watchlist, false);
-        }
-        if (data.notes && typeof data.notes === "object") {
-          saveAllNotes(data.notes, false);
-        }
-        if (data.calculators && typeof data.calculators === "object") {
-          saveAllCalculators(data.calculators, false);
-        }
-
-        updateSyncBadges(`ดึงข้อมูลจาก "${code}" แล้ว`, true);
-        renderGateChips();
-        renderWatchlistPage();
-        renderCalendar();
-        renderStarredFeed();
-        if (parseHash().route === "stock") loadStockData(activeStock);
-        if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
-      } catch (err) {
-        updateSyncBadges(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, false);
+        if (!silent) setAllSyncBadges(`ดึงข้อมูลสำเร็จ (${code})`);
+        return true;
+      } catch (_) {
+        if (!silent) setAllSyncBadges("ดึงข้อมูลไม่สำเร็จ (ตรวจสอบ Worker)");
+        return false;
       }
     }
 
     let autoPushTimer = null;
     function maybeAutoPushSync() {
-      const enabled = localStorage.getItem(SYNC_AUTO_PUSH_KEY) === "1";
-      if (!enabled) return;
+      if (!isAutoPushEnabled()) return;
       const code = getSyncCode();
       if (!code) return;
       clearTimeout(autoPushTimer);
       autoPushTimer = setTimeout(() => {
-        pushSyncData("sync-code-input");
-      }, 600);
+        pushWorkspaceToCloud(code, true);
+      }, 900);
     }
 
-    document.getElementById("sync-push-btn").addEventListener("click", () => pushSyncData("sync-code-input"));
-    document.getElementById("sync-pull-btn").addEventListener("click", () => pullSyncData("sync-code-input"));
-    document.getElementById("sync-code-input").addEventListener("change", (e) => setSyncCode(e.target.value));
-    document.getElementById("sync-auto-push-toggle").addEventListener("change", (e) => {
-      localStorage.setItem(SYNC_AUTO_PUSH_KEY, e.target.checked ? "1" : "0");
-      syncAllAutoToggles(e.target.checked);
+    function getActiveSyncCodeFromInputs(preferredId) {
+      const preferred = document.getElementById(preferredId);
+      if (preferred && preferred.value.trim()) return preferred.value.trim();
+      const altId = preferredId === "gate-sync-code-input" ? "sync-code-input" : "gate-sync-code-input";
+      const alt = document.getElementById(altId);
+      if (alt && alt.value.trim()) return alt.value.trim();
+      return getSyncCode();
+    }
+
+    ["sync-code-input", "gate-sync-code-input"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", (e) => {
+        const val = e.target.value;
+        document.querySelectorAll("#sync-code-input, #gate-sync-code-input").forEach((other) => {
+          if (other !== e.target) other.value = val;
+        });
+      });
     });
 
-    document.getElementById("gate-sync-push-btn").addEventListener("click", () => pushSyncData("gate-sync-code-input"));
-    document.getElementById("gate-sync-pull-btn").addEventListener("click", () => pullSyncData("gate-sync-code-input"));
-    document.getElementById("gate-sync-code-input").addEventListener("change", (e) => setSyncCode(e.target.value));
-    document.getElementById("gate-sync-auto-toggle").addEventListener("change", (e) => {
-      localStorage.setItem(SYNC_AUTO_PUSH_KEY, e.target.checked ? "1" : "0");
-      syncAllAutoToggles(e.target.checked);
+    ["sync-auto-push-toggle", "gate-sync-auto-toggle"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", (e) => {
+        setAutoPushEnabled(e.target.checked);
+        if (e.target.checked && getSyncCode()) {
+          pushWorkspaceToCloud(getSyncCode(), false);
+        }
+      });
     });
 
-    function openBriefingDrawerFromObj(dateKey, ev) {
-      if (!ev) return;
-      activeBriefContext = { dateKey, itemId: ev.id || "", title: ev.title || "" };
-      const kindMeta = getKindMeta(ev.kind);
-      const levelMeta = getLevelMeta(ev.level);
-      const brief = buildBilingualBrief(ev);
+    document.getElementById("sync-push-btn").addEventListener("click", () => {
+      pushWorkspaceToCloud(getActiveSyncCodeFromInputs("sync-code-input"), false);
+    });
+    document.getElementById("sync-pull-btn").addEventListener("click", () => {
+      pullWorkspaceFromCloud(getActiveSyncCodeFromInputs("sync-code-input"), false);
+    });
+    document.getElementById("gate-sync-push-btn").addEventListener("click", () => {
+      pushWorkspaceToCloud(getActiveSyncCodeFromInputs("gate-sync-code-input"), false);
+    });
+    document.getElementById("gate-sync-pull-btn").addEventListener("click", () => {
+      pullWorkspaceFromCloud(getActiveSyncCodeFromInputs("gate-sync-code-input"), false);
+    });
 
-      const kindBadge = document.getElementById("brief-kind-badge");
-      kindBadge.textContent = kindMeta.tag;
-      kindBadge.className = `font-num text-[11px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}`;
+    function formatDateKey(year, monthIndex, day) {
+      const mm = String(monthIndex + 1).padStart(2, "0");
+      const dd = String(day).padStart(2, "0");
+      return `${year}-${mm}-${dd}`;
+    }
 
-      const levelBadge = document.getElementById("brief-level-badge");
-      levelBadge.textContent = levelMeta.enBadge;
-      levelBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded ${levelMeta.badgeClass}`;
+    function getLevelMeta(level) {
+      const lv = Number(level) || 1;
+      if (lv >= 3) {
+        return {
+          level: 3,
+          label: "Lv.3 แรง",
+          dotClass: "bg-rose-500",
+          badgeClass: "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+        };
+      }
+      if (lv === 2) {
+        return {
+          level: 2,
+          label: "Lv.2 กลาง",
+          dotClass: "bg-orange-400",
+          badgeClass: "bg-orange-500/15 text-orange-300 border border-orange-500/30"
+        };
+      }
+      return {
+        level: 1,
+        label: "Lv.1 เบา",
+        dotClass: "bg-yellow-400",
+        badgeClass: "bg-yellow-400/15 text-yellow-300 border border-yellow-400/30"
+      };
+    }
 
-      const t = (ev.ticker || "MKT").trim().toUpperCase();
-      const matchedStock = catalog.find((c) => c.symbol === t);
-      const tickerWrap = document.getElementById("brief-ticker-wrap");
-      tickerWrap.innerHTML = matchedStock
-        ? `${renderCompanyLogoHtml(matchedStock, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}<span class="font-num text-xs font-bold text-sky-300">${t}</span>`
-        : `<span class="font-num text-xs font-bold text-sky-300">${t}</span>`;
+    function getDayHighestLevel(items) {
+      if (!Array.isArray(items) || items.length === 0) return 0;
+      return items.reduce((max, it) => Math.max(max, Number(it.level) || 1), 0);
+    }
 
-      document.getElementById("brief-source-label").textContent = ev.source || "Feed";
-      document.getElementById("brief-headline").textContent = ev.title || "";
-      document.getElementById("brief-date-label").textContent = `DATE: ${dateKey}`;
+    function getAllowedTwoMonthsSet() {
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth();
+      const prevDate = new Date(curY, curM - 1, 1);
+      const prevY = prevDate.getFullYear();
+      const prevM = prevDate.getMonth();
 
-      document.getElementById("brief-summary-en").textContent = brief.summaryEn;
-      document.getElementById("brief-summary-th").textContent = brief.summaryTh;
-      document.getElementById("brief-impact-en").textContent = brief.impactEn;
-      document.getElementById("brief-impact-th").textContent = brief.impactTh;
-      document.getElementById("brief-affects-en").textContent = brief.affectsEn;
-      document.getElementById("brief-affects-th").textContent = brief.affectsTh;
+      return new Set([
+        `${curY}-${String(curM + 1).padStart(2, "0")}`,
+        `${prevY}-${String(prevM + 1).padStart(2, "0")}`
+      ]);
+    }
 
-      document.getElementById("brief-custom-note").value = ev.customNote || "";
+    function pruneCalendarToTwoMonths(cal) {
+      const allowed = getAllowedTwoMonthsSet();
+      const pruned = {};
+      Object.entries(cal || {}).forEach(([dateKey, items]) => {
+        const ym = String(dateKey || "").slice(0, 7);
+        if (allowed.has(ym) && Array.isArray(items) && items.length > 0) {
+          pruned[dateKey] = items;
+        }
+      });
+      return pruned;
+    }
+
+    function buildBriefingFromItem(dateKey, item) {
+      const lv = Number(item.level) || 1;
+      const ticker = (item.ticker || "MACRO").toUpperCase();
+      const kind = (item.kind || "news").toUpperCase();
+      const title = item.title || "Market Item";
+      const summary = item.summary || `รายการติดตามสำหรับ ${ticker} ประจำวันที่ ${dateKey}`;
+
+      let impactEn = "Moderate market sensitivity; monitor price action and follow-through volume.";
+      let impactTh = "ผลกระทบระดับปานกลาง ควรติดตามปฏิกิริยาราคาและปริมาณการซื้อขายหลังข่าวออก";
+      if (lv >= 3) {
+        impactEn = "High-impact catalyst or macro event capable of driving sharp volatility across related equities.";
+        impactTh = "เหตุการณ์หรือตัวเลขสำคัญระดับสูง อาจทำให้ราคาหุ้นและกลุ่มที่เกี่ยวข้องผันผวนแรง";
+      } else if (lv === 2) {
+        impactEn = "Notable sector or company update that may shift near-term sentiment.";
+        impactTh = "ความเคลื่อนไหวที่ชัดเจนระดับกลาง อาจส่งผลต่อบรรยากาศการลงทุนระยะสั้นของกลุ่มหุ้นที่เกี่ยวข้อง";
+      }
+
+      return {
+        kind,
+        level: lv,
+        ticker,
+        source: item.source || (item.origin === "auto" ? "Auto Feed" : "Personal Log"),
+        headline: title,
+        date: dateKey,
+        summaryEn: summary,
+        summaryTh: item.summary || "สรุปย่อของรายการนี้สำหรับทบทวนข้อมูลสำคัญ",
+        impactEn,
+        impactTh,
+        affectsEn: `Watch ${ticker} price reaction, key support/resistance levels, and related peers.`,
+        affectsTh: `ติดตามปฏิกิริยาของ ${ticker} แนวรับ-แนวต้านสำคัญ และหุ้นในห่วงโซ่เดียวกัน`,
+        url: item.url || ""
+      };
+    }
+
+    function openBriefingDrawer(dateKey, item, starredId = null) {
+      const b = buildBriefingFromItem(dateKey, item);
+      activeBriefContext = { dateKey, itemId: item.id, starredId };
+
+      const lvMeta = getLevelMeta(b.level);
+      document.getElementById("brief-kind-badge").textContent = b.kind;
+      document.getElementById("brief-level-badge").textContent = lvMeta.label;
+      document.getElementById("brief-level-badge").className = `text-[11px] font-semibold px-2.5 py-0.5 rounded ${lvMeta.badgeClass}`;
+      document.getElementById("brief-ticker-wrap").innerHTML = renderNewsTickerBadgeHtml(b.ticker);
+      document.getElementById("brief-source-label").textContent = b.source;
+      document.getElementById("brief-headline").textContent = b.headline;
+      document.getElementById("brief-date-label").textContent = b.date;
+
+      document.getElementById("brief-summary-en").textContent = b.summaryEn;
+      document.getElementById("brief-summary-th").textContent = b.summaryTh;
+      document.getElementById("brief-impact-en").textContent = b.impactEn;
+      document.getElementById("brief-impact-th").textContent = b.impactTh;
+      document.getElementById("brief-affects-en").textContent = b.affectsEn;
+      document.getElementById("brief-affects-th").textContent = b.affectsTh;
+
+      const noteBox = document.getElementById("brief-custom-note");
+      noteBox.value = item.customNote || "";
       document.getElementById("brief-note-saved").textContent = "บันทึกอัตโนมัติ";
 
       const extLink = document.getElementById("brief-external-link");
-      if (ev.url) {
-        extLink.href = ev.url;
+      if (b.url) {
+        extLink.href = b.url;
         extLink.classList.remove("opacity-40", "pointer-events-none");
       } else {
         extLink.href = "#";
@@ -2304,176 +2576,1145 @@ function timeframeToUnixRange(tf) {
     }
 
     function closeBriefingDrawer() {
-      activeBriefContext = null;
       document.getElementById("briefing-backdrop").classList.add("hidden");
+      activeBriefContext = null;
     }
+
+    document.getElementById("brief-custom-note").addEventListener("input", (e) => {
+      if (!activeBriefContext) return;
+      const val = e.target.value;
+      const { dateKey, itemId, starredId } = activeBriefContext;
+
+      if (dateKey && itemId) {
+        const cal = loadCalendar();
+        const arr = cal[dateKey] || [];
+        const target = arr.find((x) => x.id === itemId);
+        if (target) {
+          target.customNote = val;
+          saveCalendar(cal, true);
+        }
+      }
+      if (starredId) {
+        const starred = loadStarred();
+        const sTarget = starred.find((x) => x.id === starredId);
+        if (sTarget) {
+          sTarget.customNote = val;
+          saveStarred(starred, true);
+        }
+      }
+      document.getElementById("brief-note-saved").textContent = "บันทึกแล้ว";
+    });
 
     document.getElementById("close-briefing-btn").addEventListener("click", closeBriefingDrawer);
     document.getElementById("briefing-backdrop").addEventListener("click", (e) => {
       if (e.target.id === "briefing-backdrop") closeBriefingDrawer();
     });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (activeBriefContext) closeBriefingDrawer();
-        if (!document.getElementById("company-history-backdrop").classList.contains("hidden")) {
-          closeCompanyHistoryDrawer();
-        }
+
+    function isItemStarred(dateKey, item) {
+      const starred = loadStarred();
+      return starred.some((s) =>
+        (s.sourceItemId && item.id && s.sourceItemId === item.id) ||
+        (s.date === dateKey && s.title === item.title)
+      );
+    }
+
+    function toggleStarCalendarItem(dateKey, item) {
+      let starred = loadStarred();
+      const idx = starred.findIndex((s) =>
+        (s.sourceItemId && item.id && s.sourceItemId === item.id) ||
+        (s.date === dateKey && s.title === item.title)
+      );
+
+      if (idx >= 0) {
+        starred.splice(idx, 1);
+      } else {
+        starred.unshift({
+          id: genId(),
+          sourceItemId: item.id,
+          storageGroup: "global_copy",
+          date: dateKey,
+          kind: item.kind || "news",
+          level: Number(item.level) || 1,
+          ticker: (item.ticker || "MACRO").toUpperCase(),
+          title: item.title,
+          summary: item.summary || "",
+          source: item.source || (item.origin === "auto" ? "Auto Feed" : "Calendar"),
+          url: item.url || "",
+          customNote: item.customNote || "",
+          starredAt: new Date().toISOString()
+        });
       }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        const navInp = document.getElementById("nav-ticker-input");
-        const gateInp = document.getElementById("gate-ticker-input");
-        if (navInp && navInp.offsetParent !== null) navInp.focus();
-        else if (gateInp) gateInp.focus();
+
+      saveStarred(starred, true);
+      renderStarredFeed();
+      if (activeDayDate === dateKey) renderDayNewsPage(dateKey);
+      renderCalendar();
+    }
+
+    function deleteCalendarItem(dateKey, itemId) {
+      const cal = loadCalendar();
+      const arr = cal[dateKey] || [];
+      const next = arr.filter((x) => x.id !== itemId);
+      if (next.length) cal[dateKey] = next;
+      else delete cal[dateKey];
+      saveCalendar(cal, true);
+      renderCalendar();
+      renderDayNewsPage(dateKey);
+    }
+
+    function deleteStarredItem(starredId) {
+      const starred = loadStarred().filter((s) => s.id !== starredId);
+      selectedStarredIds.delete(starredId);
+      saveStarred(starred, true);
+      renderStarredFeed();
+      renderCalendar();
+      if (activeDayDate) renderDayNewsPage(activeDayDate);
+    }
+
+    function updateMultiSelectToolbar() {
+      const toggleBtn = document.getElementById("toggle-multiselect-btn");
+      const delBtn = document.getElementById("delete-selected-starred-btn");
+      const countSpan = document.getElementById("selected-starred-count");
+
+      if (multiSelectMode) {
+        toggleBtn.textContent = "ยกเลิกการเลือก";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 font-semibold transition";
+        delBtn.classList.remove("hidden");
+        countSpan.textContent = String(selectedStarredIds.size);
+      } else {
+        toggleBtn.textContent = "เลือกหลายรายการ";
+        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-slate-200 font-medium transition";
+        delBtn.classList.add("hidden");
       }
+    }
+
+    document.getElementById("toggle-multiselect-btn").addEventListener("click", () => {
+      multiSelectMode = !multiSelectMode;
+      if (!multiSelectMode) selectedStarredIds.clear();
+      updateMultiSelectToolbar();
+      renderStarredFeed();
     });
 
-    document.getElementById("brief-custom-note").addEventListener("input", () => {
-      if (!activeBriefContext) return;
-      const val = document.getElementById("brief-custom-note").value;
-      const { dateKey, itemId, title } = activeBriefContext;
+    document.getElementById("delete-selected-starred-btn").addEventListener("click", () => {
+      if (selectedStarredIds.size === 0) return;
+      const remaining = loadStarred().filter((s) => !selectedStarredIds.has(s.id));
+      selectedStarredIds.clear();
+      saveStarred(remaining, true);
+      updateMultiSelectToolbar();
+      renderStarredFeed();
+      renderCalendar();
+      if (activeDayDate) renderDayNewsPage(activeDayDate);
+    });
 
-      const calData = loadCalendarData();
-      if (Array.isArray(calData[dateKey])) {
-        const found = calData[dateKey].find((x) => (itemId && x.id === itemId) || x.title === title);
-        if (found) {
-          found.customNote = val;
-          saveCalendarData(calData);
-        }
+    document.getElementById("clear-group-starred-btn").addEventListener("click", () => {
+      document.getElementById("clear-group-panel").classList.toggle("hidden");
+    });
+
+    document.getElementById("cancel-clear-group-btn").addEventListener("click", () => {
+      document.getElementById("clear-group-panel").classList.add("hidden");
+    });
+
+    document.getElementById("confirm-clear-group-btn").addEventListener("click", () => {
+      const mode = document.getElementById("clear-group-mode").value;
+      const current = loadStarred();
+      let next = current;
+
+      if (mode === "all") {
+        next = [];
+      } else if (mode === "global_copy") {
+        next = current.filter((s) => (s.storageGroup || "global_copy") !== "global_copy");
+      } else if (mode === "custom") {
+        next = current.filter((s) => s.storageGroup !== "custom");
       }
 
-      const starred = loadStarredFeed();
-      let changedStarred = false;
-      starred.forEach((s) => {
-        if ((itemId && s.sourceId === itemId) || s.id === itemId || (s.date === dateKey && s.title === title)) {
-          s.customNote = val;
-          changedStarred = true;
-        }
+      selectedStarredIds.clear();
+      saveStarred(next, true);
+      document.getElementById("clear-group-panel").classList.add("hidden");
+      updateMultiSelectToolbar();
+      renderStarredFeed();
+      renderCalendar();
+      if (activeDayDate) renderDayNewsPage(activeDayDate);
+    });
+
+    function renderStarredFeed() {
+      const starred = loadStarred();
+      const listEl = document.getElementById("starred-feed-list");
+      const badgeEl = document.getElementById("starred-count-badge");
+      badgeEl.textContent = `${starred.length} รายการ`;
+      updateMultiSelectToolbar();
+
+      if (!starred.length) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400">
+            ยังไม่มีรายการในคลังดาว — กดปุ่ม ☆ ในหน้าวันที่ หรือเพิ่มรายการใหม่เพื่อเก็บไว้ทบทวน
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = starred.map((item) => {
+        const lv = getLevelMeta(item.level);
+        const isCustom = item.storageGroup === "custom";
+        const checked = selectedStarredIds.has(item.id);
+
+        return `
+          <div class="p-3.5 md:px-4 flex items-start justify-between gap-3 hover:bg-slate-900/60 transition">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer starred-open-trigger" data-starred-id="${item.id}">
+              ${multiSelectMode ? `
+                <input type="checkbox" data-select-starred="${item.id}" ${checked ? "checked" : ""}
+                  class="starred-checkbox mt-1 rounded accent-sky-400 cursor-pointer shrink-0" />
+              ` : ""}
+              <span class="w-2.5 h-2.5 rounded-full ${lv.dotClass} mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-num text-[11px] text-slate-400">${item.date || "-"}</span>
+                  <span class="font-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                    ${(item.kind || "NEWS").toUpperCase()}
+                  </span>
+                  ${renderNewsTickerBadgeHtml(item.ticker)}
+                  <span class="text-[10px] px-1.5 py-0.5 rounded ${isCustom ? "bg-sky-500/15 text-sky-300" : "bg-amber-400/15 text-amber-300"}">
+                    ${isCustom ? "บันทึกเอง" : "ติดดาว"}
+                  </span>
+                </div>
+                <div class="text-xs md:text-sm font-semibold text-white mt-1">${item.title}</div>
+                ${item.summary ? `<div class="text-xs text-slate-400 mt-0.5 line-clamp-1">${item.summary}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${item.url ? `
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                  class="text-xs px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 text-sky-300">
+                  ลิงก์ ↗
+                </a>
+              ` : ""}
+              <button type="button" data-unstar-id="${item.id}" title="นำออกจากคลังดาว"
+                class="unstar-btn text-xs px-2 py-1 rounded bg-amber-400/15 text-amber-300 hover:bg-amber-400/25">
+                ★
+              </button>
+              <button type="button" data-del-starred-id="${item.id}" title="ลบรายการนี้"
+                class="del-starred-btn text-xs px-2 py-1 rounded bg-slate-800/90 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".starred-checkbox").forEach((cb) => {
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", (e) => {
+          const id = e.target.dataset.selectStarred;
+          if (e.target.checked) selectedStarredIds.add(id);
+          else selectedStarredIds.delete(id);
+          document.getElementById("selected-starred-count").textContent = String(selectedStarredIds.size);
+        });
       });
-      if (changedStarred) saveStarredFeed(starred);
 
-      document.getElementById("brief-note-saved").textContent = "บันทึกแล้ว";
-    });
+      listEl.querySelectorAll(".starred-open-trigger").forEach((el) => {
+        el.addEventListener("click", () => {
+          if (multiSelectMode) return;
+          const id = el.dataset.starredId;
+          const found = loadStarred().find((x) => x.id === id);
+          if (found) openBriefingDrawer(found.date || getTodayDateKey(), found, found.id);
+        });
+      });
 
-    function formatDateKey(y, m, d) {
-      const mm = String(m + 1).padStart(2, "0");
-      const dd = String(d).padStart(2, "0");
-      return `${y}-${mm}-${dd}`;
+      listEl.querySelectorAll(".unstar-btn, .del-starred-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.unstarId || btn.dataset.delStarredId;
+          deleteStarredItem(id);
+        });
+      });
     }
 
-    function unixSecToDateKey(unixSec) {
-      if (!unixSec) return null;
-      const dt = new Date(Number(unixSec) * 1000);
-      if (Number.isNaN(dt.getTime())) return null;
-      return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    function normalizeIncomingAutoItems(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const allowedMonths = getAllowedTwoMonthsSet();
+      const todayKey = getTodayDateKey();
+      const out = [];
+
+      rawList.forEach((entry, idx) => {
+        if (!entry || typeof entry !== "object") return;
+        let dateKey = String(entry.date || entry.publishedDate || entry.day || "").slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+          dateKey = todayKey;
+        }
+        if (!allowedMonths.has(dateKey.slice(0, 7))) return;
+
+        const title = String(entry.title || entry.headline || "").trim();
+        if (!title) return;
+
+        const rawLv = Number(entry.level ?? entry.importance ?? 2);
+        const level = rawLv >= 3 ? 3 : (rawLv <= 1 ? 1 : 2);
+        const kind = String(entry.kind || entry.type || "news").toLowerCase() === "event" ? "event" : "news";
+        const ticker = String(entry.ticker || entry.symbol || "MACRO").trim().toUpperCase();
+        const summary = String(entry.summary || entry.description || "").trim();
+        const url = String(entry.url || entry.link || "").trim();
+        const source = String(entry.source || "Auto News").trim();
+
+        out.push({
+          id: entry.id || `auto-${dateKey}-${idx}-${title.slice(0, 14).replace(/\W+/g, "")}`,
+          date: dateKey,
+          kind,
+          level,
+          ticker,
+          title,
+          summary,
+          url,
+          source,
+          origin: "auto",
+          customNote: ""
+        });
+      });
+
+      return out;
     }
 
-    async function autoSyncCalendarNews(force = false) {
+    async function syncAutoCalendarNews(force = false) {
       if (isSyncingNews) return;
-      const now = Date.now();
-      const lastSync = Number(localStorage.getItem(AUTO_NEWS_SYNC_KEY) || 0);
       const statusEl = document.getElementById("auto-news-status");
+      const lastSync = Number(localStorage.getItem(AUTO_NEWS_SYNC_KEY) || 0);
+      const now = Date.now();
 
-      if (!force && now - lastSync < 10 * 60 * 1000) {
+      if (!force && lastSync && now - lastSync < 30 * 60 * 1000) {
+        if (statusEl) statusEl.textContent = "เก็บเดือนล่าสุด + เดือนก่อนหน้า";
         return;
       }
 
       isSyncingNews = true;
       if (statusEl) statusEl.textContent = "กำลังอัปเดตข่าว...";
 
-      try {
-        const wlSymbols = loadWatchlist().slice(0, 6);
-        const requests = [
-          ...wlSymbols.map((sym) =>
-            fetch(`${WORKER_URL}/?action=company-news&symbol=${encodeURIComponent(sym)}`)
-              .then((r) => r.json())
-              .then((arr) => ({ sym, items: Array.isArray(arr) ? arr.slice(0, 6) : [] }))
-              .catch(() => ({ sym, items: [] }))
-          ),
-          fetch(`${WORKER_URL}/?action=market-news`)
-            .then((r) => r.json())
-            .then((arr) => ({ sym: "MKT", items: Array.isArray(arr) ? arr.slice(0, 8) : [] }))
-            .catch(() => ({ sym: "MKT", items: [] }))
-        ];
+      const wl = loadWatchlist();
+      const symbolsParam = encodeURIComponent(wl.join(","));
+      const endpoints = [
+        `${WORKER_URL}/?action=calendar_news&symbols=${symbolsParam}`,
+        `${WORKER_URL}/?action=market_news&symbols=${symbolsParam}`,
+        `${WORKER_URL}/?action=news&symbols=${symbolsParam}`
+      ];
 
-        const results = await Promise.all(requests);
-        const calData = loadCalendarData();
-        let addedCount = 0;
+      let collected = [];
+      for (const url of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const list = Array.isArray(json)
+            ? json
+            : (Array.isArray(json.items) ? json.items : (Array.isArray(json.news) ? json.news : []));
+          if (list.length) {
+            collected = normalizeIncomingAutoItems(list);
+            break;
+          }
+        } catch (_) {
+          clearTimeout(timer);
+        }
+      }
 
-        results.forEach(({ sym, items }) => {
-          items.forEach((n) => {
-            if (!n || !n.headline) return;
-            const dateKey = unixSecToDateKey(n.datetime);
-            if (!dateKey) return;
+      let cal = pruneCalendarToTwoMonths(loadCalendar());
+      Object.keys(cal).forEach((dKey) => {
+        cal[dKey] = (cal[dKey] || []).filter((it) => it.origin !== "auto");
+        if (!cal[dKey].length) delete cal[dKey];
+      });
 
-            const ym = parseYearMonthFromDateKey(dateKey);
-            const nowDt = new Date();
-            const curOrd = nowDt.getFullYear() * 12 + nowDt.getMonth();
-            if (ym && (ym.year * 12 + ym.monthIndex) < curOrd - 1) return;
+      collected.forEach((item) => {
+        if (!cal[item.date]) cal[item.date] = [];
+        const exists = cal[item.date].some((x) => x.title === item.title);
+        if (!exists) cal[item.date].push(item);
+      });
 
-            if (!Array.isArray(calData[dateKey])) calData[dateKey] = [];
-            const exists = calData[dateKey].some(
-              (existing) => existing.title === n.headline || (n.url && existing.url === n.url)
-            );
-            if (exists) return;
+      cal = pruneCalendarToTwoMonths(cal);
+      saveCalendar(cal, false);
+      localStorage.setItem(AUTO_NEWS_SYNC_KEY, String(now));
+      isSyncingNews = false;
 
-            const autoLevel = classifyNewsImpact(n.headline, n.summary, sym === "MKT" ? "" : sym);
-            calData[dateKey].push({
-              id: `auto-${sym}-${n.id || Math.random().toString(36).slice(2, 8)}`,
-              kind: "news",
-              level: autoLevel,
-              ticker: sym,
-              title: n.headline,
-              summary: n.summary || "",
-              url: n.url || "",
-              source: n.source || "Finnhub",
-              auto: true,
-              customNote: ""
-            });
-            addedCount += 1;
-          });
+      if (statusEl) {
+        statusEl.textContent = collected.length > 0
+          ? `อัปเดตแล้ว (${collected.length} ข่าว)`
+          : "เก็บเดือนล่าสุด + เดือนก่อนหน้า";
+      }
+
+      renderCalendar();
+      if (activeDayDate) renderDayNewsPage(activeDayDate);
+    }
+
+    function renderCalendar() {
+      const pruned = pruneCalendarToTwoMonths(loadCalendar());
+      saveCalendar(pruned, false);
+
+      const monthNames = [
+        "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+        "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+      ];
+      document.getElementById("cal-month-title").textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = getTodayDateKey();
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        const blank = document.createElement("div");
+        blank.className = "h-24 rounded-xl bg-slate-950/25 border border-slate-800/40";
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(calYear, calMonth, day);
+        const items = pruned[dateKey] || [];
+        const highestLv = getDayHighestLevel(items);
+        const isToday = dateKey === todayKey;
+
+        let borderClass = "border-slate-800/80 hover:border-slate-600";
+        if (isToday) {
+          borderClass = "border-2 border-sky-400 ring-2 ring-sky-400/20 hover:border-sky-300";
+        } else if (highestLv >= 3) {
+          borderClass = "border-rose-500/50 hover:border-rose-400";
+        } else if (highestLv === 2) {
+          borderClass = "border-orange-400/45 hover:border-orange-300";
+        } else if (highestLv === 1) {
+          borderClass = "border-yellow-400/40 hover:border-yellow-300";
+        }
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `h-24 rounded-xl bg-[var(--bg-input)] border ${borderClass} p-2 text-left flex flex-col justify-between transition group cursor-pointer`;
+
+        const dotsHtml = items.slice(0, 4).map((it) => {
+          const lv = getLevelMeta(it.level);
+          return `<span class="w-2 h-2 rounded-full ${lv.dotClass} inline-block"></span>`;
+        }).join("");
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="font-num text-xs font-bold ${isToday ? "text-sky-300" : "text-slate-200 group-hover:text-sky-300"}">${day}</span>
+            <div class="flex items-center gap-1">${dotsHtml}</div>
+          </div>
+          <div class="space-y-0.5 w-full overflow-hidden">
+            ${isToday ? `<div class="font-num text-[10px] font-bold text-sky-400">TODAY</div>` : ""}
+            ${items.length > 0
+              ? `<div class="text-[11px] text-slate-200 truncate font-medium">${items[0].title}</div>
+                 <div class="font-num text-[10px] text-slate-400">${items.length} รายการ</div>`
+              : `<div class="text-[10px] text-slate-500">${isToday ? "ยังไม่มีรายการวันนี้" : "ไม่มีรายการ"}</div>`
+            }
+          </div>
+        `;
+
+        cell.addEventListener("click", () => {
+          window.location.hash = `#day/${dateKey}`;
         });
 
-        saveCalendarData(calData);
-        localStorage.setItem(AUTO_NEWS_SYNC_KEY, String(now));
-        if (statusEl) {
-          statusEl.textContent = addedCount > 0
-            ? `เพิ่มข่าวใหม่ ${addedCount} รายการ`
-            : "เก็บเดือนล่าสุด + เดือนก่อนหน้า";
-        }
-      } catch (_) {
-        if (statusEl) statusEl.textContent = "แสดงข้อมูลที่บันทึกไว้ในเครื่อง";
-      } finally {
-        isSyncingNews = false;
-        if (parseHash().route === "watchlist") {
-          renderCalendar();
-          renderStarredFeed();
-        }
-        if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
+        grid.appendChild(cell);
       }
     }
 
-    function parseHash() {
-      const raw = (window.location.hash || "#gate").replace(/^#/, "");
-      const [pathPart, queryPart] = raw.split("?");
-      const params = new URLSearchParams(queryPart || "");
-      return {
-        route: pathPart || "gate",
-        date: params.get("date") || ""
-      };
+    function renderDayNewsPage(dateKey) {
+      const cal = loadCalendar();
+      const items = cal[dateKey] || [];
+      const isToday = dateKey === getTodayDateKey();
+
+      document.getElementById("day-news-heading").textContent = `รายการวันที่ ${dateKey}`;
+      document.getElementById("day-is-today-pill").classList.toggle("hidden", !isToday);
+
+      const highestLv = getDayHighestLevel(items);
+      const badge = document.getElementById("day-highest-badge");
+      if (highestLv === 0) {
+        badge.textContent = "ยังไม่มีรายการ";
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-400";
+      } else {
+        const meta = getLevelMeta(highestLv);
+        badge.textContent = `สูงสุด: ${meta.label} (${items.length} รายการ)`;
+        badge.className = `text-xs font-semibold px-3 py-1 rounded-md ${meta.badgeClass}`;
+      }
+
+      const container = document.getElementById("day-news-items");
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="bg-[var(--bg-input)] border border-slate-800/80 rounded-xl p-6 text-center text-xs text-slate-400">
+            ยังไม่มีข่าวหรือกำหนดการในวันที่ ${dateKey} — สามารถเพิ่มรายการใหม่ได้ในฟอร์มด้านล่าง
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => {
+        const lv = getLevelMeta(item.level);
+        const starred = isItemStarred(dateKey, item);
+        return `
+          <div class="bg-[var(--bg-input)] border border-slate-800/90 hover:border-slate-700 rounded-xl p-4 flex items-start justify-between gap-4 transition">
+            <div class="space-y-1.5 min-w-0 flex-1 cursor-pointer day-item-brief-trigger" data-item-id="${item.id}">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full ${lv.dotClass}"></span>
+                <span class="font-num text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200">${(item.kind || "NEWS").toUpperCase()}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${lv.badgeClass}">${lv.label}</span>
+                ${renderNewsTickerBadgeHtml(item.ticker)}
+                <span class="text-[11px] text-slate-400">${item.source || (item.origin === "auto" ? "Auto Feed" : "Personal Log")}</span>
+              </div>
+              <div class="text-sm font-bold text-white">${item.title}</div>
+              ${item.summary ? `<p class="text-xs text-slate-300/90 leading-relaxed">${item.summary}</p>` : ""}
+              ${item.customNote ? `<p class="text-xs text-sky-300/90">บันทึก: ${item.customNote}</p>` : ""}
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${item.url ? `
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                  class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300">
+                  เปิดลิงก์ ↗
+                </a>
+              ` : ""}
+              <button type="button" data-star-item-id="${item.id}" title="${starred ? "นำออกจากคลังดาว" : "เก็บลงคลังดาว"}"
+                class="star-day-item-btn text-xs px-2.5 py-1.5 rounded-lg border ${
+                  starred
+                    ? "bg-amber-400/15 border-amber-400/40 text-amber-300"
+                    : "bg-slate-800/80 border-slate-700 text-slate-300 hover:text-amber-300"
+                }">
+                ${starred ? "★" : "☆"}
+              </button>
+              <button type="button" data-del-item-id="${item.id}" title="ลบรายการ"
+                class="del-day-item-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".day-item-brief-trigger").forEach((el) => {
+        el.addEventListener("click", () => {
+          const found = items.find((x) => x.id === el.dataset.itemId);
+          if (found) openBriefingDrawer(dateKey, found, null);
+        });
+      });
+
+      container.querySelectorAll(".star-day-item-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const found = items.find((x) => x.id === btn.dataset.starItemId);
+          if (found) toggleStarCalendarItem(dateKey, found);
+        });
+      });
+
+      container.querySelectorAll(".del-day-item-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteCalendarItem(dateKey, btn.dataset.delItemId);
+        });
+      });
     }
 
-    function showView(viewId) {
-      document.querySelectorAll(".view-section").forEach((el) => el.classList.add("hidden"));
-      const target = document.getElementById(`view-${viewId}`);
+    document.getElementById("add-day-news-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!activeDayDate) return;
+
+      const kind = document.getElementById("news-kind-input").value;
+      const level = Number(document.getElementById("news-level-input").value) || 1;
+      const ticker = (document.getElementById("news-ticker-input").value || "MACRO").trim().toUpperCase();
+      const url = document.getElementById("news-url-input").value.trim();
+      const title = document.getElementById("news-title-input").value.trim();
+      const summary = document.getElementById("news-summary-input").value.trim();
+      if (!title) return;
+
+      const newItem = {
+        id: genId(),
+        kind,
+        level,
+        ticker,
+        url,
+        title,
+        summary,
+        source: "Personal Log",
+        origin: "user",
+        customNote: ""
+      };
+
+      const cal = loadCalendar();
+      if (!cal[activeDayDate]) cal[activeDayDate] = [];
+      cal[activeDayDate].push(newItem);
+      saveCalendar(cal, false);
+
+      const starred = loadStarred();
+      starred.unshift({
+        id: genId(),
+        sourceItemId: newItem.id,
+        storageGroup: "custom",
+        date: activeDayDate,
+        kind,
+        level,
+        ticker,
+        title,
+        summary,
+        source: "Personal Log",
+        url,
+        customNote: "",
+        starredAt: new Date().toISOString()
+      });
+      saveStarred(starred, true);
+
+      e.target.reset();
+      renderDayNewsPage(activeDayDate);
+      renderCalendar();
+      renderStarredFeed();
+    });
+
+    document.getElementById("jump-today-btn").addEventListener("click", () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+    });
+
+    document.getElementById("prev-month-btn").addEventListener("click", () => {
+      calMonth -= 1;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("next-month-btn").addEventListener("click", () => {
+      calMonth += 1;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("sync-auto-news-btn").addEventListener("click", () => syncAutoCalendarNews(true));
+
+    document.getElementById("export-cal-btn").addEventListener("click", () => {
+      const payload = buildFullWorkspaceBundle();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nexora-workspace-${getTodayDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-cal-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (applyImportedWorkspaceBundle(parsed)) {
+          maybeAutoPushSync();
+        }
+      } catch (_) {}
+      e.target.value = "";
+    });
+
+    async function renderWatchlistPage() {
+      const wl = loadWatchlist();
+      document.getElementById("wl-count-badge").textContent = `${wl.length} หุ้น`;
+      const grid = document.getElementById("wl-cards-grid");
+      const liveBadge = document.getElementById("wl-live-badge");
+      liveBadge.textContent = "กำลังอัปเดตราคา...";
+
+      grid.innerHTML = wl.map((sym) => {
+        const meta = getStockMeta(sym);
+        return `
+          <div data-wl-sym="${sym}" class="wl-card glass-panel hover:border-sky-400/50 rounded-2xl p-4 flex flex-col justify-between gap-3 cursor-pointer transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderCompanyLogoHtml(meta, "w-5 h-5", "w-8 h-8 rounded-lg")}
+                <div class="min-w-0">
+                  <div class="font-num text-sm font-bold text-white">${sym}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${meta.name}</div>
+                </div>
+              </div>
+              <button type="button" data-remove-wl="${sym}" title="นำออกจาก Watchlist"
+                class="remove-wl-btn text-xs px-1.5 py-0.5 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                ✕
+              </button>
+            </div>
+
+            <div class="flex items-baseline justify-between pt-2 border-t border-slate-800/80">
+              <span class="wl-price font-num text-base font-bold text-white">$...</span>
+              <span class="wl-chg font-num text-xs font-semibold text-slate-400">--</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".wl-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          openStockAnalysis(card.dataset.wlSym);
+        });
+      });
+
+      grid.querySelectorAll(".remove-wl-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const targetSym = btn.dataset.removeWl;
+          const next = loadWatchlist().filter((s) => s !== targetSym);
+          saveWatchlist(next.length ? next : [...DEFAULT_WATCHLIST], true);
+          renderWatchlistPage();
+        });
+      });
+
+      let okCount = 0;
+      await Promise.all(wl.map(async (sym) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(sym)}`, {
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const d = await res.json();
+          const price = Number(d.c ?? d.price ?? d.regularMarketPrice);
+          const pct = Number(d.dp ?? d.changePercent ?? d.regularMarketChangePercent);
+          const card = grid.querySelector(`[data-wl-sym="${sym}"]`);
+          if (!card || !Number.isFinite(price) || price <= 0) return;
+          okCount += 1;
+          card.querySelector(".wl-price").textContent = `$${price.toFixed(2)}`;
+          const chgEl = card.querySelector(".wl-chg");
+          if (Number.isFinite(pct)) {
+            chgEl.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+            chgEl.className = `wl-chg font-num text-xs font-semibold ${pct >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+          } else {
+            chgEl.textContent = "LIVE";
+            chgEl.className = "wl-chg font-num text-xs font-semibold text-sky-300";
+          }
+        } catch (_) {
+          clearTimeout(timer);
+        }
+      }));
+
+      liveBadge.textContent = okCount > 0 ? `อัปเดตแล้ว ${okCount}/${wl.length} หุ้น` : "รอข้อมูลราคา";
+    }
+
+    document.getElementById("add-watchlist-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("wl-add-input");
+      const sym = (inp.value || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+      if (!sym) return;
+      const next = saveWatchlist([...loadWatchlist(), sym], true);
+      inp.value = "";
+      renderWatchlistPage();
+      if (next.includes(activeStock)) updateCurrentWatchlistButton();
+    });
+
+    document.getElementById("reset-watchlist-btn").addEventListener("click", () => {
+      saveWatchlist([...DEFAULT_WATCHLIST], true);
+      renderWatchlistPage();
+      updateCurrentWatchlistButton();
+    });
+
+    function openStockAnalysis(symbol) {
+      const sym = (symbol || "NVDA").trim().toUpperCase();
+      activeStock = sym;
+      window.location.hash = `#stock/${encodeURIComponent(sym)}`;
+      showView("stock");
+      loadStockData(sym);
+    }
+
+    const tvWorkspaceState = {
+      symbol: "NVDA",
+      tf: "1M",
+      mode: "candlestick",
+      chart: null,
+      series: null
+    };
+
+    function updateTvWorkspaceUi() {
+      document.querySelectorAll(".tv-mode-btn").forEach((btn) => {
+        const active = btn.dataset.tvMode === tvWorkspaceState.mode;
+        btn.className = active
+          ? "tv-mode-btn px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold transition"
+          : "tv-mode-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition";
+      });
+
+      document.querySelectorAll(".tv-tf-btn").forEach((btn) => {
+        const active = btn.dataset.tvTf === tvWorkspaceState.tf;
+        btn.className = active
+          ? "tv-tf-btn px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-semibold transition"
+          : "tv-tf-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition";
+      });
+
+      const sideTf = document.getElementById("tv-side-tf");
+      const sideMode = document.getElementById("tv-side-mode");
+      const footerRange = document.getElementById("tv-footer-range");
+      const modeLabel = tvWorkspaceState.mode === "candlestick" ? "Candlestick" : "Area";
+      if (sideTf) sideTf.textContent = tvWorkspaceState.tf;
+      if (sideMode) sideMode.textContent = modeLabel;
+      if (footerRange) footerRange.textContent = `Mode: ${modeLabel} • TF: ${tvWorkspaceState.tf}`;
+    }
+
+    function renderTvQuickWatchlist() {
+      const wrap = document.getElementById("tv-quick-list");
+      if (!wrap) return;
+      const items = loadWatchlist();
+      wrap.innerHTML = items.map((sym) => {
+        const meta = getStockMeta(sym);
+        const isSelected = sym === tvWorkspaceState.symbol;
+        return `
+          <button type="button" data-tv-sym="${sym}"
+            class="tv-quick-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition ${
+              isSelected
+                ? "bg-sky-500/15 border border-sky-400/40"
+                : "bg-slate-900/60 hover:bg-slate-800/80 border border-transparent"
+            }">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white font-num">${sym}</div>
+              <div class="text-[11px] text-slate-400 truncate">${meta.name}</div>
+            </div>
+            <span class="text-[11px] ${isSelected ? "text-sky-300" : "text-slate-400"} font-semibold shrink-0">เปิด</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".tv-quick-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          renderTvWorkspace(btn.dataset.tvSym, tvWorkspaceState.tf, tvWorkspaceState.mode);
+        });
+      });
+    }
+
+    function ensureTvWorkspaceChart() {
+      const container = document.getElementById("tv-chart-container");
+      if (!container || typeof LightweightCharts === "undefined") return null;
+
+      if (!tvWorkspaceState.chart) {
+        tvWorkspaceState.chart = LightweightCharts.createChart(container, {
+          width: container.clientWidth || 840,
+          height: container.clientHeight || 420,
+          layout: {
+            background: { type: "solid", color: "#0b111e" },
+            textColor: "#94a3b8",
+            fontFamily: "'JetBrains Mono', 'Inter', monospace",
+            fontSize: 11
+          },
+          grid: {
+            vertLines: { color: "rgba(148, 163, 184, 0.08)" },
+            horzLines: { color: "rgba(148, 163, 184, 0.08)" }
+          },
+          rightPriceScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)"
+          },
+          timeScale: {
+            borderColor: "rgba(148, 163, 184, 0.16)",
+            timeVisible: true,
+            secondsVisible: false
+          },
+          crosshair: {
+            mode: LightweightCharts.CrosshairMode.Normal
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (tvWorkspaceState.chart && container.clientWidth > 0) {
+            tvWorkspaceState.chart.applyOptions({ width: container.clientWidth });
+          }
+        });
+      } else if (container.clientWidth > 0) {
+        tvWorkspaceState.chart.applyOptions({ width: container.clientWidth });
+      }
+
+      if (tvWorkspaceState.series) {
+        try {
+          tvWorkspaceState.chart.removeSeries(tvWorkspaceState.series);
+        } catch (_) {}
+        tvWorkspaceState.series = null;
+      }
+
+      return tvWorkspaceState.chart;
+    }
+
+    function updateTvOhlcHeader(points, latestPrice) {
+      const last = Array.isArray(points) && points.length > 0 ? points[points.length - 1] : null;
+      const closeVal = Number(latestPrice) > 0 ? Number(latestPrice) : Number(last?.close ?? last?.value ?? 0);
+
+      document.getElementById("tv-ohlc-open").textContent = last && Number(last.open) > 0 ? Number(last.open).toFixed(2) : "-";
+      document.getElementById("tv-ohlc-high").textContent = last && Number(last.high) > 0 ? Number(last.high).toFixed(2) : "-";
+      document.getElementById("tv-ohlc-low").textContent = last && Number(last.low) > 0 ? Number(last.low).toFixed(2) : "-";
+      document.getElementById("tv-ohlc-close").textContent = closeVal > 0 ? closeVal.toFixed(2) : "-";
+      document.getElementById("tv-bar-count").textContent = String(Array.isArray(points) ? points.length : 0);
+      document.getElementById("tv-live-price").textContent = closeVal > 0 ? `$${closeVal.toFixed(2)}` : "$0.00";
+    }
+
+    async function renderTvWorkspace(symbol = tvWorkspaceState.symbol, tf = tvWorkspaceState.tf, mode = tvWorkspaceState.mode) {
+      tvWorkspaceState.symbol = String(symbol || activeStock || "NVDA").trim().toUpperCase();
+      tvWorkspaceState.tf = String(tf || "1M").trim().toUpperCase();
+      tvWorkspaceState.mode = mode === "area" ? "area" : "candlestick";
+      activeStock = tvWorkspaceState.symbol;
+
+      updateTvWorkspaceUi();
+      renderTvQuickWatchlist();
+
+      const meta = getStockMeta(tvWorkspaceState.symbol);
+      document.getElementById("tv-active-symbol").textContent = tvWorkspaceState.symbol;
+      document.getElementById("tv-active-name").textContent = meta.name;
+      const symInput = document.getElementById("tv-symbol-input");
+      if (symInput && symInput.value.trim().toUpperCase() !== tvWorkspaceState.symbol) {
+        symInput.value = tvWorkspaceState.symbol;
+      }
+
+      const captionEl = document.getElementById("tv-chart-caption");
+      const badgeEl = document.getElementById("tv-status-badge");
+      const deltaEl = document.getElementById("tv-period-delta");
+      if (captionEl) captionEl.textContent = `กำลังโหลดข้อมูล ${tvWorkspaceState.symbol} ช่วง ${tvWorkspaceState.tf}...`;
+      if (badgeEl) badgeEl.textContent = "กำลังโหลด";
+
+      let latestPrice = null;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(tvWorkspaceState.symbol)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const q = await res.json();
+          const p = Number(q?.c ?? q?.price ?? q?.regularMarketPrice);
+          if (Number.isFinite(p) && p > 0) latestPrice = p;
+        }
+      } catch (_) {
+        clearTimeout(timer);
+      }
+
+      const { points, isRealHistory } = await fetchHistoricalSeries(tvWorkspaceState.symbol, tvWorkspaceState.tf, latestPrice);
+      const firstPt = points[0] || { close: 0, value: 0 };
+      const lastPt = points[points.length - 1] || { close: 0, value: 0 };
+      const startPrice = Number(firstPt.open ?? firstPt.close ?? firstPt.value ?? 0);
+      const endPrice = Number(latestPrice) > 0 ? Number(latestPrice) : Number(lastPt.close ?? lastPt.value ?? 0);
+      const deltaPct = startPrice > 0 ? ((endPrice - startPrice) / startPrice) * 100 : 0;
+      const isPositive = deltaPct >= 0;
+
+      updateTvOhlcHeader(points, endPrice);
+
+      if (captionEl) {
+        captionEl.textContent = isRealHistory
+          ? `ข้อมูลย้อนหลังช่วง ${tvWorkspaceState.tf} (${points.length} แท่ง)`
+          : `แสดงราคาล่าสุด $${endPrice.toFixed(2)} (รอข้อมูลย้อนหลัง)`;
+      }
+      if (badgeEl) badgeEl.textContent = isRealHistory ? "พร้อมใช้งาน" : "โหมดสำรอง";
+      if (deltaEl) {
+        deltaEl.className = `text-xs font-bold ${isPositive ? "text-emerald-400" : "text-rose-400"}`;
+        deltaEl.textContent = `${isPositive ? "+" : ""}${deltaPct.toFixed(2)}% (${tvWorkspaceState.tf})`;
+      }
+
+      const chart = ensureTvWorkspaceChart();
+      if (!chart || points.length === 0) return;
+
+      if (tvWorkspaceState.mode === "candlestick") {
+        tvWorkspaceState.series = chart.addCandlestickSeries({
+          upColor: "#34d399",
+          downColor: "#fb7185",
+          borderUpColor: "#34d399",
+          borderDownColor: "#fb7185",
+          wickUpColor: "#34d399",
+          wickDownColor: "#fb7185"
+        });
+        tvWorkspaceState.series.setData(points.map((p) => ({
+          time: p.time,
+          open: p.open,
+          high: p.high,
+          low: p.low,
+          close: p.close
+        })));
+      } else {
+        const lineColor = isPositive ? "#38bdf8" : "#fb7185";
+        const topColor = isPositive ? "rgba(56, 189, 248, 0.28)" : "rgba(251, 113, 133, 0.26)";
+        tvWorkspaceState.series = chart.addAreaSeries({
+          lineColor,
+          topColor,
+          bottomColor: "rgba(11, 17, 30, 0.0)",
+          lineWidth: 2
+        });
+        tvWorkspaceState.series.setData(points.map((p) => ({
+          time: p.time,
+          value: p.close ?? p.value
+        })));
+      }
+
+      chart.timeScale().fitContent();
+    }
+
+    document.getElementById("tv-load-btn").addEventListener("click", () => {
+      const sym = document.getElementById("tv-symbol-input")?.value || tvWorkspaceState.symbol;
+      renderTvWorkspace(sym, tvWorkspaceState.tf, tvWorkspaceState.mode);
+    });
+
+    document.getElementById("tv-symbol-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        renderTvWorkspace(e.target.value, tvWorkspaceState.tf, tvWorkspaceState.mode);
+      }
+    });
+
+    document.querySelectorAll(".tv-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        renderTvWorkspace(tvWorkspaceState.symbol, tvWorkspaceState.tf, btn.dataset.tvMode);
+      });
+    });
+
+    document.querySelectorAll(".tv-tf-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        renderTvWorkspace(tvWorkspaceState.symbol, btn.dataset.tvTf, tvWorkspaceState.mode);
+      });
+    });
+
+    document.getElementById("tv-fit-btn").addEventListener("click", () => {
+      if (tvWorkspaceState.chart) tvWorkspaceState.chart.timeScale().fitContent();
+    });
+
+    document.getElementById("tv-open-stock-btn").addEventListener("click", () => {
+      openStockAnalysis(tvWorkspaceState.symbol);
+    });
+
+    function renderGateChips() {
+      const chipsWrap = document.getElementById("gate-quick-chips");
+      const chips = loadWatchlist().slice(0, 4);
+      chipsWrap.innerHTML = chips.map((sym) => {
+        const meta = getStockMeta(sym);
+        return `
+          <button type="button" data-quick="${sym}"
+            class="quick-chip glass-panel hover:border-sky-400/50 rounded-xl px-2.5 py-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-sky-300 transition">
+            ${renderCompanyLogoHtml(meta, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}
+            <span class="font-num">${sym}</span>
+          </button>
+        `;
+      }).join("");
+
+      chipsWrap.querySelectorAll(".quick-chip").forEach((btn) => {
+        btn.addEventListener("click", () => openStockAnalysis(btn.dataset.quick));
+      });
+    }
+
+    function bindTickerSearch(inputId, boxId, suggId, goBtnId) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(boxId);
+      const sugg = document.getElementById(suggId);
+      const goBtn = goBtnId ? document.getElementById(goBtnId) : null;
+      if (!input || !box || !sugg) return;
+
+      function renderSuggestions(query) {
+        const q = (query || "").trim().toUpperCase();
+        const matches = q
+          ? catalog.filter((c) => c.symbol.includes(q) || c.name.toUpperCase().includes(q))
+          : catalog;
+
+        if (!matches.length) {
+          sugg.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-400">กด Enter เพื่อเปิดดู "${q}"</div>`;
+          sugg.classList.remove("hidden");
+          return;
+        }
+
+        sugg.innerHTML = matches.map((m) => `
+          <button type="button" data-sym="${m.symbol}"
+            class="w-full px-3.5 py-2 text-left hover:bg-slate-800/70 flex items-center justify-between gap-2 transition">
+            <div class="flex items-center gap-2 min-w-0">
+              ${renderCompanyLogoHtml(m, "w-4 h-4", "w-5 h-5 rounded")}
+              <div class="min-w-0">
+                <span class="font-num text-xs font-bold text-white">${m.symbol}</span>
+                <span class="text-xs text-slate-400 ml-1.5 truncate">${m.name}</span>
+              </div>
+            </div>
+            <span class="font-num text-[10px] text-slate-500 shrink-0">${m.sector.split(" ")[0]}</span>
+          </button>
+        `).join("");
+
+        sugg.querySelectorAll("button[data-sym]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sugg.classList.add("hidden");
+            input.value = "";
+            openStockAnalysis(btn.dataset.sym);
+          });
+        });
+
+        sugg.classList.remove("hidden");
+      }
+
+      input.addEventListener("focus", () => renderSuggestions(input.value));
+      input.addEventListener("input", () => renderSuggestions(input.value));
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = (input.value || "").trim().toUpperCase();
+          sugg.classList.add("hidden");
+          if (val) {
+            input.value = "";
+            openStockAnalysis(val);
+          }
+        } else if (e.key === "Escape") {
+          sugg.classList.add("hidden");
+        }
+      });
+
+      if (goBtn) {
+        goBtn.addEventListener("click", () => {
+          const val = (input.value || "").trim().toUpperCase() || "NVDA";
+          sugg.classList.add("hidden");
+          input.value = "";
+          openStockAnalysis(val);
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!box.contains(e.target)) sugg.classList.add("hidden");
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const navInput = document.getElementById("nav-ticker-input");
+        if (navInput) {
+          navInput.focus();
+          navInput.dispatchEvent(new Event("focus"));
+        }
+      } else if (e.key === "Escape") {
+        closeBriefingDrawer();
+        closeCompanyHistoryDrawer();
+      }
+    });
+
+    function showView(name) {
+      document.querySelectorAll(".view-section").forEach((sec) => sec.classList.add("hidden"));
+      const target = document.getElementById(`view-${name}`);
       if (target) target.classList.remove("hidden");
 
+      const activeRoute = name === "day-news" ? "watchlist" : name;
       document.querySelectorAll(".top-nav-link").forEach((a) => {
-        const isCurrent = a.dataset.route === viewId || (viewId === "day-news" && a.dataset.route === "watchlist");
+        const isCurrent = a.dataset.route === activeRoute;
         a.className = isCurrent
-          ? "top-nav-link px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/25 font-semibold whitespace-nowrap transition"
+          ? "top-nav-link px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold whitespace-nowrap transition"
           : "top-nav-link px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 whitespace-nowrap transition";
       });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function parseHash() {
+      const h = (window.location.hash || "#gate").replace(/^#/, "");
+      if (h.startsWith("stock/")) {
+        return { route: "stock", symbol: decodeURIComponent(h.slice(6)).toUpperCase() };
+      }
+      if (h === "stock") {
+        return { route: "stock", symbol: activeStock };
+      }
+      if (h === "chart") {
+        return { route: "chart" };
+      }
+      if (h === "watchlist") {
+        return { route: "watchlist" };
+      }
+      if (h.startsWith("day/")) {
+        return { route: "day-news", date: decodeURIComponent(h.slice(4)) };
+      }
+      return { route: "gate" };
     }
 
     function routeNow() {
@@ -2481,6 +3722,11 @@ function timeframeToUnixRange(tf) {
       if (route === "stock") {
         showView("stock");
         loadStockData(activeStock);
+      } else if (route === "chart") {
+        showView("chart");
+        setTimeout(() => {
+          renderTvWorkspace(activeStock, tvWorkspaceState.tf, tvWorkspaceState.mode);
+        }, 30);
       } else if (route === "watchlist") {
         showView("watchlist");
         renderWatchlistPage();
@@ -2498,901 +3744,26 @@ function timeframeToUnixRange(tf) {
       }
     }
 
-    window.addEventListener("hashchange", routeNow);
-
-    function renderGateChips() {
-      const wrap = document.getElementById("gate-quick-chips");
-      if (!wrap) return;
-      const wl = loadWatchlist();
-      const picks = catalog.slice(0, 8);
-      wrap.innerHTML = picks.map((c) => {
-        const inWl = wl.includes(c.symbol);
-        return `
-          <button type="button" data-sym="${c.symbol}"
-            class="gate-chip bg-[var(--bg-input)] hover:bg-slate-800/80 border border-slate-800 hover:border-sky-400/60 rounded-xl px-2.5 py-2 text-left transition">
-            <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${renderCompanyLogoHtml(c, "w-3.5 h-3.5", "w-4 h-4 rounded-sm")}
-                <span class="font-num text-xs font-bold text-sky-300">${c.symbol}</span>
-              </div>
-              <span class="text-[9px] text-slate-400">${inWl ? "WL" : ""}</span>
-            </div>
-            <div class="text-[11px] font-medium text-slate-300 truncate mt-1">${c.name}</div>
-          </button>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll(".gate-chip").forEach((btn) => {
-        btn.addEventListener("click", () => openStockAnalysis(btn.dataset.sym));
-      });
-    }
-
-    function openStockAnalysis(symbol) {
-      activeStock = (symbol || "NVDA").trim().toUpperCase();
-      window.location.hash = `#stock`;
+    window.addEventListener("hashchange", () => {
+      const parsed = parseHash();
+      if (parsed.route === "stock" && parsed.symbol) {
+        activeStock = parsed.symbol;
+      }
       routeNow();
-    }
-
-    function attachAutocomplete(inputEl, sugBoxEl) {
-      if (!inputEl || !sugBoxEl) return;
-      const renderMatches = (q) => {
-        const term = (q || "").trim().toLowerCase();
-        const matches = !term
-          ? catalog
-          : catalog.filter((c) => c.symbol.toLowerCase().includes(term) || c.name.toLowerCase().includes(term));
-
-        if (!matches.length) {
-          sugBoxEl.classList.add("hidden");
-          return;
-        }
-
-        sugBoxEl.innerHTML = matches.slice(0, 7).map((c) => `
-          <button type="button" data-sym="${c.symbol}" class="sug-pick-item w-full px-3.5 py-2.5 text-left hover:bg-slate-800/80 flex items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              ${renderCompanyLogoHtml(c, "w-4 h-4", "w-5 h-5 rounded-sm")}
-              <span class="font-num font-bold text-sky-300">${c.symbol}</span>
-              <span class="text-slate-200 truncate">${c.name}</span>
-            </div>
-            <span class="text-slate-400 shrink-0">${c.sector}</span>
-          </button>
-        `).join("");
-
-        sugBoxEl.classList.remove("hidden");
-        sugBoxEl.querySelectorAll(".sug-pick-item").forEach((b) => {
-          b.addEventListener("click", () => {
-            sugBoxEl.classList.add("hidden");
-            openStockAnalysis(b.dataset.sym);
-          });
-        });
-      };
-
-      inputEl.addEventListener("focus", () => renderMatches(inputEl.value));
-      inputEl.addEventListener("input", () => renderMatches(inputEl.value));
-      inputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sugBoxEl.classList.add("hidden");
-          openStockAnalysis(inputEl.value || "NVDA");
-        }
-      });
-    }
-
-    const gateInput = document.getElementById("gate-ticker-input");
-    const gateSug = document.getElementById("gate-suggestions");
-    attachAutocomplete(gateInput, gateSug);
-    attachAutocomplete(document.getElementById("nav-ticker-input"), document.getElementById("nav-suggestions"));
-
-    document.getElementById("gate-go-btn").addEventListener("click", () => {
-      gateSug.classList.add("hidden");
-      openStockAnalysis(gateInput.value || "NVDA");
     });
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#gate-search-box")) gateSug.classList.add("hidden");
-      if (!e.target.closest("#nav-search-box")) document.getElementById("nav-suggestions").classList.add("hidden");
-    });
+    bindTickerSearch("gate-ticker-input", "gate-search-box", "gate-suggestions", "gate-go-btn");
+    bindTickerSearch("nav-ticker-input", "nav-search-box", "nav-suggestions", null);
 
-    function syncCurrentStockWlButton(symbol) {
-      const btn = document.getElementById("toggle-current-wl-btn");
-      if (!btn) return;
-      const wl = loadWatchlist();
-      btn.textContent = wl.includes(symbol) ? "✓ อยู่ใน Watchlist" : "+ เพิ่มเข้า Watchlist";
-    }
-
-    document.getElementById("toggle-current-wl-btn").addEventListener("click", () => {
-      const wl = loadWatchlist();
-      if (wl.includes(activeStock)) saveWatchlist(wl.filter((s) => s !== activeStock));
-      else saveWatchlist([...wl, activeStock]);
-      syncCurrentStockWlButton(activeStock);
-      renderGateChips();
-    });
-
-    function loadStockNotes(symbol) {
-      document.getElementById("note-sym-label").textContent = symbol;
-      const all = loadAllNotes();
-      const item = all[symbol] || { moat: "", risk: "", plan: "" };
-      document.getElementById("n-moat").value = item.moat || "";
-      document.getElementById("n-risk").value = item.risk || "";
-      document.getElementById("n-plan").value = item.plan || "";
-      document.getElementById("note-status-text").textContent = item.updatedAt ? `บันทึกล่าสุด ${item.updatedAt}` : "พร้อมใช้งาน";
-    }
-
-    function saveStockNotes() {
-      const all = loadAllNotes();
-      const nowStr = new Date().toLocaleTimeString("th-TH");
-      all[activeStock] = {
-        moat: document.getElementById("n-moat").value,
-        risk: document.getElementById("n-risk").value,
-        plan: document.getElementById("n-plan").value,
-        updatedAt: nowStr
-      };
-      saveAllNotes(all);
-      document.getElementById("note-status-text").textContent = `บันทึกอัตโนมัติ ${nowStr}`;
-    }
-
-    ["n-moat", "n-risk", "n-plan"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", saveStockNotes);
-    });
-
-    function persistCurrentStockCalcInputs() {
-      const all = loadAllCalculators();
-      all[activeStock] = {
-        eps: document.getElementById("calc-eps").value,
-        pe: document.getElementById("calc-pe").value,
-        growth: document.getElementById("calc-growth").value,
-        mos: document.getElementById("calc-mos").value,
-        cap: document.getElementById("pos-cap").value,
-        risk: document.getElementById("pos-risk").value,
-        entry: document.getElementById("pos-entry").value,
-        stop: document.getElementById("pos-stop").value,
-        dcaMonthly: document.getElementById("dca-monthly").value,
-        dcaYears: document.getElementById("dca-years").value,
-        dcaRate: document.getElementById("dca-rate").value
-      };
-      saveAllCalculators(all);
-    }
-
-    function applySavedCalcInputs(symbol, fallbackEps, fallbackPrice) {
-      const all = loadAllCalculators();
-      const saved = all[symbol];
-      if (saved && typeof saved === "object") {
-        document.getElementById("calc-eps").value = saved.eps ?? (fallbackEps > 0 ? fallbackEps.toFixed(2) : "0");
-        document.getElementById("calc-pe").value = saved.pe ?? "0";
-        document.getElementById("calc-growth").value = saved.growth ?? "0";
-        document.getElementById("calc-mos").value = saved.mos ?? "0";
-        document.getElementById("pos-cap").value = saved.cap ?? "0";
-        document.getElementById("pos-risk").value = saved.risk ?? "0";
-        document.getElementById("pos-entry").value = saved.entry ?? (fallbackPrice > 0 ? fallbackPrice.toFixed(2) : "0");
-        document.getElementById("pos-stop").value = saved.stop ?? (fallbackPrice > 0 ? (fallbackPrice * 0.94).toFixed(2) : "0");
-        document.getElementById("dca-monthly").value = saved.dcaMonthly ?? "0";
-        document.getElementById("dca-years").value = saved.dcaYears ?? "1";
-        document.getElementById("dca-rate").value = saved.dcaRate ?? "0";
-      } else {
-        document.getElementById("calc-eps").value = typeof fallbackEps === "number" && fallbackEps > 0 ? fallbackEps.toFixed(2) : "0";
-        document.getElementById("calc-pe").value = "0";
-        document.getElementById("calc-growth").value = "0";
-        document.getElementById("calc-mos").value = "0";
-        document.getElementById("pos-cap").value = "0";
-        document.getElementById("pos-risk").value = "0";
-        document.getElementById("pos-entry").value = fallbackPrice > 0 ? fallbackPrice.toFixed(2) : "0";
-        document.getElementById("pos-stop").value = fallbackPrice > 0 ? (fallbackPrice * 0.94).toFixed(2) : "0";
-        document.getElementById("dca-monthly").value = "0";
-        document.getElementById("dca-years").value = "1";
-        document.getElementById("dca-rate").value = "0";
-      }
-    }
-
-    async function loadStockData(symbol) {
-      const sym = (symbol || "NVDA").trim().toUpperCase();
-      activeStock = sym;
-      loadStockNotes(sym);
-      syncCurrentStockWlButton(sym);
-      syncChartControlsUI();
-
-      const info = getStockMeta(sym);
-      document.getElementById("stock-symbol").textContent = info.symbol;
-      document.getElementById("stock-name").textContent = info.name;
-      document.getElementById("stock-sector").textContent = info.sector;
-      document.getElementById("c-founded-pill").textContent = `ก่อตั้ง: ${info.founded}`;
-      document.getElementById("c-founders").textContent = info.founders;
-      document.getElementById("c-leaders").textContent = info.leaders;
-      document.getElementById("c-history").textContent = info.history;
-      document.getElementById("c-ecosystem-preview").textContent = info.ecosystem || "N/A";
-      const firstSrc = Array.isArray(info.sources) && info.sources[0] ? info.sources[0].label : "สรุปประวัติและข้อมูลบริษัท";
-      document.getElementById("c-source-preview").textContent = `แหล่งที่มา: ${firstSrc}`;
-
-      const logoWrap = document.getElementById("stock-logo-wrap");
-      if (logoWrap) {
-        logoWrap.innerHTML = renderCompanyLogoHtml(info, "w-6 h-6", "w-11 h-11 rounded-xl");
-      }
-
-      let price = 0, chg = 0, pe = 0, eps = 0, roe = "N/A", de = "N/A";
-      let srcLabel = "ค่าตั้งต้น: 0";
-      let qJson = null, mJson = null, hasLive = false;
-
-      try {
-        const [qRes, mRes] = await Promise.all([
-          fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(sym)}`),
-          fetch(`${WORKER_URL}/?action=metrics&symbol=${encodeURIComponent(sym)}`)
-        ]);
-        qJson = await qRes.json();
-        mJson = await mRes.json();
-
-        if (qJson && typeof qJson.c === "number" && qJson.c > 0) {
-          price = qJson.c;
-          hasLive = true;
-          if (typeof qJson.dp === "number") chg = qJson.dp;
-          srcLabel = `ราคาจาก Worker (${sym})`;
-        }
-        if (mJson && mJson.metric) {
-          hasLive = true;
-          if (typeof mJson.metric.peBasicExclExtraTTM === "number") pe = mJson.metric.peBasicExclExtraTTM.toFixed(1);
-          if (typeof mJson.metric.epsTTM === "number") eps = mJson.metric.epsTTM;
-          if (typeof mJson.metric.roeTTM === "number") roe = `${mJson.metric.roeTTM.toFixed(1)}%`;
-          if (typeof mJson.metric["totalDebt/totalEquityQuarterly"] === "number") {
-            de = mJson.metric["totalDebt/totalEquityQuarterly"].toFixed(2);
-          }
-        }
-      } catch (_) {}
-
-      activePrice = Number(price) || 0;
-      document.getElementById("stock-price").textContent = `$${activePrice.toFixed(2)}`;
-      const chgEl = document.getElementById("stock-change");
-      const chgNum = Number(chg) || 0;
-      chgEl.textContent = `${chgNum >= 0 ? "+" : ""}${chgNum.toFixed(2)}%`;
-      chgEl.className = `font-num text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md ${chgNum > 0 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : chgNum < 0 ? "bg-rose-500/15 text-rose-400 border border-rose-500/25" : "bg-slate-800/80 text-slate-300"}`;
-
-      document.getElementById("k-pe").textContent = Number(pe) > 0 ? `${pe}x` : "N/A";
-      document.getElementById("k-eps").textContent = typeof eps === "number" && eps > 0 ? `$${eps.toFixed(2)}` : "N/A";
-      document.getElementById("k-roe").textContent = roe;
-      document.getElementById("k-de").textContent = de;
-      document.getElementById("stock-source-label").textContent = srcLabel;
-
-      populateKeyStatistics(qJson, mJson?.metric, hasLive);
-
-      applySavedCalcInputs(sym, eps, activePrice);
-      recomputeCalculators(false);
-
-      const hist = await fetchHistoricalSeries(sym, activeTimeframe, activePrice);
-      renderPriceChart(hist.points, hist.isRealHistory, activeTimeframe, activeChartMode);
-    }
-
-    function recomputeCalculators(shouldPersist = true) {
-      const eps = parseFloat(document.getElementById("calc-eps").value) || 0;
-      const pe = parseFloat(document.getElementById("calc-pe").value) || 0;
-      const growth = parseFloat(document.getElementById("calc-growth").value) || 0;
-      const mosPct = Math.min(Math.max(parseFloat(document.getElementById("calc-mos").value) || 0, 0), 95);
-
-      const fair = eps * pe;
-      const bear = fair * 0.75;
-      const bull = fair * 1.25;
-      const mosPrice = fair * (1 - mosPct / 100);
-
-      document.getElementById("out-bear").textContent = `$${bear.toFixed(2)}`;
-      document.getElementById("out-fair").textContent = `$${fair.toFixed(2)}`;
-      document.getElementById("out-bull").textContent = `$${bull.toFixed(2)}`;
-      document.getElementById("out-mos-price").textContent = `$${mosPrice.toFixed(2)}`;
-
-      const upsideEl = document.getElementById("out-upside");
-      if (activePrice > 0 && fair > 0) {
-        const diff = ((fair - activePrice) / activePrice) * 100;
-        upsideEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%`;
-        upsideEl.className = `font-num font-bold ${diff >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-      } else {
-        upsideEl.textContent = "0.0%";
-        upsideEl.className = "font-num font-bold text-slate-300";
-      }
-
-      const pegEl = document.getElementById("out-peg");
-      if (pe > 0 && growth > 0) {
-        const peg = pe / growth;
-        pegEl.textContent = `${peg.toFixed(2)}x`;
-        pegEl.className = `font-num font-bold ${peg <= 1.2 ? "text-emerald-400" : peg <= 2.0 ? "text-yellow-300" : "text-rose-400"}`;
-      } else {
-        pegEl.textContent = "0.00x";
-        pegEl.className = "font-num font-bold text-slate-300";
-      }
-
-      const eyEl = document.getElementById("out-ey");
-      if (activePrice > 0 && eps > 0) eyEl.textContent = `${((eps / activePrice) * 100).toFixed(1)}%`;
-      else eyEl.textContent = "0.0%";
-
-      const cap = parseFloat(document.getElementById("pos-cap").value) || 0;
-      const risk = (parseFloat(document.getElementById("pos-risk").value) || 0) / 100;
-      const entry = parseFloat(document.getElementById("pos-entry").value) || 0;
-      const stop = parseFloat(document.getElementById("pos-stop").value) || 0;
-
-      const maxLoss = cap * risk;
-      const perShareRisk = Math.abs(entry - stop);
-      const shares = perShareRisk > 0 ? Math.floor(maxLoss / perShareRisk) : 0;
-
-      document.getElementById("out-max-loss").textContent = Math.round(maxLoss).toLocaleString();
-      document.getElementById("out-shares").textContent = `${shares.toLocaleString()} หุ้น`;
-      const stopPct = entry > 0 ? (perShareRisk / entry) * 100 : 0;
-      document.getElementById("out-stop-pct").textContent = `${stopPct.toFixed(1)}%`;
-
-      const rrEl = document.getElementById("out-rr");
-      const rewardPerShare = fair - entry;
-      if (perShareRisk > 0 && rewardPerShare > 0) {
-        rrEl.textContent = `1 : ${(rewardPerShare / perShareRisk).toFixed(2)}`;
-        rrEl.className = "font-num font-bold text-emerald-400";
-      } else {
-        rrEl.textContent = "0.00";
-        rrEl.className = "font-num font-bold text-slate-400";
-      }
-
-      const m = parseFloat(document.getElementById("dca-monthly").value) || 0;
-      const y = parseFloat(document.getElementById("dca-years").value) || 0;
-      const r = ((parseFloat(document.getElementById("dca-rate").value) || 0) / 100) / 12;
-      const n = y * 12;
-      const principal = m * n;
-      const fv = r > 0 ? m * (((Math.pow(1 + r, n) - 1) / r) * (1 + r)) : principal;
-      const gain = Math.max(fv - principal, 0);
-
-      document.getElementById("out-dca-principal").textContent = Math.round(principal).toLocaleString();
-      document.getElementById("out-dca-gain").textContent = `+${Math.round(gain).toLocaleString()}`;
-      document.getElementById("out-dca-fv").textContent = Math.round(fv).toLocaleString();
-
-      if (shouldPersist) persistCurrentStockCalcInputs();
-    }
-
-    ["calc-eps", "calc-pe", "calc-growth", "calc-mos", "pos-cap", "pos-risk", "pos-entry", "pos-stop", "dca-monthly", "dca-years", "dca-rate"]
-      .forEach((id) => document.getElementById(id).addEventListener("input", () => recomputeCalculators(true)));
-
-    async function renderWatchlistPage() {
-      const symbols = loadWatchlist();
-      document.getElementById("wl-count-badge").textContent = `${symbols.length} หุ้น`;
-      const wlItems = symbols.map((sym) => ({ ...getStockMeta(sym), price: 0, changePct: 0 }));
-      const grid = document.getElementById("wl-cards-grid");
-      const badge = document.getElementById("wl-live-badge");
-
-      const drawCards = (list) => {
-        grid.innerHTML = list.map((item) => {
-          const chg = item.changePct || 0;
-          return `
-            <div class="bg-[var(--bg-input)] border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
-              <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-left space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    ${renderCompanyLogoHtml(item, "w-4 h-4", "w-5 h-5 rounded-sm")}
-                    <span class="font-num text-xs font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${item.symbol}</span>
-                  </div>
-                  <span class="font-num text-xs font-semibold ${chg > 0 ? "text-emerald-400" : chg < 0 ? "text-rose-400" : "text-slate-400"}">
-                    ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%
-                  </span>
-                </div>
-                <div class="text-sm font-bold text-white truncate">${item.name}</div>
-                <div class="font-num text-xl font-bold text-white">$${(item.price || 0).toFixed(2)}</div>
-                <p class="text-[11px] text-slate-400 line-clamp-2">${item.driver}</p>
-              </button>
-
-              <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                <button type="button" data-sym="${item.symbol}" class="wl-open-btn text-sky-400 hover:underline">
-                  เปิดวิเคราะห์ →
-                </button>
-                <button type="button" data-sym="${item.symbol}" class="wl-remove-btn text-rose-400 hover:text-rose-300">
-                  นำออก
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        grid.querySelectorAll(".wl-open-btn").forEach((b) => {
-          b.addEventListener("click", () => openStockAnalysis(b.dataset.sym));
-        });
-
-        grid.querySelectorAll(".wl-remove-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            const current = loadWatchlist();
-            if (current.length <= 1) return;
-            saveWatchlist(current.filter((x) => x !== b.dataset.sym));
-            renderWatchlistPage();
-            renderGateChips();
-          });
-        });
-      };
-
-      drawCards(wlItems);
-
-      try {
-        const updated = await Promise.all(wlItems.map(async (item) => {
-          const res = await fetch(`${WORKER_URL}/?action=quote&symbol=${encodeURIComponent(item.symbol)}`);
-          const q = await res.json();
-          if (q && typeof q.c === "number" && q.c > 0) {
-            item.price = q.c;
-            if (typeof q.dp === "number") item.changePct = q.dp;
-          }
-          return item;
-        }));
-        drawCards(updated);
-        badge.textContent = "ข้อมูลผ่าน Worker";
-      } catch (_) {
-        badge.textContent = "ค่าตั้งต้น 0";
-      }
-    }
-
-    document.getElementById("add-watchlist-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("wl-add-input");
-      const sym = (input.value || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
-      if (!sym) return;
-      saveWatchlist([...loadWatchlist(), sym]);
-      input.value = "";
-      renderWatchlistPage();
-      renderGateChips();
-    });
-
-    document.getElementById("reset-watchlist-btn").addEventListener("click", () => {
-      saveWatchlist([...DEFAULT_WATCHLIST]);
-      renderWatchlistPage();
-      renderGateChips();
-    });
-
-    function renderCalendar() {
-      const monthNames = [
-        "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-        "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
-      ];
-      document.getElementById("cal-month-title").textContent = `${monthNames[calMonth]} ${calYear}`;
-
-      const todayKey = getTodayDateKey();
-      const calData = loadCalendarData();
-      const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const grid = document.getElementById("calendar-grid");
-
-      let cells = "";
-      for (let i = 0; i < firstDayIndex; i++) {
-        cells += `<div class="h-24 rounded-xl bg-[var(--bg-input)]/40 border border-slate-800/40"></div>`;
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateKey = formatDateKey(calYear, calMonth, d);
-        const isToday = dateKey === todayKey;
-        const items = Array.isArray(calData[dateKey]) ? calData[dateKey] : [];
-        const maxLv = items.length ? Math.max(...items.map((x) => Number(x.level) || 1)) : 0;
-        const lvMeta = maxLv > 0 ? getLevelMeta(maxLv) : null;
-
-        const baseStyle = lvMeta ? lvMeta.cellBorder : "bg-[var(--bg-input)] border-slate-800/80 hover:bg-slate-800/40";
-        const todayStyle = isToday
-          ? "border-2 !border-sky-400"
-          : "border hover:border-sky-400/70";
-
-        cells += `
-          <button type="button" data-date="${dateKey}"
-            class="cal-day-btn h-24 rounded-xl p-2 text-left flex flex-col justify-between transition ${baseStyle} ${todayStyle}">
-            <div class="flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1.5">
-                <span class="font-num text-xs font-bold ${isToday ? "text-sky-300" : "text-slate-200"}">${d}</span>
-                ${isToday ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-400 text-slate-950 leading-tight">วันนี้</span>` : ""}
-              </div>
-              ${lvMeta ? `<span class="w-2.5 h-2.5 rounded-full ${lvMeta.dotClass} shrink-0" title="${lvMeta.label}"></span>` : ""}
-            </div>
-
-            <div class="space-y-1 overflow-hidden">
-              ${items.slice(0, 2).map((ev) => {
-                const m = getLevelMeta(ev.level);
-                const k = getKindMeta(ev.kind);
-                return `
-                  <div class="flex items-center gap-1 text-[10px] truncate text-slate-300">
-                    <span class="w-1.5 h-1.5 rounded-full ${m.dotClass} shrink-0"></span>
-                    <span class="font-num text-[9px] ${ev.kind === "event" ? "text-amber-300" : "text-sky-300"} shrink-0">[${k.tag}]</span>
-                    <span class="truncate">${ev.title}</span>
-                  </div>
-                `;
-              }).join("")}
-              ${items.length > 2 ? `<div class="text-[10px] text-sky-400 font-num">+${items.length - 2} รายการ</div>` : ""}
-            </div>
-          </button>
-        `;
-      }
-
-      grid.innerHTML = cells;
-      grid.querySelectorAll(".cal-day-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          window.location.hash = `#day-news?date=${btn.dataset.date}`;
-        });
-      });
-    }
-
-    document.getElementById("jump-today-btn").addEventListener("click", () => {
-      const now = new Date();
-      calYear = now.getFullYear();
-      calMonth = now.getMonth();
-      renderCalendar();
-    });
-
-    function renderStarredFeed() {
-      const list = loadStarredFeed();
-      document.getElementById("starred-count-badge").textContent = `${list.length} รายการ`;
-      const delSelectedBtn = document.getElementById("delete-selected-starred-btn");
-      const selCountEl = document.getElementById("selected-starred-count");
-      const toggleBtn = document.getElementById("toggle-multiselect-btn");
-
-      if (multiSelectMode) {
-        toggleBtn.textContent = "ยกเลิกโหมดเลือก";
-        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold transition";
-        delSelectedBtn.classList.remove("hidden");
-      } else {
-        toggleBtn.textContent = "เลือกหลายรายการ";
-        toggleBtn.className = "px-3 py-1.5 rounded-lg bg-[var(--bg-input)] hover:bg-slate-800 border border-slate-700/70 text-slate-200 text-xs font-medium transition";
-        delSelectedBtn.classList.add("hidden");
-      }
-      selCountEl.textContent = String(selectedStarredIds.size);
-
-      const container = document.getElementById("starred-feed-list");
-      if (!list.length) {
-        container.innerHTML = `
-          <div class="p-6 text-center text-xs text-slate-400">
-            ยังไม่มีรายการในคลังดาว — กดปุ่มดาวที่ข่าวหรือกำหนดการ หรือเพิ่มรายการใหม่ไว้ติดตามซ้ำได้
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = list.map((item) => {
-        const meta = getLevelMeta(item.level);
-        const kindMeta = getKindMeta(item.kind);
-        const isChecked = selectedStarredIds.has(item.id);
-        const originLabel = item.originType === "custom"
-          ? "บันทึกเอง"
-          : (item.originType === "global_copy" ? "ข่าวติดดาว" : "ติดดาว");
-
-        return `
-          <div data-id="${item.id}"
-            class="starred-card cursor-pointer hover:bg-slate-800/40 ${isChecked ? "bg-sky-500/10" : ""} p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
-            <div class="flex items-start gap-3 min-w-0 flex-1">
-              ${multiSelectMode ? `
-                <input type="checkbox" data-id="${item.id}" ${isChecked ? "checked" : ""}
-                  class="stop-prop starred-checkbox mt-1 w-4 h-4 rounded accent-sky-400 cursor-pointer shrink-0" />
-              ` : ""}
-
-              <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-num text-[11px] text-amber-300 font-semibold">${item.date || "-"}</span>
-                  <span class="font-num text-[10px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag}</span>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${meta.badgeClass}">${meta.label}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-[#111a2e] border border-slate-700/70 text-slate-300">${originLabel}</span>
-                  ${renderNewsTickerBadgeHtml(item.ticker)}
-                </div>
-                <div class="text-sm font-semibold text-white truncate">${item.title}</div>
-                ${item.summary ? `<p class="text-xs text-slate-400 line-clamp-1">${item.summary}</p>` : ""}
-              </div>
-            </div>
-
-            <div class="stop-prop flex items-center gap-2 shrink-0">
-              <button type="button" data-id="${item.id}"
-                class="unstar-btn text-xs px-2.5 py-1.5 rounded-lg bg-[#111a2e] hover:bg-slate-800 text-amber-300 border border-slate-700/70 transition">
-                ★ นำออก
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".stop-prop").forEach((el) => {
-        el.addEventListener("click", (e) => e.stopPropagation());
-      });
-
-      container.querySelectorAll(".starred-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const found = loadStarredFeed().find((x) => x.id === card.dataset.id);
-          if (found) openBriefingDrawerFromObj(found.date || "-", found);
-        });
-      });
-
-      container.querySelectorAll(".starred-checkbox").forEach((cb) => {
-        cb.addEventListener("change", () => {
-          if (cb.checked) selectedStarredIds.add(cb.dataset.id);
-          else selectedStarredIds.delete(cb.dataset.id);
-          renderStarredFeed();
-        });
-      });
-
-      container.querySelectorAll(".unstar-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (!confirm("ยืนยันการนำรายการนี้ออกจากคลังดาวหรือไม่?")) return;
-          const next = loadStarredFeed().filter((x) => x.id !== btn.dataset.id);
-          selectedStarredIds.delete(btn.dataset.id);
-          saveStarredFeed(next);
-          renderStarredFeed();
-          if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
-        });
-      });
-    }
-
-    document.getElementById("toggle-multiselect-btn").addEventListener("click", () => {
-      multiSelectMode = !multiSelectMode;
-      if (!multiSelectMode) selectedStarredIds.clear();
-      renderStarredFeed();
-    });
-
-    document.getElementById("delete-selected-starred-btn").addEventListener("click", () => {
-      if (!selectedStarredIds.size) return;
-      if (!confirm(`ยืนยันการลบรายการที่เลือกทั้งหมด ${selectedStarredIds.size} รายการหรือไม่?`)) return;
-      const next = loadStarredFeed().filter((x) => !selectedStarredIds.has(x.id));
-      selectedStarredIds.clear();
-      multiSelectMode = false;
-      saveStarredFeed(next);
-      renderStarredFeed();
-      if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
-    });
-
-    document.getElementById("clear-group-starred-btn").addEventListener("click", () => {
-      document.getElementById("clear-group-panel").classList.toggle("hidden");
-    });
-
-    document.getElementById("cancel-clear-group-btn").addEventListener("click", () => {
-      document.getElementById("clear-group-panel").classList.add("hidden");
-    });
-
-    document.getElementById("confirm-clear-group-btn").addEventListener("click", () => {
-      const mode = document.getElementById("clear-group-mode").value;
-      const labelMap = {
-        global_copy: "สำเนาข่าวที่กดดาวไว้",
-        custom: "รายการที่เขียน/สร้างเอง",
-        all: "ทั้งหมดในคลังดาว"
-      };
-      if (!confirm(`ยืนยันการล้างกลุ่ม "${labelMap[mode] || mode}" หรือไม่?`)) return;
-
-      const current = loadStarredFeed();
-      let next = current;
-      if (mode === "all") next = [];
-      else next = current.filter((x) => (x.originType || "starred_local") !== mode);
-
-      selectedStarredIds.clear();
-      multiSelectMode = false;
-      saveStarredFeed(next);
-      document.getElementById("clear-group-panel").classList.add("hidden");
-      renderStarredFeed();
-      if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
-    });
-
-    document.getElementById("sync-auto-news-btn").addEventListener("click", () => autoSyncCalendarNews(true));
-
-    document.getElementById("prev-month-btn").addEventListener("click", () => {
-      calMonth -= 1;
-      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-      renderCalendar();
-    });
-
-    document.getElementById("next-month-btn").addEventListener("click", () => {
-      calMonth += 1;
-      if (calMonth > 11) { calMonth = 0; calYear += 1; }
-      renderCalendar();
-    });
-
-    function renderDayNewsPage(dateKey) {
-      document.getElementById("day-news-heading").textContent = `รายการวันที่ ${dateKey}`;
-      const todayPill = document.getElementById("day-is-today-pill");
-      if (dateKey === getTodayDateKey()) todayPill.classList.remove("hidden");
-      else todayPill.classList.add("hidden");
-
-      const calData = loadCalendarData();
-      const items = Array.isArray(calData[dateKey]) ? calData[dateKey] : [];
-
-      const badge = document.getElementById("day-highest-badge");
-      if (items.length) {
-        const maxLv = Math.max(...items.map((x) => Number(x.level) || 1));
-        const meta = getLevelMeta(maxLv);
-        badge.textContent = meta.label;
-        badge.className = `text-xs font-semibold px-3 py-1 rounded-md ${meta.badgeClass}`;
-      } else {
-        badge.textContent = "ยังไม่มีรายการ";
-        badge.className = "text-xs font-semibold px-3 py-1 rounded-md bg-[var(--bg-input)] border border-slate-700/60 text-slate-300";
-      }
-
-      const listEl = document.getElementById("day-news-items");
-      if (!items.length) {
-        listEl.innerHTML = `
-          <div class="bg-[var(--bg-input)] border border-dashed border-slate-700/70 rounded-xl p-6 text-center text-xs text-slate-400">
-            ยังไม่มีข่าวหรือกำหนดการสำหรับวันที่ ${dateKey}
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = items.map((ev, idx) => {
-        const meta = getLevelMeta(ev.level);
-        const kindMeta = getKindMeta(ev.kind);
-        const starred = isItemStarred(dateKey, ev);
-        return `
-          <div data-idx="${idx}"
-            class="news-card-item cursor-pointer bg-[var(--bg-input)] hover:bg-slate-800/40 border border-slate-800 hover:border-sky-400/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-num text-[11px] font-bold px-2 py-0.5 rounded ${kindMeta.cls}">${kindMeta.tag} • ${kindMeta.thLabel}</span>
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded ${meta.badgeClass}">${meta.label}</span>
-                ${renderNewsTickerBadgeHtml(ev.ticker)}
-                ${ev.source ? `<span class="text-[11px] text-slate-400">${ev.source}</span>` : ""}
-                <span class="text-[11px] text-sky-400 font-medium">ดูสรุป →</span>
-              </div>
-              <div class="text-sm font-semibold text-white">${ev.title}</div>
-              ${ev.summary ? `<p class="text-xs text-slate-400 line-clamp-2">${ev.summary}</p>` : ""}
-              ${ev.url
-                ? `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="stop-prop inline-flex items-center gap-1 text-xs text-sky-400 hover:underline break-all">
-                    เปิดแหล่งข้อมูล ↗
-                  </a>`
-                : `<div class="text-[11px] text-slate-500">ไม่มีลิงก์แนบ</div>`}
-            </div>
-
-            <div class="stop-prop flex items-center gap-2 shrink-0 flex-wrap">
-              <button type="button" data-idx="${idx}"
-                class="star-toggle-btn text-xs px-2.5 py-1.5 rounded-lg border transition ${
-                  starred
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40 font-semibold"
-                    : "bg-[#111a2e] hover:bg-slate-800 text-slate-200 border-slate-700/70"
-                }">
-                ${starred ? "★ ติดดาวแล้ว" : "☆ เก็บดาว"}
-              </button>
-              <select data-idx="${idx}" class="change-level-select bg-[#111a2e] border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
-                <option value="1" ${Number(ev.level) === 1 ? "selected" : ""}>Lv.1 เหลือง</option>
-                <option value="2" ${Number(ev.level) === 2 ? "selected" : ""}>Lv.2 ส้ม</option>
-                <option value="3" ${Number(ev.level) === 3 ? "selected" : ""}>Lv.3 แดง</option>
-              </select>
-              <button type="button" data-idx="${idx}" class="del-news-btn text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition">
-                ลบ
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll(".stop-prop").forEach((el) => {
-        el.addEventListener("click", (e) => e.stopPropagation());
-      });
-
-      listEl.querySelectorAll(".news-card-item").forEach((card) => {
-        card.addEventListener("click", () => {
-          const freshList = loadCalendarData()[dateKey] || [];
-          const targetEv = freshList[Number(card.dataset.idx)];
-          if (targetEv) openBriefingDrawerFromObj(dateKey, targetEv);
-        });
-      });
-
-      listEl.querySelectorAll(".star-toggle-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.idx);
-          const freshList = loadCalendarData()[dateKey] || [];
-          const ev = freshList[i];
-          if (!ev) return;
-
-          if (isItemStarred(dateKey, ev)) {
-            if (!confirm("ยืนยันการนำรายการนี้ออกจากคลังดาวหรือไม่?")) return;
-            removeFromStarredByMatch(dateKey, ev);
-          } else {
-            addToStarredFeed(dateKey, ev, ev.source === "Global" ? "global_copy" : "starred_local");
-          }
-          renderDayNewsPage(dateKey);
-          renderStarredFeed();
-        });
-      });
-
-      listEl.querySelectorAll(".change-level-select").forEach((sel) => {
-        sel.addEventListener("change", () => {
-          const i = Number(sel.dataset.idx);
-          const fresh = loadCalendarData();
-          if (Array.isArray(fresh[dateKey]) && fresh[dateKey][i]) {
-            fresh[dateKey][i].level = Number(sel.value) || 1;
-            saveCalendarData(fresh);
-            renderDayNewsPage(dateKey);
-          }
-        });
-      });
-
-      listEl.querySelectorAll(".del-news-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.idx);
-          const fresh = loadCalendarData();
-          if (Array.isArray(fresh[dateKey])) {
-            fresh[dateKey].splice(i, 1);
-            if (!fresh[dateKey].length) delete fresh[dateKey];
-            saveCalendarData(fresh);
-            renderDayNewsPage(dateKey);
-          }
-        });
-      });
-    }
-
-    document.getElementById("add-day-news-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!activeDayDate) return;
-
-      const kind = document.getElementById("news-kind-input").value === "event" ? "event" : "news";
-      const level = Number(document.getElementById("news-level-input").value) || 1;
-      const ticker = (document.getElementById("news-ticker-input").value || "").trim().toUpperCase();
-      const url = (document.getElementById("news-url-input").value || "").trim();
-      const title = (document.getElementById("news-title-input").value || "").trim();
-      const summary = (document.getElementById("news-summary-input").value || "").trim();
-      if (!title) return;
-
-      const newItem = {
-        id: genId(),
-        kind, level, ticker, url, title, summary,
-        source: "Manual", auto: false, customNote: ""
-      };
-
-      const calData = loadCalendarData();
-      if (!Array.isArray(calData[activeDayDate])) calData[activeDayDate] = [];
-      calData[activeDayDate].push(newItem);
-      saveCalendarData(calData, false);
-
-      addToStarredFeed(activeDayDate, newItem, "custom");
-
-      document.getElementById("news-title-input").value = "";
-      document.getElementById("news-summary-input").value = "";
-      document.getElementById("news-url-input").value = "";
-      document.getElementById("news-ticker-input").value = "";
-      renderDayNewsPage(activeDayDate);
-      renderStarredFeed();
-    });
-
-    document.getElementById("export-cal-btn").addEventListener("click", () => {
-      persistCurrentStockCalcInputs();
-      const payload = {
-        calendar: loadCalendarData(),
-        starred: loadStarredFeed(),
-        watchlist: loadWatchlist(),
-        notes: loadAllNotes(),
-        calculators: loadAllCalculators()
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `nexora-workspace-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    });
-
-    document.getElementById("import-cal-input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          if (parsed && typeof parsed === "object") {
-            if (parsed.calendar && typeof parsed.calendar === "object") {
-              saveCalendarData(parsed.calendar, false);
-            } else if (!Array.isArray(parsed)) {
-              saveCalendarData(parsed, false);
-            }
-            if (Array.isArray(parsed.starred)) {
-              saveStarredFeed(parsed.starred, false);
-            }
-            if (Array.isArray(parsed.watchlist) && parsed.watchlist.length) {
-              saveWatchlist(parsed.watchlist, false);
-            }
-            if (parsed.notes && typeof parsed.notes === "object") {
-              saveAllNotes(parsed.notes, false);
-            }
-            if (parsed.calculators && typeof parsed.calculators === "object") {
-              saveAllCalculators(parsed.calculators, false);
-            }
-            maybeAutoPushSync();
-            renderGateChips();
-            renderWatchlistPage();
-            renderCalendar();
-            renderStarredFeed();
-            if (parseHash().route === "stock") loadStockData(activeStock);
-            if (parseHash().route === "day-news" && activeDayDate) renderDayNewsPage(activeDayDate);
-          }
-        } catch (_) {}
-      };
-      reader.readAsText(file);
-    });
-
-    const savedCode = getSyncCode();
-    if (savedCode) {
-      syncAllCodeInputs(savedCode);
-      updateSyncBadges(`รหัส: ${savedCode}`, true);
-    }
-    if (localStorage.getItem(SYNC_AUTO_PUSH_KEY) === "1") {
-      syncAllAutoToggles(true);
-    }
-
+    renderSyncCodeUi();
     renderGateChips();
+    renderCalendar();
+    renderStarredFeed();
     routeNow();
+    syncAutoCalendarNews(false);
+    if (getSyncCode()) {
+      pullWorkspaceFromCloud(getSyncCode(), true);
+    }
   </script>
 </body>
 </html>
