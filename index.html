@@ -904,7 +904,105 @@
         </form>
       </div>
     </section>
+<!-- VIEW 5: NEXORA TRADINGVIEW-STYLE CHART WORKSPACE -->
+    <section id="view-chart" class="view-section hidden max-w-[1440px] mx-auto px-4 md:px-6 py-5 space-y-4">
+      <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border border-slate-700/60">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-[var(--bg-input)] border border-slate-700/70 rounded-xl px-3 py-1.5">
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Symbol</span>
+            <input id="tv-symbol-input" type="text" value="NVDA" placeholder="เช่น NVDA, AAPL, AMD"
+              class="bg-transparent text-sm font-bold text-white uppercase w-24 focus:outline-none font-num" />
+            <button id="tv-load-btn" type="button"
+              class="px-2.5 py-1 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold transition">
+              โหลดกราฟ
+            </button>
+          </div>
 
+          <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-xl p-1 text-xs font-num">
+            <button type="button" data-tv-mode="area" class="tv-mode-btn px-3 py-1 rounded-lg text-slate-300 hover:text-white transition">Area</button>
+            <button type="button" data-tv-mode="candlestick" class="tv-mode-btn px-3 py-1 rounded-lg bg-sky-400 text-slate-950 font-bold transition">Candlestick</button>
+          </div>
+
+          <div class="inline-flex items-center bg-[var(--bg-input)] border border-slate-700/60 rounded-xl p-1 text-xs font-num">
+            <button type="button" data-tv-tf="1D" class="tv-tf-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">1D</button>
+            <button type="button" data-tv-tf="1W" class="tv-tf-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">1W</button>
+            <button type="button" data-tv-tf="1M" class="tv-tf-btn px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-semibold transition">1M</button>
+            <button type="button" data-tv-tf="1Y" class="tv-tf-btn px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition">1Y</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="tv-fit-btn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition">
+            Fit Chart
+          </button>
+          <button id="tv-open-stock-btn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition">
+            เปิดหน้าวิเคราะห์หุ้น →
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-9 glass-panel rounded-2xl p-4 flex flex-col justify-between space-y-3 border border-slate-700/60 min-h-[540px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/90">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="tv-active-symbol" class="text-base font-extrabold text-white tracking-wide font-num">NVDA</span>
+                <span id="tv-active-name" class="text-xs text-slate-400">NVIDIA Corporation</span>
+                <span id="tv-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                  พร้อมใช้งาน
+                </span>
+              </div>
+              <p id="tv-chart-caption" class="text-xs text-slate-400">กำลังเตรียมข้อมูลกราฟ...</p>
+            </div>
+
+            <div class="flex items-baseline gap-3 font-num">
+              <span id="tv-live-price" class="text-xl font-extrabold text-white">$0.00</span>
+              <span id="tv-period-delta" class="text-xs font-bold text-slate-400">N/A</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 text-xs font-num text-slate-300 bg-slate-900/50 px-3 py-2 rounded-xl border border-slate-800/80">
+            <span>O: <strong id="tv-ohlc-open" class="text-white">-</strong></span>
+            <span>H: <strong id="tv-ohlc-high" class="text-emerald-400">-</strong></span>
+            <span>L: <strong id="tv-ohlc-low" class="text-rose-400">-</strong></span>
+            <span>C: <strong id="tv-ohlc-close" class="text-sky-300">-</strong></span>
+            <span class="ml-auto text-slate-400">Bars: <strong id="tv-bar-count" class="text-slate-200">0</strong></span>
+          </div>
+
+          <div id="tv-chart-container" class="w-full h-[420px] rounded-xl overflow-hidden bg-[#0b111e] border border-slate-800/90"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400 font-num">
+            <span>Source: Yahoo Finance via Cloudflare Worker</span>
+            <span id="tv-footer-range">Mode: Candlestick • TF: 1M</span>
+          </div>
+        </div>
+
+        <aside class="xl:col-span-3 glass-panel rounded-2xl p-4 space-y-4 border border-slate-700/60">
+          <div class="flex items-center justify-between border-b border-slate-800/90 pb-2.5">
+            <div>
+              <h3 class="text-sm font-bold text-white">Watchlist ด่วน</h3>
+              <p class="text-[11px] text-slate-400">คลิกหุ้นเพื่อสลับกราฟทันที</p>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-num">Chart</span>
+          </div>
+
+          <div id="tv-quick-list" class="space-y-1.5"></div>
+
+          <div class="pt-2 border-t border-slate-800/90 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-slate-400">
+              <span>ช่วงเวลาที่เลือก</span>
+              <span id="tv-side-tf" class="text-white font-semibold font-num">1M</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-400">
+              <span>โหมดกราฟ</span>
+              <span id="tv-side-mode" class="text-white font-semibold font-num">Candlestick</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <!-- COMPANY FULL HISTORY & TIMELINE DRAWER -->
