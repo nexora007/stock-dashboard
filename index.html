@@ -1378,27 +1378,31 @@
     });
 
 function timeframeToUnixRange(tf) {
+      const cleanTf = String(tf || "1M").trim().toUpperCase();
       const nowSec = Math.floor(Date.now() / 1000);
       const daySec = 86400;
-      if (tf === "1D") {
+
+      if (cleanTf === "1D") {
         return {
-          from: nowSec - 3 * daySec,
+          from: nowSec - 2 * daySec,
           to: nowSec,
-          resolution: "15",
-          interval: "15m",
-          range: "5d"
+          resolution: "5",
+          interval: "5m",
+          range: "1d"
         };
       }
-      if (tf === "1W") {
+
+      if (cleanTf === "1W") {
         return {
-          from: nowSec - 10 * daySec,
+          from: nowSec - 7 * daySec,
           to: nowSec,
           resolution: "60",
           interval: "1h",
-          range: "1mo"
+          range: "5d"
         };
       }
-      if (tf === "1Y") {
+
+      if (cleanTf === "1Y") {
         return {
           from: nowSec - 370 * daySec,
           to: nowSec,
@@ -1407,6 +1411,7 @@ function timeframeToUnixRange(tf) {
           range: "1y"
         };
       }
+
       return {
         from: nowSec - 35 * daySec,
         to: nowSec,
@@ -1432,9 +1437,12 @@ function timeframeToUnixRange(tf) {
           .map((pt, idx) => {
             const close = Number(pt.close ?? pt.c ?? pt.price ?? pt.value ?? pt);
             if (!Number.isFinite(close) || close <= 0) return null;
-            const open = Number(pt.open ?? pt.o ?? close);
-            const high = Number(pt.high ?? pt.h ?? Math.max(open, close));
-            const low = Number(pt.low ?? pt.l ?? Math.min(open, close));
+            const rawOpen = Number(pt.open ?? pt.o ?? close);
+            const open = Number.isFinite(rawOpen) && rawOpen > 0 ? rawOpen : close;
+            const rawHigh = Number(pt.high ?? pt.h ?? Math.max(open, close));
+            const high = Number.isFinite(rawHigh) && rawHigh > 0 ? Math.max(rawHigh, open, close) : Math.max(open, close);
+            const rawLow = Number(pt.low ?? pt.l ?? Math.min(open, close));
+            const low = Number.isFinite(rawLow) && rawLow > 0 ? Math.min(rawLow, open, close) : Math.min(open, close);
 
             let ts = Number(pt.time ?? pt.t ?? pt.timestamp);
             if (!Number.isFinite(ts) || ts <= 0) {
@@ -1442,9 +1450,9 @@ function timeframeToUnixRange(tf) {
                 const parsed = Math.floor(new Date(pt.date || pt.datetime).getTime() / 1000);
                 ts = Number.isFinite(parsed) && parsed > 0
                   ? parsed
-                  : (Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400);
+                  : (Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 3600);
               } else {
-                ts = Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 86400;
+                ts = Math.floor(Date.now() / 1000) - (arrCandidate.length - idx) * 3600;
               }
             }
             if (ts > 1e12) ts = Math.floor(ts / 1000);
@@ -1464,12 +1472,15 @@ function timeframeToUnixRange(tf) {
         data.c.forEach((cVal, i) => {
           const close = Number(cVal);
           if (!Number.isFinite(close) || close <= 0) return;
-          const open = Number(Array.isArray(data.o) && data.o[i] != null ? data.o[i] : close);
-          const high = Number(Array.isArray(data.h) && data.h[i] != null ? data.h[i] : Math.max(open, close));
-          const low = Number(Array.isArray(data.l) && data.l[i] != null ? data.l[i] : Math.min(open, close));
+          const rawOpen = Array.isArray(data.o) && data.o[i] != null ? Number(data.o[i]) : close;
+          const open = Number.isFinite(rawOpen) && rawOpen > 0 ? rawOpen : close;
+          const rawHigh = Array.isArray(data.h) && data.h[i] != null ? Number(data.h[i]) : Math.max(open, close);
+          const high = Number.isFinite(rawHigh) && rawHigh > 0 ? Math.max(rawHigh, open, close) : Math.max(open, close);
+          const rawLow = Array.isArray(data.l) && data.l[i] != null ? Number(data.l[i]) : Math.min(open, close);
+          const low = Number.isFinite(rawLow) && rawLow > 0 ? Math.min(rawLow, open, close) : Math.min(open, close);
           let ts = Array.isArray(data.t) && data.t[i]
             ? Number(data.t[i])
-            : (Math.floor(Date.now() / 1000) - (data.c.length - i) * 86400);
+            : (Math.floor(Date.now() / 1000) - (data.c.length - i) * 3600);
           if (ts > 1e12) ts = Math.floor(ts / 1000);
           map.set(ts, { time: ts, open, high, low, close, value: close });
         });
@@ -1478,6 +1489,46 @@ function timeframeToUnixRange(tf) {
       }
 
       return null;
+    }
+
+    function stitchSeriesForTimeframe(points, tf, fromSec, latestPrice) {
+      if (!Array.isArray(points) || points.length === 0) return [];
+      const cleanTf = String(tf || "1M").trim().toUpperCase();
+      let filtered = points.filter((p) => Number.isFinite(Number(p.time)) && Number(p.time) > 0);
+
+      if ((cleanTf === "1D" || cleanTf === "1W") && fromSec > 0) {
+        const withinRange = filtered.filter((p) => p.time >= fromSec);
+        if (withinRange.length >= 2) filtered = withinRange;
+      }
+
+      const price = Number(latestPrice);
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (Number.isFinite(price) && price > 0 && filtered.length > 0) {
+        const lastIdx = filtered.length - 1;
+        const lastPt = filtered[lastIdx];
+        const nextHigh = Math.max(Number(lastPt.high ?? lastPt.close), price);
+        const nextLow = Math.min(Number(lastPt.low ?? lastPt.close), price);
+        const nextTime = Math.max(Number(lastPt.time) || nowSec, nowSec);
+        filtered[lastIdx] = {
+          ...lastPt,
+          time: nextTime,
+          high: nextHigh,
+          low: nextLow,
+          close: price,
+          value: price
+        };
+      }
+
+      const deduped = [];
+      for (const pt of filtered) {
+        const prev = deduped[deduped.length - 1];
+        if (prev && prev.time === pt.time) {
+          deduped[deduped.length - 1] = pt;
+        } else {
+          deduped.push(pt);
+        }
+      }
+      return deduped;
     }
 
     async function fetchHistoricalSeries(symbol, tf, latestPrice) {
@@ -1489,15 +1540,23 @@ function timeframeToUnixRange(tf) {
       ];
 
       for (const url of endpoints) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
         try {
-          const res = await fetch(url);
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
           if (!res.ok) continue;
           const json = await res.json();
           const series = normalizeOhlcPayload(json);
           if (series && series.length >= 2) {
-            return { points: series, isRealHistory: true };
+            const stitched = stitchSeriesForTimeframe(series, tf, from, latestPrice);
+            if (stitched.length >= 2) {
+              return { points: stitched, isRealHistory: true };
+            }
           }
-        } catch (_) {}
+        } catch (_) {
+          clearTimeout(timer);
+        }
       }
 
       const safePrice = Number(latestPrice) > 0 ? Number(latestPrice) : 0;
